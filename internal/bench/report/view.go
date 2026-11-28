@@ -403,6 +403,11 @@ func significanceTable(v significanceView) tableView {
 			{Title: "Detectable gap", Align: alignRightInTerminal},
 		},
 	}
+	// A report made before the plan tested several metrics per pair.
+	labelsMetric := v.plan == nil
+	if labelsMetric {
+		t.Columns = slices.Insert(t.Columns, 2, column{Title: "Metric"})
+	}
 	for _, s := range v.pairs {
 		engineA, engineB := s.EngineA, s.EngineB
 		if v.crossJob {
@@ -416,7 +421,7 @@ func significanceTable(v significanceView) tableView {
 		if !s.Untestable {
 			w, wilcoxonP, wilcoxonAdjusted = fmt.Sprintf("%.1f", s.W), fmtP(s.P), fmtRecordedP(s.AdjustedP)
 		}
-		t.Rows = append(t.Rows, []cell{
+		row := []cell{
 			{Text: engineA},
 			{Text: engineB},
 			{Text: queries},
@@ -430,7 +435,11 @@ func significanceTable(v significanceView) tableView {
 			{Text: fmtMeanDifference(s.EquivalenceInterval)},
 			equivalenceVerdict(s.OnPar),
 			{Text: fmtRecorded(s.MinimumDetectableGap)},
-		})
+		}
+		if labelsMetric {
+			row = slices.Insert(row, 2, cell{Text: s.Metric})
+		}
+		t.Rows = append(t.Rows, row)
 	}
 	return t
 }

@@ -424,19 +424,27 @@ func TestWriters_ShowAbsentPermutationColumnsForAReportThatPredatesThem(t *testi
 	r := &Report{
 		Config: ReportConfig{KValues: []int{10}, RelevanceThreshold: 1},
 		Jobs: []JobReport{{
-			JobName:      "legacy",
-			PerQuery:     []Entry{{QueryID: "q1", EngineName: "a", Judged: true}},
-			Aggregated:   []AggregatedEntry{{EngineName: "a", JudgedCount: 1, QueryCount: 1}},
-			Significance: []PairwiseSignificance{{EngineA: "a", EngineB: "b", Metric: "NDCG@10", W: 2, P: 0.0123, AdjustedP: ptr(0.0369), Stars: "*"}},
+			JobName:    "legacy",
+			PerQuery:   []Entry{{QueryID: "q1", EngineName: "a", Judged: true}},
+			Aggregated: []AggregatedEntry{{EngineName: "a", JudgedCount: 1, QueryCount: 1}},
+			Significance: []PairwiseSignificance{
+				{EngineA: "a", EngineB: "b", Metric: "NDCG@10", W: 2, P: 0.0123, AdjustedP: ptr(0.0369), Stars: "*"},
+				{EngineA: "a", EngineB: "b", Metric: "MAP", W: 3, P: 0.0456, AdjustedP: ptr(0.0912)},
+			},
 		}},
 	}
-	var terminal bytes.Buffer
+	var terminal, markdown bytes.Buffer
 
 	WriteTable(r, &terminal)
+	WriteMarkdown(r, &markdown)
 
 	row := lineContaining(terminal.String(), "0.0123")
 	assert.NotContains(t, row, "*", "its stars came from Wilcoxon, not the permutation test the column reports")
 	assert.GreaterOrEqual(t, strings.Count(row, "—"), 2, "permutation p and its Holm value are absent")
+	for name, out := range map[string]string{"table": terminal.String(), "markdown": markdown.String()} {
+		assert.Contains(t, lineContaining(out, "0.0123"), "NDCG@10", name)
+		assert.Contains(t, lineContaining(out, "0.0456"), "MAP", name)
+	}
 }
 
 func TestWriteJSON_CarriesThePlanAndEveryTest(t *testing.T) {
