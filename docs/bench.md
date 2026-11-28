@@ -68,7 +68,7 @@ load, naming the query. `question` is a query phrased as a question and `descrip
 describes its topic without the words articles about it usually use; the semantic and hybrid tracks
 use them. `typo` has one word misspelt by one insertion, deletion or substitution, and `hard-typo`
 two misspelt words, two swapped letters or two edits in one word; the fuzzy track uses them. When a job's queries span more than one category, `bench run`
-prints the aggregated table per category alongside the overall one.
+prints the aggregated table per category alongside the overall one. Category tables are descriptive: no test runs per category, which holds too few queries for one.
 
 Result-list length is the reason. A strict phrase query legitimately matches two documents
 where a keyword query matches thousands, and AP, recall and the NDCG ideal all normalise
@@ -78,6 +78,33 @@ though it missed forty. One mean over both measures list length as much as ranki
 The tag also reaches the judge: `bench pool` copies it into `pool.yaml`, and `keyword`,
 `bm25` and the LLM judge check `phrase` and `boolean` in code, so an on-topic article that
 fails the constraint grades 0.
+
+### Cross-job comparisons
+
+`comparisons:` pairs cells of different jobs, such as one engine under two query constructions. Each side is `<job>/<engine>`, a declared job and one of its engines; an unknown job, an engine the job does not run or a cell compared with itself fails the spec load. `bench run` tests them as it tests a job's engine pairs, on the judged queries both cells answered ([Statistics](#statistics)).
+
+```yaml
+comparisons:
+  - {a: all-words/tiger, b: any-word/tiger}
+```
+
+### Duplicate groups
+
+`metrics.duplicate_groups` names a file of `id<TAB>group` lines, relative to the spec's folder, that `bench run` reads before measuring. With it every report scores a novelty nDCG beside the standard one; without it the report has no novelty column. An id the file leaves out is a group of its own. A malformed line, an id that is not a UUID, an empty group or an id listed twice fails the run. The report records the file under `analysis.duplicate_groups`.
+
+```yaml
+metrics:
+  k_values: [3, 5, 10]
+  relevance_threshold: 2
+  duplicate_groups: ../../../datasets/cc-news/syndication-groups.tsv
+```
+
+`scripts/cc_news_syndication_groups.sql` writes it for cc-news: articles sharing their whitespace-collapsed title and body, both non-empty, on two or more publisher domains; the group is its members' smallest id.
+
+```bash
+CANONICAL=datasets/cc-news/canonical/v1 OUTPUT=datasets/cc-news/syndication-groups.tsv \
+  duckdb -bail -f scripts/cc_news_syndication_groups.sql
+```
 
 ### Engine connection settings
 
@@ -801,8 +828,9 @@ Metrics are computed per query, then averaged over the job's judged query set: e
 
 | Metric   | Description                                                                                  |
 |----------|----------------------------------------------------------------------------------------------|
-| `NDCG@k` | Normalized Discounted Cumulative Gain, gain `2^rel-1`, over grades at or above `relevance_threshold` |
-| `NDCG@k (gain rel)` | trec_eval's `ndcg_cut`: gain `rel`, every grade above 0, whatever `relevance_threshold` is |
+| `NDCG@k (gain rel)` | trec_eval's `ndcg_cut`: gain `rel`, every grade above 0, whatever `relevance_threshold` is. The main number |
+| `Novelty NDCG@10 (gain rel)` | `NDCG@10 (gain rel)` with each duplicate group counted once (Fröbe et al., ECIR 2020): only the first-ranked document of a group gains, whatever its grade, and the ideal ranking holds one document per group at the group's highest grade. Only with `metrics.duplicate_groups` |
+| `NDCG@k` | The bench's own Normalized Discounted Cumulative Gain, gain `2^rel-1`, over grades at or above `relevance_threshold` |
 | `P@k`    | Precision at k                                                                               |
 | `R@k`    | Recall at k                                                                                  |
 | `F1@k`   | Harmonic mean of P@k and R@k                                                                 |
@@ -811,10 +839,6 @@ Metrics are computed per query, then averaged over the job's judged query set: e
 | `Bpref`  | Binary preference, each relevant doc scoring `1 - min(nonrel above, R) / min(R, N)` as in trec_eval |
 
 `Coverage@K` is the share of each engine's retrieved docs within the largest K, over the judged queries, that carry a grade. A low value means the pool missed what the engine returns and its scores undercount.
-
-Significance is a two-tailed Wilcoxon signed-rank test per engine pair for NDCG@K, MAP and MRR over the judged query set. Differences are rounded to 1e-12 before zeros are dropped and ranks assigned. The p-value is exact for up to 50 untied pairs, otherwise the normal approximation with tie and continuity correction. They match `scipy.stats.wilcoxon(d, method="exact")` and `scipy.stats.wilcoxon(d, method="approx", correction=True)` respectively, on the rounded differences `d`; a plain `wilcoxon(d)` goes exact even with ties and skips the correction, so it differs. A pair with fewer than 4 non-zero differences is untestable: it stays in the table with `Untestable` set and `P` = 1, so it still counts in its metric's Holm family. p-values are Holm-adjusted across the job's engine pairs on each metric; reports keep the raw `P` next to `AdjustedP`, and `*` (p<0.05) / `**` (p<0.01) mark the adjusted value.
-
-Beside each test, `Δ A−B [low, high]` is the mean of the per-query differences A − B with its 95% percentile bootstrap interval: 10,000 resamples of the judged queries, percentiles interpolated as `numpy.percentile` does. It matches `scipy.stats.bootstrap((d,), np.mean, method="percentile", n_resamples=10000)` within resampling noise. The resampler is seeded from the engine pair and metric names, so regenerating a report gives the same interval. Untestable pairs get one too. The interval is unadjusted, one per comparison, while the stars come from the Holm-adjusted p, so an interval clear of zero can sit beside `ns`. Wilcoxon tests the pseudo-median, so a starred pair can disagree in sign with Δ.
 
 Latency (min/p50/p75/p90/p95/p99/max/mean/stddev) covers only the queries every engine in the job answered; `LatencyExcludedQueries` counts the rest. The server time covers the same queries.
 
@@ -827,6 +851,23 @@ trec_eval -c -l <relevance_threshold> -m map -m P.5,10 -m ndcg_cut.5,10 trec/qre
 ```
 
 The qrels must hold exactly the job's queries: `-c` averages over every qrels topic, so a topic the job never ran counts as a zero. Filter the qrels to the suite's query ids before running `trec_eval`. Engines return no scores, so run-file scores are derived from rank. `ndcg_cut` matches the `gain rel` column and ignores `-l`; the `2^rel-1` NDCG has no stock trec_eval measure.
+
+### Statistics
+
+The analysis plan was fixed before the runs it scores, so neither the tested metric nor the margin could be picked after seeing a result. Its constants are not settings; every report records them under `analysis`: `tested_metric`, `permutation_flips`, `permutation_seed`, `alpha`, `power`, `equivalence_margin` and `equivalence_confidence`.
+
+`NDCG@10 (gain rel)` is the only metric tested. The bench's own NDCG, MAP, MRR, P, R and Bpref are shown and never tested; MRR looks at the first relevant hit only, too coarse for these tests. Within a job every engine pair is tested on the per-query differences A − B over the judged queries, a failed or missing cell scoring 0:
+
+- **Paired permutation test**, the main test. Each of 100,000 draws flips every query's sign at random, and p is the share of draws, the observed assignment counted once, whose mean is at least as far from zero as the observed mean: `(b + 1) / (100,000 + 1)`, two-sided. The draws come from PCG seeded with `analysis.permutation_seed`, 20261122, restarted for each pair, so a pair's p depends on its differences alone and the same results give the same p. Differences are rounded to the 1e-12 grid first, so a draw that ties the observed gap is counted. The p matches exact enumeration of all 2ⁿ flips within the Monte Carlo error, about 0.0016 at p = 0.5.
+- **Wilcoxon signed-rank**, a second column on the same differences. Differences are rounded to 1e-12 before zeros are dropped and ranks assigned. The p-value is exact for up to 50 untied pairs, otherwise the normal approximation with tie and continuity correction. They match `scipy.stats.wilcoxon(d, method="exact")` and `scipy.stats.wilcoxon(d, method="approx", correction=True)` respectively, on the rounded differences `d`; a plain `wilcoxon(d)` goes exact even with ties and skips the correction, so it differs. A pair with fewer than 4 non-zero differences is untestable: it stays in the table with `Untestable` set and `P` = 1, so it still counts in its Holm family.
+- **Holm.** The permutation p-values and the Wilcoxon p-values are each Holm-adjusted across the job's engine pairs, as two families. Reports keep each raw p next to its adjusted one (`PermutationP` and `PermutationAdjustedP`, `P` and `AdjustedP`), and `*` (p<0.05) / `**` (p<0.01) mark the adjusted permutation p.
+- **Δ A−B [95% CI]** is the mean of the differences with its 95% percentile bootstrap interval: 10,000 resamples of the queries, percentiles interpolated as `numpy.percentile` does. It matches `scipy.stats.bootstrap((d,), np.mean, method="percentile", n_resamples=10000)` within resampling noise. The resampler is seeded from the two cells, so regenerating a report gives the same interval. The interval is unadjusted, while the stars come from the Holm-adjusted p, so an interval clear of zero can sit beside `ns`.
+- **Equivalence (TOST).** Not significant is not on par: with 30 queries a 0.03 gap usually reads `ns` because the test cannot tell. Two one-sided t-tests at α = 0.05 are read as the 90% Student t interval of the mean difference, `mean ± t(0.95, n−1) · sd / √n` (`EquivalenceInterval`). A pair is on par (`OnPar`) only when that interval lies inside ±0.05, the fixed margin; it is not on par whether the interval straddles the margin or lies beyond it.
+- **Sensitivity.** `MinimumDetectableGap` is the smallest true gap the pair's queries detect with a two-sided paired t-test at α = 0.05 and power 0.8: `(t(0.975, n−1) + t(0.8, n−1)) · sd / √n`. A job's `Sensitivity` is its least sensitive pair, the largest gap, printed under the tests: every pair detects a gap that large.
+
+A pair with fewer than two queries has no interval and no detectable gap. A job whose K values leave out 10 is not tested, and the report says so.
+
+Cross-job comparisons (`comparisons:` in the spec) are tested the same way on the judged queries both cells answered: a query either cell failed is left out, not scored 0, and `n` counts the queries kept. They are one Holm family of their own, apart from every job's, and print after the jobs. A comparison whose job did not run, as under `--jobs`, is skipped with a warning.
 
 ## Artifacts
 
