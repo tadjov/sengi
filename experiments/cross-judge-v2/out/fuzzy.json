@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "run_id": "2026-11-28T09-00-40-agreement-6871cc",
+    "tool": "bench/1.0.0",
+    "generated_at": "2026-11-28T09:00:40.564625Z",
+    "sources": {
+      "judgments": [
+        {
+          "label": "sonnet",
+          "path": "tracks/cc-news/fuzzy/trec/annotations.claude-cli.yaml",
+          "run_id": "2026-11-28T07-58-18-judge-0a7bb7"
+        },
+        {
+          "label": "opus",
+          "path": "tracks/cc-news/fuzzy/trec/cross-judge/annotations.opus.yaml",
+          "run_id": "2026-11-28T08-50-49-judge-3a696a"
+        }
+      ]
+    }
+  },
+  "relevance_threshold": 2,
+  "seed": 1,
+  "all_pairs": {
+    "pairs": 457,
+    "distributions": [
+      {
+        "label": "sonnet",
+        "grades": [
+          90,
+          114,
+          121,
+          132
+        ]
+      },
+      {
+        "label": "opus",
+        "grades": [
+          67,
+          121,
+          124,
+          145
+        ]
+      }
+    ],
+    "comparisons": [
+      {
+        "first": "sonnet",
+        "second": "opus",
+        "pairs": 457,
+        "exact": 0.8468271334792122,
+        "within_one": 1,
+        "relevant": 0.9431072210065645,
+        "quadratic_kappa": {
+          "value": 0.9340874438537932,
+          "low": 0.9138081384793655,
+          "high": 0.951352363133425
+        },
+        "binary_kappa": {
+          "value": 0.8840101522842639,
+          "low": 0.846692928117134,
+          "high": 0.9219201766613501
+        }
+      }
+    ],
+    "reference": {
+      "label": "opus",
+      "against": [
+        {
+          "label": "sonnet",
+          "table": [
+            [
+              67,
+              0,
+              0,
+              0
+            ],
+            [
+              23,
+              93,
+              5,
+              0
+            ],
+            [
+              0,
+              21,
+              99,
+              4
+            ],
+            [
+              0,
+              0,
+              17,
+              128
+            ]
+          ],
+          "reference_irrelevant": 188,
+          "graded_relevant": 5,
+          "reference_relevant": 269,
+          "graded_irrelevant": 21
+        }
+      ],
+      "by_category": [
+        {
+          "category": "hard-typo",
+          "queries": 10,
+          "pairs": 155,
+          "comparisons": [
+            {
+              "first": "sonnet",
+              "second": "opus",
+              "pairs": 155,
+              "exact": 0.8451612903225807,
+              "within_one": 1,
+              "relevant": 0.9548387096774194,
+              "quadratic_kappa": {
+                "value": 0.9307494694515804,
+                "low": 0.898642563891933,
+                "high": 0.9577457108970867
+              },
+              "binary_kappa": {
+                "value": 0.9081831260049081,
+                "low": 0.8590485873478695,
+                "high": 0.9603058568112014
+              }
+            }
+          ]
+        },
+        {
+          "category": "keyword",
+          "queries": 10,
+          "pairs": 151,
+          "comparisons": [
+            {
+              "first": "sonnet",
+              "second": "opus",
+              "pairs": 151,
+              "exact": 0.8807947019867549,
+              "within_one": 1,
+              "relevant": 0.9470198675496688,
+              "quadratic_kappa": {
+                "value": 0.9522638659594647,
+                "low": 0.9308769506974175,
+                "high": 0.9735875551223958
+              },
+              "binary_kappa": {
+                "value": 0.8923543040456245,
+                "low": 0.842444614781442,
+                "high": 0.9351746804707226
+              }
+            }
+          ]
+        },
+        {
+          "category": "typo",
+          "queries": 10,
+          "pairs": 151,
+          "comparisons": [
+            {
+              "first": "sonnet",
+              "second": "opus",
+              "pairs": 151,
+              "exact": 0.8145695364238411,
+              "within_one": 1,
+              "relevant": 0.9271523178807947,
+              "quadratic_kappa": {
+                "value": 0.9171824806080076,
+                "low": 0.8768970584211554,
+                "high": 0.9514199067570323
+              },
+              "binary_kappa": {
+                "value": 0.8506697833318349,
+                "low": 0.76763258611263,
+                "high": 0.9225719906421754
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "gate": {
+    "refused": 0,
+    "admitted": {
+      "pairs": 457,
+      "distributions": [
+        {
+          "label": "sonnet",
+          "grades": [
+            90,
+            114,
+            121,
+            132
+          ]
+        },
+        {
+          "label": "opus",
+          "grades": [
+            67,
+            121,
+            124,
+            145
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "first": "sonnet",
+          "second": "opus",
+          "pairs": 457,
+          "exact": 0.8468271334792122,
+          "within_one": 1,
+          "relevant": 0.9431072210065645,
+          "quadratic_kappa": {
+            "value": 0.9340874438537932,
+            "low": 0.9138081384793655,
+            "high": 0.951352363133425
+          },
+          "binary_kappa": {
+            "value": 0.8840101522842639,
+            "low": 0.846692928117134,
+            "high": 0.9219201766613501
+          }
+        }
+      ],
+      "reference": {
+        "label": "opus",
+        "against": [
+          {
+            "label": "sonnet",
+            "table": [
+              [
+                67,
+                0,
+                0,
+                0
+              ],
+              [
+                23,
+                93,
+                5,
+                0
+              ],
+              [
+                0,
+                21,
+                99,
+                4
+              ],
+              [
+                0,
+                0,
+                17,
+                128
+              ]
+            ],
+            "reference_irrelevant": 188,
+            "graded_relevant": 5,
+            "reference_relevant": 269,
+            "graded_irrelevant": 21
+          }
+        ],
+        "by_category": [
+          {
+            "category": "hard-typo",
+            "queries": 10,
+            "pairs": 155,
+            "comparisons": [
+              {
+                "first": "sonnet",
+                "second": "opus",
+                "pairs": 155,
+                "exact": 0.8451612903225807,
+                "within_one": 1,
+                "relevant": 0.9548387096774194,
+                "quadratic_kappa": {
+                  "value": 0.9307494694515804,
+                  "low": 0.898642563891933,
+                  "high": 0.9577457108970867
+                },
+                "binary_kappa": {
+                  "value": 0.9081831260049081,
+                  "low": 0.8590485873478695,
+                  "high": 0.9603058568112014
+                }
+              }
+            ]
+          },
+          {
+            "category": "keyword",
+            "queries": 10,
+            "pairs": 151,
+            "comparisons": [
+              {
+                "first": "sonnet",
+                "second": "opus",
+                "pairs": 151,
+                "exact": 0.8807947019867549,
+                "within_one": 1,
+                "relevant": 0.9470198675496688,
+                "quadratic_kappa": {
+                  "value": 0.9522638659594647,
+                  "low": 0.9308769506974175,
+                  "high": 0.9735875551223958
+                },
+                "binary_kappa": {
+                  "value": 0.8923543040456245,
+                  "low": 0.842444614781442,
+                  "high": 0.9351746804707226
+                }
+              }
+            ]
+          },
+          {
+            "category": "typo",
+            "queries": 10,
+            "pairs": 151,
+            "comparisons": [
+              {
+                "first": "sonnet",
+                "second": "opus",
+                "pairs": 151,
+                "exact": 0.8145695364238411,
+                "within_one": 1,
+                "relevant": 0.9271523178807947,
+                "quadratic_kappa": {
+                  "value": 0.9171824806080076,
+                  "low": 0.8768970584211554,
+                  "high": 0.9514199067570323
+                },
+                "binary_kappa": {
+                  "value": 0.8506697833318349,
+                  "low": 0.76763258611263,
+                  "high": 0.9225719906421754
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

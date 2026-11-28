@@ -1,0 +1,70 @@
+
+Judgment sets
+
+Label   Judge                             Graded  Run ID                            Path
+---     ---                               ---     ---                               ---
+sonnet  llm/claude-cli claude-sonnet-5-5  4215    2026-11-28T07-23-58-judge-91dcf8  tracks/cc-news/semantic-hybrid/trec/annotations.claude-cli.yaml
+opus    llm/claude-cli claude-opus-5-5    451     2026-11-28T08-40-56-judge-95d507  tracks/cc-news/semantic-hybrid/trec/cross-judge/annotations.opus.yaml
+
+451 (query, doc) pairs graded 0 to 3 by every set; relevant means a grade of 2 or more (metrics.relevance_threshold)
+
+Agreement over all 451 common pairs, gated zeros included
+
+Set     Grade 0  Grade 1  Grade 2  Grade 3
+---     ---      ---      ---      ---
+sonnet  93       109      110      139
+opus    83       99       122      147
+
+Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---             ---  ---     ---       ---       ---                      ---
+sonnet vs opus  451  0.8670  1.0000    0.9424    0.9463 [0.9309, 0.9605]  0.8823 [0.8344, 0.9286]
+
+sonnet against opus (rows are opus's grades)
+sonnet graded 3 of opus's 182 irrelevant pairs relevant and 23 of its 269 relevant pairs irrelevant
+
+opus \ sonnet  0    1    2    3
+---            ---  ---  ---  ---
+0              83   0    0    0
+1              10   86   3    0
+2              0    23   91   8
+3              0    0    16   131
+
+Agreement by query category
+
+Category     Queries  Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---          ---      ---             ---  ---     ---       ---       ---                      ---
+descriptive  10       sonnet vs opus  156  0.8269  1.0000    0.9295    0.9323 [0.9036, 0.9623]  0.8593 [0.7774, 0.9487]
+keyword      10       sonnet vs opus  146  0.8767  1.0000    0.9452    0.9403 [0.8950, 0.9688]  0.8648 [0.7224, 0.9612]
+question     10       sonnet vs opus  149  0.8993  1.0000    0.9530    0.9582 [0.9455, 0.9685]  0.9061 [0.8349, 0.9728]
+
+The gate refused 0 of 451 common pairs on their phrase, boolean or filter: every gated judge graded those 0 without a model seeing them.
+
+Agreement over the 451 pairs the gate admits
+
+Set     Grade 0  Grade 1  Grade 2  Grade 3
+---     ---      ---      ---      ---
+sonnet  93       109      110      139
+opus    83       99       122      147
+
+Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---             ---  ---     ---       ---       ---                      ---
+sonnet vs opus  451  0.8670  1.0000    0.9424    0.9463 [0.9309, 0.9605]  0.8823 [0.8344, 0.9286]
+
+sonnet against opus (rows are opus's grades)
+sonnet graded 3 of opus's 182 irrelevant pairs relevant and 23 of its 269 relevant pairs irrelevant
+
+opus \ sonnet  0    1    2    3
+---            ---  ---  ---  ---
+0              83   0    0    0
+1              10   86   3    0
+2              0    23   91   8
+3              0    0    16   131
+
+Agreement by query category
+
+Category     Queries  Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---          ---      ---             ---  ---     ---       ---       ---                      ---
+descriptive  10       sonnet vs opus  156  0.8269  1.0000    0.9295    0.9323 [0.9036, 0.9623]  0.8593 [0.7774, 0.9487]
+keyword      10       sonnet vs opus  146  0.8767  1.0000    0.9452    0.9403 [0.8950, 0.9688]  0.8648 [0.7224, 0.9612]
+question     10       sonnet vs opus  149  0.8993  1.0000    0.9530    0.9582 [0.9455, 0.9685]  0.9061 [0.8349, 0.9728]
+✓ Wrote experiments/cross-judge-v2/out/semantic-hybrid.json
