@@ -13,9 +13,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
-type Match = Literal["all", "any", "phrase", "boolean"]
-type Param = str | int
-type Tokenizer = Callable[[str], list[str]]
+Match = Literal["all", "any", "phrase", "boolean"]
+Param = str | int
+Tokenizer = Callable[[str], list[str]]
 
 LIMIT = 100
 ARTICLE_FIELDS: Mapping[str, int] = {"title": 3, "description": 2, "content": 1}
@@ -120,7 +120,7 @@ class InlineBlock:
     params: Mapping[str, Param] = field(default_factory=dict)
 
 
-type Block = TemplateBlock | InlineBlock
+Block = TemplateBlock | InlineBlock
 
 
 def edits(word: str) -> int:
