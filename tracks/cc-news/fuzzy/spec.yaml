@@ -78,6 +78,7 @@ engines:
 metrics:
   k_values: [3, 5, 10]
   relevance_threshold: 2
+  duplicate_groups: ../../../datasets/cc-news/syndication-groups.tsv
 
 runs:
   warmup: 1
@@ -92,3 +93,10 @@ jobs:
   - name: "exact-engines"
     suite: suite.yaml
     engines: [pg-gin, paradedb, tiger, elasticsearch]
+
+# Each fuzzy engine against the same engine without fuzziness, on the same queries.
+comparisons:
+  - {a: fuzzy-engines/pg-fuzzy, b: exact-engines/pg-gin}
+  - {a: fuzzy-engines/tiger-fuzzy, b: exact-engines/tiger}
+  - {a: fuzzy-engines/paradedb-fuzzy, b: exact-engines/paradedb}
+  - {a: fuzzy-engines/es-fuzzy, b: exact-engines/elasticsearch}
