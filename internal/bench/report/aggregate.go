@@ -1,8 +1,6 @@
 package report
 
 import (
-	"fmt"
-	"hash/fnv"
 	"math"
 	"net/url"
 	"strings"
@@ -32,6 +30,7 @@ func Generate(br *runner.BenchmarkResult, opts *GenerateOptions) *Report {
 			KValues:            br.Config.KValues,
 			RelevanceThreshold: br.Config.RelevanceThreshold,
 		},
+		Analysis: newAnalysisPlan(),
 	}
 
 	if opts != nil {
@@ -51,8 +50,14 @@ func Generate(br *runner.BenchmarkResult, opts *GenerateOptions) *Report {
 		r.Environment.Corpus = opts.Corpus
 	}
 
+	scopes := make(map[string]jobScope, len(br.Jobs))
 	for _, jr := range br.Jobs {
-		r.Jobs = append(r.Jobs, generateJobReport(newJobScope(jr, br.Config)))
+		scope := newJobScope(jr, br.Config)
+		scopes[jr.JobName] = scope
+		r.Jobs = append(r.Jobs, generateJobReport(scope))
+	}
+	if opts != nil && opts.Spec != nil {
+		r.Comparisons = compareAcrossJobs(scopes, opts.Spec.Comparisons)
 	}
 
 	return r
@@ -85,6 +90,8 @@ type jobScope struct {
 	// grades[queryID][docID] is empty for suite-embedded judgments, which
 	// never reach the runner config.
 	grades map[string]map[string]int
+	// scoresNovelty is set when the run had duplicate groups.
+	scoresNovelty bool
 }
 
 func newJobScope(jr *runner.JobResult, cfg runner.Config) jobScope {
@@ -102,7 +109,7 @@ func newJobScope(jr *runner.JobResult, cfg runner.Config) jobScope {
 			}
 		}
 	}
-	return jobScope{job: jr, kValues: cfg.KValues, judged: judged, grades: cfg.Judgments}
+	return jobScope{job: jr, kValues: cfg.KValues, judged: judged, grades: cfg.Judgments, scoresNovelty: cfg.DuplicateGroups != nil}
 }
 
 // scoresOf returns zero scores for a cell that failed or was never run.
@@ -114,10 +121,14 @@ func (s jobScope) scoresOf(qID, engName string) irmetrics.ScoreSet {
 	return qr.Scores
 }
 
+func (s jobScope) answered(qID, engName string) bool {
+	qr, ok := s.job.Results[qID][engName]
+	return ok && qr.Error == nil
+}
+
 func (s jobScope) answeredByEveryEngine(qID string) bool {
 	for _, engName := range s.job.EngineNames {
-		qr, ok := s.job.Results[qID][engName]
-		if !ok || qr.Error != nil {
+		if !s.answered(qID, engName) {
 			return false
 		}
 	}
@@ -160,6 +171,7 @@ func generateJobReport(scope jobScope) JobReport {
 				Judged:        qr.Scores.Judged,
 				NDCG:          qr.Scores.NDCG,
 				NDCGLinear:    qr.Scores.NDCGLinear,
+				NoveltyNDCG:   qr.Scores.NoveltyNDCG,
 				Precision:     qr.Scores.Precision,
 				Recall:        qr.Scores.Recall,
 				F1:            qr.Scores.F1,
@@ -183,6 +195,7 @@ func generateJobReport(scope jobScope) JobReport {
 	report.Aggregated = aggregate(scope, jr.QueryOrder)
 	report.ByCategory = aggregateByCategory(scope)
 	report.Significance = computeSignificance(scope)
+	report.Sensitivity = leastSensitive(report.Significance)
 	return report
 }
 
@@ -232,17 +245,22 @@ func aggregate(scope jobScope, queryIDs []string) []AggregatedEntry {
 
 	for _, engName := range scope.job.EngineNames {
 		agg := AggregatedEntry{
-			EngineName: engName,
-			NDCG:       make(map[int]float64, len(kValues)),
-			NDCGStddev: make(map[int]float64, len(kValues)),
-			NDCGLinear: make(map[int]float64, len(kValues)),
-			Precision:  make(map[int]float64, len(kValues)),
-			Recall:     make(map[int]float64, len(kValues)),
-			F1:         make(map[int]float64, len(kValues)),
-			QueryCount: len(queryIDs),
+			EngineName:       engName,
+			NDCG:             make(map[int]float64, len(kValues)),
+			NDCGStddev:       make(map[int]float64, len(kValues)),
+			NDCGLinear:       make(map[int]float64, len(kValues)),
+			NDCGLinearStddev: make(map[int]float64, len(kValues)),
+			Precision:        make(map[int]float64, len(kValues)),
+			Recall:           make(map[int]float64, len(kValues)),
+			F1:               make(map[int]float64, len(kValues)),
+			QueryCount:       len(queryIDs),
+		}
+		if scope.scoresNovelty {
+			agg.NoveltyNDCG = make(map[int]float64, len(kValues))
 		}
 
 		ndcgSamples := make(map[int][]float64, len(kValues))
+		linearNDCGSamples := make(map[int][]float64, len(kValues))
 		var allStats, serverStats []runner.LatencyStats
 		var gradedTopK, retrievedTopK int
 
@@ -280,6 +298,10 @@ func aggregate(scope jobScope, queryIDs []string) []AggregatedEntry {
 				agg.NDCG[k] += v
 				ndcgSamples[k] = append(ndcgSamples[k], v)
 				agg.NDCGLinear[k] += scores.NDCGLinear[k]
+				linearNDCGSamples[k] = append(linearNDCGSamples[k], scores.NDCGLinear[k])
+				if agg.NoveltyNDCG != nil {
+					agg.NoveltyNDCG[k] += scores.NoveltyNDCG[k]
+				}
 				agg.Precision[k] += scores.Precision[k]
 				agg.Recall[k] += scores.Recall[k]
 				agg.F1[k] += scores.F1[k]
@@ -307,11 +329,17 @@ func aggregate(scope jobScope, queryIDs []string) []AggregatedEntry {
 			for _, k := range kValues {
 				agg.NDCG[k] /= n
 				agg.NDCGLinear[k] /= n
+				if agg.NoveltyNDCG != nil {
+					agg.NoveltyNDCG[k] /= n
+				}
 				agg.Precision[k] /= n
 				agg.Recall[k] /= n
 				agg.F1[k] /= n
 				if samples := ndcgSamples[k]; len(samples) > 1 {
 					agg.NDCGStddev[k] = sampleStddev(samples)
+				}
+				if samples := linearNDCGSamples[k]; len(samples) > 1 {
+					agg.NDCGLinearStddev[k] = sampleStddev(samples)
 				}
 			}
 		}
@@ -320,102 +348,6 @@ func aggregate(scope jobScope, queryIDs []string) []AggregatedEntry {
 	}
 
 	return entries
-}
-
-// computeSignificance compares every engine pair in the job on NDCG@K (all K
-// values), MAP, and MRR, over the job's judged queries.
-func computeSignificance(scope jobScope) []PairwiseSignificance {
-	jr, kValues := scope.job, scope.kValues
-	engNames := jr.EngineNames
-	var results []PairwiseSignificance
-
-	for i := 0; i < len(engNames); i++ {
-		for j := i + 1; j < len(engNames); j++ {
-			engA, engB := engNames[i], engNames[j]
-
-			var mapA, mapB, mrrA, mrrB []float64
-			ndcgA := make(map[int][]float64, len(kValues))
-			ndcgB := make(map[int][]float64, len(kValues))
-
-			for _, qID := range jr.QueryOrder {
-				if !scope.judged[qID] {
-					continue
-				}
-				scoresA, scoresB := scope.scoresOf(qID, engA), scope.scoresOf(qID, engB)
-				mapA = append(mapA, scoresA.AP)
-				mapB = append(mapB, scoresB.AP)
-				mrrA = append(mrrA, scoresA.RR)
-				mrrB = append(mrrB, scoresB.RR)
-				for _, k := range kValues {
-					ndcgA[k] = append(ndcgA[k], scoresA.NDCG[k])
-					ndcgB[k] = append(ndcgB[k], scoresB.NDCG[k])
-				}
-			}
-			if len(mapA) == 0 {
-				continue
-			}
-
-			for _, k := range kValues {
-				results = append(results, comparePair(pairedScores{
-					engineA: engA, engineB: engB, metric: fmt.Sprintf("NDCG@%d", k), a: ndcgA[k], b: ndcgB[k],
-				}))
-			}
-			results = append(results,
-				comparePair(pairedScores{engineA: engA, engineB: engB, metric: "MAP", a: mapA, b: mapB}),
-				comparePair(pairedScores{engineA: engA, engineB: engB, metric: "MRR", a: mrrA, b: mrrB}),
-			)
-		}
-	}
-	adjustAcrossEnginePairs(results)
-	return results
-}
-
-// pairedScores lines a and b up by query.
-type pairedScores struct {
-	engineA, engineB, metric string
-	a, b                     []float64
-}
-
-// comparePair seeds the bootstrap from the pair and metric names, so a report
-// regenerated from the same results is identical.
-func comparePair(scores pairedScores) PairwiseSignificance {
-	differences := make([]float64, len(scores.a))
-	for i := range scores.a {
-		differences[i] = scores.a[i] - scores.b[i]
-	}
-	seed := fnv.New64a()
-	_, _ = seed.Write([]byte(scores.engineA + "\x00" + scores.engineB + "\x00" + scores.metric))
-	meanDifference := irmetrics.BootstrapMean(differences, seed.Sum64())
-
-	result := PairwiseSignificance{
-		EngineA: scores.engineA, EngineB: scores.engineB, Metric: scores.metric,
-		MeanDifference: &meanDifference,
-	}
-	if test := irmetrics.Wilcoxon(scores.a, scores.b); test != nil {
-		result.W, result.P = test.W, test.P
-	} else {
-		result.Untestable, result.P = true, 1
-	}
-	return result
-}
-
-// adjustAcrossEnginePairs applies the Holm correction to each metric's family
-// of engine-pair tests and marks significance from the adjusted p.
-func adjustAcrossEnginePairs(results []PairwiseSignificance) {
-	byMetric := make(map[string][]int)
-	for i, r := range results {
-		byMetric[r.Metric] = append(byMetric[r.Metric], i)
-	}
-	for _, members := range byMetric {
-		raw := make([]float64, len(members))
-		for i, idx := range members {
-			raw[i] = results[idx].P
-		}
-		for i, adjusted := range irmetrics.Holm(raw) {
-			results[members[i]].AdjustedP = &adjusted
-			results[members[i]].Stars = irmetrics.SignificanceStars(adjusted)
-		}
-	}
 }
 
 func sampleStddev(vals []float64) float64 {

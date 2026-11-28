@@ -44,13 +44,23 @@ func WriteTable(r *Report, w io.Writer) {
 		for _, t := range job.timingTables() {
 			writeTerminalTable(w, t)
 		}
+		if job.Untested != "" {
+			fmt.Fprintf(w, "%s\n\n", tYellow.Sprint(job.Untested))
+		}
 		if job.Significance.hasRows() {
-			significance := job.Significance
-			significance.Note += " · " + starsLegend
-			writeTerminalTable(w, significance)
+			writeTerminalTable(w, withStarsLegend(job.Significance))
 		}
 		writeTerminalTable(w, job.PerQuery)
 	}
+	if comparisons := comparisonsTable(r); comparisons.hasRows() {
+		fmt.Fprintln(w)
+		writeTerminalTable(w, withStarsLegend(comparisons))
+	}
+}
+
+func withStarsLegend(t tableView) tableView {
+	t.Note += " · " + starsLegend
+	return t
 }
 
 // The judge and the cutoff change what every number below them means.
@@ -78,6 +88,9 @@ func writeTerminalTable(w io.Writer, view tableView) {
 		t.AppendRow(row)
 	}
 	t.Render()
+	if view.Footer != "" {
+		fmt.Fprintln(w, view.Footer)
+	}
 	fmt.Fprintln(w)
 }
 
@@ -124,9 +137,15 @@ func WriteMarkdown(r *Report, w io.Writer) {
 		for _, t := range job.timingTables() {
 			writeMarkdownTable(w, t)
 		}
+		if job.Untested != "" {
+			fmt.Fprintf(w, "> %s\n\n", job.Untested)
+		}
 		if job.Significance.hasRows() {
 			writeMarkdownTable(w, job.Significance)
 		}
+	}
+	if comparisons := comparisonsTable(r); comparisons.hasRows() {
+		writeMarkdownTable(w, comparisons)
 	}
 }
 
@@ -145,6 +164,9 @@ func writeMarkdownTable(w io.Writer, view tableView) {
 	}
 	fmt.Fprintln(w, t.RenderMarkdown())
 	fmt.Fprintln(w)
+	if view.Footer != "" {
+		fmt.Fprintf(w, "%s\n\n", view.Footer)
+	}
 }
 
 func headerRow(view tableView) table.Row {

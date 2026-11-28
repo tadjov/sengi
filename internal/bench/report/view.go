@@ -23,11 +23,15 @@ type jobView struct {
 	ServerTime   tableView
 	Significance tableView
 	PerQuery     tableView
+	// Untested says why a judged job carries no tests; empty when it does.
+	Untested string
 }
 
 type tableView struct {
-	Title   string
-	Note    string
+	Title string
+	Note  string
+	// Footer is a line read after the rows, empty when there is none.
+	Footer  string
 	Columns []column
 	Rows    [][]cell
 }
@@ -98,26 +102,48 @@ func (j jobView) timingTables() []tableView {
 func jobViews(r *Report) []jobView {
 	views := make([]jobView, 0, len(r.Jobs))
 	for _, jr := range r.Jobs {
-		views = append(views, newJobView(&jr, r.Config.KValues))
+		views = append(views, newJobView(&jr, r.Config.KValues, r.Analysis))
 	}
 	return views
 }
 
-func newJobView(jr *JobReport, kValues []int) jobView {
+func newJobView(jr *JobReport, kValues []int, plan *AnalysisPlan) jobView {
 	view := jobView{
-		Name:         jr.JobName,
-		Judged:       hasAnyJudgments(jr),
-		Metrics:      metricsTable("Aggregated Results", jr.Aggregated, kValues),
-		Latency:      latencyTable(jr.Aggregated),
-		ServerTime:   serverTimeTable(jr.Aggregated),
-		Significance: significanceTable(jr.Significance),
-		PerQuery:     perQueryTable(jr.PerQuery, kValues),
+		Name:       jr.JobName,
+		Judged:     hasAnyJudgments(jr),
+		Metrics:    metricsTable("Aggregated Results", jr.Aggregated, kValues),
+		Latency:    latencyTable(jr.Aggregated),
+		ServerTime: serverTimeTable(jr.Aggregated),
+		Significance: significanceTable(significanceView{
+			title: "Statistical Significance", family: "the job's engine pairs", plan: plan, pairs: jr.Significance,
+		}),
+		PerQuery: perQueryTable(jr.PerQuery, kValues),
+	}
+	view.Significance.Footer = sensitivityLine(jr.Sensitivity, plan)
+	if view.Judged && !slices.Contains(kValues, TestedK) {
+		view.Untested = fmt.Sprintf("No tests: NDCG@%d is not among the K values.", TestedK)
 	}
 	for _, cr := range jr.ByCategory {
 		title := fmt.Sprintf("Category: %s (%d queries)", cr.Category, cr.QueryCount)
 		view.ByCategory = append(view.ByCategory, metricsTable(title, cr.Aggregated, kValues))
 	}
 	return view
+}
+
+func comparisonsTable(r *Report) tableView {
+	return significanceTable(significanceView{
+		title: "Cross-Job Comparisons", family: "the declared comparisons", plan: r.Analysis, pairs: r.Comparisons, crossJob: true,
+	})
+}
+
+// sensitivityLine names the job's least sensitive pair: every pair detects a
+// gap at least this large.
+func sensitivityLine(worst *Sensitivity, plan *AnalysisPlan) string {
+	if worst == nil || plan == nil {
+		return ""
+	}
+	return fmt.Sprintf("Sensitivity: with %d queries, every pair detects an %s gap of %.4f or more at α = %.2f and power %.1f (least sensitive: %s vs %s).",
+		worst.QueryCount, plan.TestedMetric, worst.MinimumDetectableGap, plan.Alpha, plan.Power, worst.EngineA, worst.EngineB)
 }
 
 func hasAnyJudgments(jr *JobReport) bool {
@@ -142,25 +168,37 @@ type meanScore struct {
 	spread func(AggregatedEntry) float64
 }
 
-func meanScores(kValues []int) []meanScore {
+// meanScores puts the standard NDCG first and its novelty variant, when the
+// run scored one, beside it.
+func meanScores(kValues []int, withNovelty bool) []meanScore {
 	recorded := func(read func(AggregatedEntry) float64) func(AggregatedEntry) (float64, bool) {
 		return func(agg AggregatedEntry) (float64, bool) { return read(agg), true }
 	}
-	scores := make([]meanScore, 0, 3*len(kValues)+3)
+	scores := make([]meanScore, 0, 3*len(kValues)+4)
+	for _, k := range kValues {
+		scores = append(scores, meanScore{
+			column: column{Title: ndcgHeader(k, LinearNDCGGain), Align: alignRightInTerminal, Group: ndcgColumns},
+			value: func(agg AggregatedEntry) (float64, bool) {
+				v, ok := agg.NDCGLinear[k]
+				return v, ok
+			},
+			spread: func(agg AggregatedEntry) float64 { return agg.NDCGLinearStddev[k] },
+		})
+	}
+	if withNovelty && slices.Contains(kValues, TestedK) {
+		scores = append(scores, meanScore{
+			column: column{Title: "Novelty " + ndcgHeader(TestedK, LinearNDCGGain), Align: alignRightInTerminal},
+			value: func(agg AggregatedEntry) (float64, bool) {
+				v, ok := agg.NoveltyNDCG[TestedK]
+				return v, ok
+			},
+		})
+	}
 	for _, k := range kValues {
 		scores = append(scores, meanScore{
 			column: column{Title: ndcgHeader(k, NDCGGain), Align: alignRightInTerminal, Group: ndcgColumns},
 			value:  recorded(func(agg AggregatedEntry) float64 { return agg.NDCG[k] }),
 			spread: func(agg AggregatedEntry) float64 { return agg.NDCGStddev[k] },
-		})
-	}
-	for _, k := range kValues {
-		scores = append(scores, meanScore{
-			column: column{Title: ndcgHeader(k, LinearNDCGGain), Align: alignRightInTerminal},
-			value: func(agg AggregatedEntry) (float64, bool) {
-				v, ok := agg.NDCGLinear[k]
-				return v, ok
-			},
 		})
 	}
 	for _, k := range kValues {
@@ -200,7 +238,10 @@ func (s meanScore) best(aggregated []AggregatedEntry) float64 {
 }
 
 func (s meanScore) cell(agg AggregatedEntry, best float64) cell {
-	v, _ := s.value(agg)
+	v, ok := s.value(agg)
+	if !ok {
+		return cell{Text: "—", Mark: markAbsent}
+	}
 	c := cell{Text: fmt.Sprintf("%.4f", v)}
 	if v == best {
 		c.Mark = markBest
@@ -214,7 +255,7 @@ func (s meanScore) cell(agg AggregatedEntry, best float64) cell {
 }
 
 func metricsTable(title string, aggregated []AggregatedEntry, kValues []int) tableView {
-	scores := meanScores(kValues)
+	scores := meanScores(kValues, slices.ContainsFunc(aggregated, func(agg AggregatedEntry) bool { return agg.NoveltyNDCG != nil }))
 	t := tableView{Title: title, Columns: []column{{Title: "Engine"}}}
 	best := make([]float64, len(scores))
 	for i, score := range scores {
@@ -325,52 +366,98 @@ func fmtServerTime(d time.Duration) string {
 
 const starsLegend = "* p<0.05 · ** p<0.01"
 
-func significanceTable(pairs []PairwiseSignificance) tableView {
+// significanceView is one family of pair tests and how to label it.
+type significanceView struct {
+	title, family string
+	// plan is nil for a report made before the fixed analysis plan.
+	plan     *AnalysisPlan
+	pairs    []PairwiseSignificance
+	crossJob bool
+}
+
+func (v significanceView) note() string {
+	if v.plan == nil {
+		return "made before the fixed analysis plan: Wilcoxon signed-rank only"
+	}
+	return fmt.Sprintf("%s: paired permutation, %d sign flips, seed %d, and Wilcoxon signed-rank, two-sided, each Holm-adjusted across %s; on par when the %.0f%% CI lies inside ±%.2f",
+		v.plan.TestedMetric, v.plan.PermutationFlips, v.plan.PermutationSeed, v.family, 100*v.plan.EquivalenceConfidence, v.plan.EquivalenceMargin)
+}
+
+func significanceTable(v significanceView) tableView {
 	t := tableView{
-		Title: "Statistical Significance",
-		Note:  "Wilcoxon signed-rank, two-tailed, Holm-adjusted across engine pairs",
+		Title: v.title,
+		Note:  v.note(),
 		Columns: []column{
 			{Title: "Engine A"},
 			{Title: "Engine B"},
-			{Title: "Metric"},
+			{Title: "n", Align: alignRight},
 			{Title: "Δ A−B [95% CI]", Align: alignRightInTerminal},
-			{Title: "W", Align: alignRightInTerminal},
-			{Title: "p-value", Align: alignRightInTerminal},
-			{Title: "p (Holm)", Align: alignRightInTerminal},
+			{Title: "p perm", Align: alignRightInTerminal},
+			{Title: "p perm (Holm)", Align: alignRightInTerminal},
 			{Title: "Sig"},
+			{Title: "W", Align: alignRightInTerminal},
+			{Title: "p Wilcoxon", Align: alignRightInTerminal},
+			{Title: "p Wilcoxon (Holm)", Align: alignRightInTerminal},
+			{Title: "Δ A−B [90% CI]", Align: alignRightInTerminal},
+			{Title: "On par"},
+			{Title: "Detectable gap", Align: alignRightInTerminal},
 		},
 	}
-	for _, s := range pairs {
-		w, p, adjusted := "—", "—", "—"
+	for _, s := range v.pairs {
+		engineA, engineB := s.EngineA, s.EngineB
+		if v.crossJob {
+			engineA, engineB = s.JobA+"/"+s.EngineA, s.JobB+"/"+s.EngineB
+		}
+		queries := "—"
+		if s.QueryCount > 0 {
+			queries = strconv.Itoa(s.QueryCount)
+		}
+		w, wilcoxonP, wilcoxonAdjusted := "—", "untestable", "—"
 		if !s.Untestable {
-			w, p, adjusted = fmt.Sprintf("%.1f", s.W), fmt.Sprintf("%.4f", s.P), fmtRecorded(s.AdjustedP)
+			w, wilcoxonP, wilcoxonAdjusted = fmt.Sprintf("%.1f", s.W), fmtP(s.P), fmtRecordedP(s.AdjustedP)
 		}
 		t.Rows = append(t.Rows, []cell{
-			{Text: s.EngineA},
-			{Text: s.EngineB},
-			{Text: s.Metric},
+			{Text: engineA},
+			{Text: engineB},
+			{Text: queries},
 			{Text: fmtMeanDifference(s.MeanDifference)},
+			{Text: fmtRecordedP(s.PermutationP)},
+			{Text: fmtRecordedP(s.PermutationAdjustedP)},
+			permutationVerdict(s),
 			{Text: w},
-			{Text: p},
-			{Text: adjusted},
-			verdict(s),
+			{Text: wilcoxonP},
+			{Text: wilcoxonAdjusted},
+			{Text: fmtMeanDifference(s.EquivalenceInterval)},
+			equivalenceVerdict(s.OnPar),
+			{Text: fmtRecorded(s.MinimumDetectableGap)},
 		})
 	}
 	return t
 }
 
-// verdict reads untestable for a pair with fewer than 4 non-zero differences,
-// which Wilcoxon cannot test.
-func verdict(s PairwiseSignificance) cell {
+// permutationVerdict reads the Holm-adjusted permutation p, and nothing for a
+// report made before it, whose stars came from Wilcoxon.
+func permutationVerdict(s PairwiseSignificance) cell {
 	switch {
-	case s.Untestable:
-		return cell{Text: "untestable", Mark: markNotSignificant}
+	case s.PermutationAdjustedP == nil:
+		return cell{Text: "—", Mark: markAbsent}
 	case s.Stars == "**":
 		return cell{Text: s.Stars, Mark: markSignificant}
 	case s.Stars == "*":
 		return cell{Text: s.Stars, Mark: markWeaklySignificant}
 	default:
 		return cell{Text: "ns", Mark: markNotSignificant}
+	}
+}
+
+func equivalenceVerdict(onPar *bool) cell {
+	switch {
+	case onPar == nil:
+		return cell{Text: "—", Mark: markAbsent}
+	case *onPar:
+		return cell{Text: "yes", Mark: markSignificant}
+	default:
+		return cell{Text: "no", Mark: markNotSignificant}
 	}
 }
 
@@ -381,6 +468,21 @@ func fmtMeanDifference(d *irmetrics.Interval) string {
 	return fmt.Sprintf("%+.4f [%+.4f, %+.4f]", d.Mean, d.Low, d.High)
 }
 
+// fmtP shows a p below the four printed decimals as "<0.0001", never as 0.
+func fmtP(p float64) string {
+	if p < 0.0001 {
+		return "<0.0001"
+	}
+	return fmt.Sprintf("%.4f", p)
+}
+
+func fmtRecordedP(p *float64) string {
+	if p == nil {
+		return "—"
+	}
+	return fmtP(*p)
+}
+
 // perQueryTable scores each query at the largest K.
 func perQueryTable(entries []Entry, kValues []int) tableView {
 	k := largestK(kValues)
@@ -389,6 +491,7 @@ func perQueryTable(entries []Entry, kValues []int) tableView {
 		Columns: []column{
 			{Title: "Query"},
 			{Title: "Engine"},
+			{Title: ndcgHeader(k, LinearNDCGGain), Align: alignRightInTerminal},
 			{Title: ndcgHeader(k, NDCGGain), Align: alignRightInTerminal},
 			{Title: fmt.Sprintf("P@%d", k), Align: alignRightInTerminal},
 			{Title: "AP", Align: alignRightInTerminal},
@@ -420,6 +523,7 @@ func perQueryTable(entries []Entry, kValues []int) tableView {
 		t.Rows = append(t.Rows, []cell{
 			{Text: e.QueryID},
 			{Text: e.EngineName},
+			{Text: fmtScore(e.NDCGLinear, k)},
 			{Text: fmtScore(e.NDCG, k)},
 			{Text: fmtScore(e.Precision, k)},
 			ap, rr, bpref,
@@ -434,8 +538,9 @@ func perQueryTable(entries []Entry, kValues []int) tableView {
 }
 
 // Every NDCG header names its gain, because the two can order engines
-// differently. NDCGGain is the bench's own; LinearNDCGGain is trec_eval's
-// ndcg_cut, which ignores the relevance threshold.
+// differently. LinearNDCGGain is trec_eval's ndcg_cut, which ignores the
+// relevance threshold: the main number and the tested one. NDCGGain is the
+// bench's own.
 const (
 	NDCGGain       = "2^rel-1"
 	LinearNDCGGain = "rel"
