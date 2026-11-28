@@ -58,6 +58,10 @@ type Query struct {
 	// Narrative says what an article must be about for each grade: the
 	// standard llm, jev and a hand grader apply alike.
 	Narrative string `yaml:"narrative,omitempty"`
+	// Behaviour records what the suite's generator asked every engine to
+	// implement: match all or any word, the fields and boosts, phrase slop,
+	// fuzziness. The bench reports it and never interprets it.
+	Behaviour map[string]any `yaml:"behaviour,omitempty"`
 }
 
 // Filters declare, engine-neutrally, the structured filters every engine's
