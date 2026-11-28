@@ -17,10 +17,13 @@ import (
 
 // GradingQuery is the query a judge grades against.
 type GradingQuery struct {
-	ID       string
-	Text     string
-	Category suite.Category
-	Filters  suite.Filters
+	ID   string
+	Text string
+	// Narrative is the suite query's, which the pool does not copy; empty for
+	// a judge that reads none.
+	Narrative string
+	Category  suite.Category
+	Filters   suite.Filters
 }
 
 // GradingDoc is a single article candidate to grade.

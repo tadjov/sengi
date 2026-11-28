@@ -29,6 +29,20 @@ func TestLLMJudge_PromptCarriesTheQueryText(t *testing.T) {
 	assert.Contains(t, provider.requests()[0].User, "Query: "+q.Text)
 }
 
+func TestLLMJudge_PromptCarriesTheQuerysNarrativeAfterTheQuery(t *testing.T) {
+	const narrative = "Grade 3: the article is mainly about the summit's climate talks. Grade 0: other summits."
+	article := llmArticle("Climate change summit opens", "reuters.com")
+	entry := pool.PoolEntry{QueryID: "q1", QueryText: "climate summit", Docs: []pool.PooledDoc{{DocID: article.ID}}}
+	provider := &fakeLLMProvider{grade: func(uuid.UUID) int { return GradeRelevant }}
+
+	_, err := llmRunner(provider, []document.Article{article}, RunnerConfig{Narratives: map[string]string{"q1": narrative}}).
+		Run(context.Background(), &pool.PoolFile{Queries: []pool.PoolEntry{entry}})
+
+	require.NoError(t, err)
+	require.Len(t, provider.requests(), 1)
+	assert.Contains(t, provider.requests()[0].User, "Query: climate summit\nNarrative: "+narrative+"\n")
+}
+
 // Phrase, boolean and filter constraints are decided in code: a doc that
 // breaks one grades 0 without a request, whatever the model would say, and
 // the model grades only the docs that keep it.

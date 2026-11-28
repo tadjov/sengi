@@ -33,9 +33,9 @@ const (
 	jevAttemptTimeout = 30 * time.Second
 
 	// jevRubricVersion changes with the question's wording or the grade rule.
-	jevRubricVersion = "v1"
+	jevRubricVersion = "v2"
 
-	jevGuidance = "Grade what the article is about, not whether the query words appear. " +
+	jevGuidance = "Grade the article against the narrative: what it is about, not whether the query words appear. " +
 		"A passing mention is the marginal level at most. When in doubt between two levels, pick the lower one."
 )
 
