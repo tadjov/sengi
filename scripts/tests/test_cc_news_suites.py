@@ -17,6 +17,7 @@ from query_adapters import (
     SearchQuery,
     TemplateBlock,
 )
+from suite_yaml import load_narratives
 
 TRACKS = Path(__file__).resolve().parents[2] / "tracks" / "cc-news"
 GENERATORS = {
@@ -36,6 +37,10 @@ def recorded_tokens(word: str) -> list[str]:
     return known[word]
 
 
+def narratives(track: str) -> dict[str, str]:
+    return load_narratives(GENERATORS[track].NARRATIVES)
+
+
 def stopword_tokens(word: str) -> list[str]:
     return [] if word in {"the", "in", "a", "of"} else [word.lower()]
 
@@ -43,7 +48,7 @@ def stopword_tokens(word: str) -> list[str]:
 @pytest.fixture(scope="module")
 def suites() -> dict[str, dict]:
     return {
-        track: yaml.safe_load(generator.build_suite(recorded_tokens))
+        track: yaml.safe_load(generator.build_suite(recorded_tokens, narratives(track)))
         for track, generator in GENERATORS.items()
     }
 
@@ -78,7 +83,25 @@ def conjuncts(sql: str) -> list[str]:
 def test_every_suite_regenerates_byte_for_byte(track: str) -> None:
     committed = (TRACKS / track / "suite.yaml").read_text()
 
-    assert GENERATORS[track].build_suite(recorded_tokens) == committed
+    assert (
+        GENERATORS[track].build_suite(recorded_tokens, narratives(track)) == committed
+    )
+
+
+@pytest.mark.parametrize("track", GENERATORS)
+def test_a_generator_refuses_a_query_without_a_narrative(track: str) -> None:
+    incomplete = narratives(track)
+    query_id = next(iter(incomplete))
+    del incomplete[query_id]
+
+    with pytest.raises(ValueError, match=query_id):
+        GENERATORS[track].build_suite(recorded_tokens, incomplete)
+
+
+def test_every_query_carries_its_narrative(suites: dict[str, dict]) -> None:
+    for track, suite in suites.items():
+        written = narratives(track)
+        assert {q["id"]: q["narrative"] for q in suite["queries"]} == written
 
 
 def test_every_query_records_what_it_asked(suites: dict[str, dict]) -> None:

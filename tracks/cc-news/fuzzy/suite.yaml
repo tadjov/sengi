@@ -90,6 +90,13 @@ queries:
     text: "hurricane harvy"
     description: "Articles about Hurricane Harvey"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Hurricane Harvey, the 2017 storm that struck Texas and
+      flooded Houston: the storm itself, the flooding and damage, rescues and deaths, and the
+      recovery and relief effort. Grade 2: Harvey is a substantial part of a broader article, for
+      example on the 2017 hurricane season, insurance losses, oil refining or disaster funding.
+      Grade 1: Harvey is only mentioned in passing. Grade 0: the article is about something else,
+      such as other hurricanes, or people named Harvey.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -138,6 +145,14 @@ queries:
     text: "brexit negociations"
     description: "Articles about the Brexit negotiations"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the Brexit negotiations between the UK and the EU: the
+      talks on the withdrawal agreement and the future relationship, sticking points such as the
+      Irish border, the financial settlement and citizens' rights, and the negotiators. Grade 2:
+      the talks are a substantial part of a broader article on Brexit, British politics or the EU.
+      Grade 1: the talks are only mentioned in passing. Grade 0: the article is about other
+      negotiations, or about Brexit without anything on the talks, such as the 2016 referendum
+      campaign.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -186,6 +201,14 @@ queries:
     text: "facebok privacy"
     description: "Articles about Facebook and privacy"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Facebook and the privacy of its users: how it collects,
+      uses and shares personal data, data scandals such as Cambridge Analytica, privacy settings,
+      and the actions of regulators and lawmakers over it. Grade 2: Facebook's handling of privacy
+      is a substantial part of a broader article on Facebook, social media, data protection rules
+      or tech regulation. Grade 1: Facebook's privacy problems are only mentioned in passing.
+      Grade 0: the article is about Facebook without anything on privacy, such as its advertising
+      business or a viral post, or about the privacy practices of other companies.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -234,6 +257,13 @@ queries:
     text: "flu vacine"
     description: "Articles about the flu vaccine"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the flu vaccine: how well a season's vaccine works, who
+      should get it and when, supply and vaccination campaigns, side effects, and research on
+      better or universal flu vaccines. Grade 2: the flu vaccine is a substantial part of a
+      broader article on the flu season, public health or vaccines in general. Grade 1: the flu
+      vaccine is only mentioned in passing. Grade 0: the article is about something else, such as
+      vaccines against other diseases, or the flu without anything on vaccination.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -282,6 +312,14 @@ queries:
     text: "imigration policy"
     description: "Articles about immigration policy"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about immigration policy: a government's rules and decisions
+      on who may enter, stay or become a citizen, such as visas, asylum, deportation, border
+      enforcement, refugee quotas and reform bills, and the debate over them. Grade 2: immigration
+      policy is a substantial part of a broader article on politics, an election, the economy or a
+      court case. Grade 1: immigration policy is only mentioned in passing. Grade 0: the article
+      is about something else, such as the migration of animals or the migration of computer
+      systems.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -330,6 +368,14 @@ queries:
     text: "iran nuclar deal"
     description: "Articles about the Iran nuclear deal"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the Iran nuclear deal, the 2015 agreement that limits
+      Iran's nuclear programme in exchange for lifting sanctions: compliance with it, the US
+      decision to leave it in 2018, the renewed sanctions, and the other signatories' efforts to
+      save it. Grade 2: the deal is a substantial part of a broader article on Iran, US foreign
+      policy, the Middle East or oil markets. Grade 1: the deal is only mentioned in passing.
+      Grade 0: the article is about other nuclear deals or programmes, such as North Korea's, or
+      about Iran without anything on the deal.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -380,6 +426,14 @@ queries:
     text: "opiod crisis"
     description: "Articles about the opioid crisis"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the opioid crisis: the wave of addiction and overdose
+      deaths from prescription painkillers, heroin and fentanyl, its causes and toll, lawsuits
+      against drug makers and distributors, and the public-health and policy response. Grade 2:
+      the crisis is a substantial part of a broader article on drug policy, health care, a
+      community or a court case. Grade 1: the crisis is only mentioned in passing. Grade 0: the
+      article is about something else, such as other health crises, or opioid medicines used for
+      pain with no link to the crisis.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -428,6 +482,14 @@ queries:
     text: "tesla autopilt"
     description: "Articles about Tesla's Autopilot"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Autopilot, Tesla's driver-assistance system: what it
+      does and cannot do, crashes in which it was engaged and the investigations into them,
+      software updates, and the debate over its name and safety. Grade 2: Autopilot is a
+      substantial part of a broader article on Tesla, self-driving technology or car safety. Grade
+      1: Autopilot is only mentioned in passing. Grade 0: the article is about something else,
+      such as other carmakers' driver-assistance systems, aircraft autopilots, or Tesla without
+      anything on Autopilot.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -476,6 +538,14 @@ queries:
     text: "global warmng"
     description: "Articles about global warming"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about global warming: the rise in the Earth's temperature and
+      its causes, its effects such as rising seas and extreme weather attributed to it, climate
+      science, or policies and agreements to cut emissions or adapt. Grade 2: global warming is a
+      substantial part of a broader article, for example on energy, the environment, a disaster or
+      a political campaign. Grade 1: global warming is only mentioned in passing. Grade 0: the
+      article is about something else, such as a warming of relations between countries, or a
+      day's weather with no link to global warming.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -524,6 +594,14 @@ queries:
     text: "syrian refugess"
     description: "Articles about Syrian refugees"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Syrian refugees: people who fled the war in Syria,
+      their numbers, their lives in camps and in host countries such as Turkey, Lebanon, Jordan
+      and Germany, their journeys, resettlement and return, and the politics of taking them in.
+      Grade 2: Syrian refugees are a substantial part of a broader article on the Syrian war,
+      Europe's migrant crisis or asylum policy. Grade 1: Syrian refugees are only mentioned in
+      passing. Grade 0: the article is about refugees from other countries, or about Syria without
+      anything on refugees, such as reports from the battlefield.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -572,6 +650,13 @@ queries:
     text: "goverment shutdwon"
     description: "Articles about a US government shutdown"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about a shutdown of the US federal government after Congress
+      fails to fund it: the budget fight behind it, what closes, its effect on federal workers and
+      services, and how it ends. Grade 2: the shutdown is a substantial part of a broader article
+      on the budget, Congress, immigration talks or the economy. Grade 1: the shutdown is only
+      mentioned in passing. Grade 0: the article is about other shutdowns, such as a factory
+      closing or a website going offline.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -620,6 +705,13 @@ queries:
     text: "bitcion pirce"
     description: "Articles about the price of bitcoin"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about the price of bitcoin: its rises, falls and swings,
+      record highs, what moves it, or forecasts of it. Grade 2: bitcoin's price is a substantial
+      part of a broader article on bitcoin, other cryptocurrencies or crypto markets, such as
+      exchanges, regulation or mining. Grade 1: bitcoin's price is only mentioned in passing, for
+      example one line in a markets round-up. Grade 0: the article is about other prices or other
+      subjects, or about bitcoin without anything on its price.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -668,6 +760,14 @@ queries:
     text: "presidental eletcion"
     description: "Articles about a presidential election"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about a presidential election in any country: the candidates
+      and their campaigns, polls, the vote and its result, disputes over it, and what the winner
+      means for the country. Grade 2: the election is a substantial part of a broader article on a
+      country's politics, a candidate, or the election's aftermath, such as inquiries into
+      interference in it. Grade 1: the election is only mentioned in passing. Grade 0: the article
+      is about other kinds of election, such as parliamentary, congressional or local ones, or
+      about a president's time in office with no election in view.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -716,6 +816,15 @@ queries:
     text: "sexual harasment alegations"
     description: "Articles about sexual harassment allegations"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about allegations of sexual harassment against someone: the
+      accusations and the accusers, the response of the accused, investigations, firings and
+      resignations, and lawsuits, including the wave of allegations in the MeToo movement. Grade
+      2: the allegations are a substantial part of a broader article on workplace culture, the
+      MeToo movement, an industry's reckoning or a public figure's career. Grade 1: the
+      allegations are only mentioned in passing. Grade 0: the article is about other allegations,
+      such as fraud or corruption, or about harassment without a sexual element, such as online
+      bullying.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -766,6 +875,14 @@ queries:
     text: "artifical inteligence"
     description: "Articles about artificial intelligence"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about artificial intelligence: machine learning and related
+      techniques, AI research and products, the companies building AI, its use in fields such as
+      medicine or cars, and the debate over its risks and regulation. Grade 2: AI is a substantial
+      part of a broader article on technology, a company's strategy, automation or a product that
+      relies on it. Grade 1: AI is only mentioned in passing. Grade 0: the article is about
+      something else, such as artificial sweeteners or limbs, human intelligence, or intelligence
+      agencies.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -814,6 +931,14 @@ queries:
     text: "wildfire evacuaton califronia"
     description: "Articles about wildfire evacuations in California"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about people evacuated from wildfires in California:
+      evacuation orders and warnings, residents fleeing, shelters, and returning home after the
+      fire. Grade 2: the article is about a California wildfire and covers its evacuations as one
+      part, or is a broader article on fire seasons or disaster response that deals with
+      evacuations at some length. Grade 1: the evacuations are only mentioned in passing, for
+      example one line in a report on a fire. Grade 0: the article is about evacuations for other
+      reasons or elsewhere, such as hurricanes, or wildfires outside California.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -864,6 +989,14 @@ queries:
     text: "cryptocurency exchnage"
     description: "Articles about cryptocurrency exchanges"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about cryptocurrency exchanges, the platforms where people
+      buy and trade bitcoin and other digital currencies: their launches and listings, hacks and
+      thefts, outages, regulation and licensing, and failures or closures. Grade 2: an exchange is
+      a substantial part of a broader article on cryptocurrencies, crypto prices or financial
+      regulation. Grade 1: an exchange is only mentioned in passing. Grade 0: the article is about
+      other exchanges, such as stock or foreign-currency exchanges or a prisoner exchange, or
+      about cryptocurrencies without anything on exchanges.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -912,6 +1045,15 @@ queries:
     text: "chemcial wepons syria"
     description: "Articles about chemical weapons in Syria"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about chemical weapons in Syria: attacks with sarin or
+      chlorine, such as those in Khan Sheikhoun in 2017 and Douma in 2018, the investigations into
+      who used them, the strikes and sanctions that followed, and the destruction of Syria's
+      stockpile. Grade 2: Syria's chemical weapons are a substantial part of a broader article on
+      the Syrian war, US or Russian policy in Syria, or chemical weapons in general. Grade 1:
+      Syria's chemical weapons are only mentioned in passing. Grade 0: the article is about
+      chemical weapons elsewhere, such as the nerve agent attack in Salisbury, or about Syria
+      without anything on chemical weapons.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -962,6 +1104,13 @@ queries:
     text: "renewble enrgy"
     description: "Articles about renewable energy"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about renewable energy: power from sources such as wind,
+      solar, hydro and geothermal, its growth, cost and investment, new projects, and the policies
+      and targets that promote it. Grade 2: renewable energy is a substantial part of a broader
+      article on energy, climate policy, utilities or an energy company. Grade 1: renewable energy
+      is only mentioned in passing. Grade 0: the article is about fossil-fuel or nuclear power
+      alone, or about energy in another sense, such as a person's energy.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1010,6 +1159,13 @@ queries:
     text: "suprme cuort nominee"
     description: "Articles about a Supreme Court nominee"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about a nominee to a supreme court, such as Neil Gorsuch or
+      Brett Kavanaugh in the United States: the nomination, the nominee's record and views, the
+      confirmation hearings and vote, and the fight over confirmation. Grade 2: the nominee is a
+      substantial part of a broader article on the court, the Senate or judicial politics. Grade
+      1: the nominee is only mentioned in passing. Grade 0: the article is about nominees to other
+      offices or courts, or about the court's rulings without anything on a nominee.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1060,6 +1216,14 @@ queries:
     text: "solar eclipse"
     description: "Articles about the solar eclipse"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about a solar eclipse, such as the total eclipse that crossed
+      the United States in August 2017: where and when to see it, safe viewing and eclipse
+      glasses, crowds and travel, the science, and what people saw. Grade 2: the eclipse is a
+      substantial part of a broader article on astronomy, tourism or events, such as a town
+      preparing for visitors. Grade 1: the eclipse is only mentioned in passing. Grade 0: the
+      article is about something else, such as a lunar eclipse, solar power, or one company
+      eclipsing another.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1108,6 +1272,14 @@ queries:
     text: "pyeongchang olympics"
     description: "Articles about the Pyeongchang Olympics"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the 2018 Winter Olympics in Pyeongchang, South Korea:
+      the events and athletes, the medals, the opening and closing ceremonies, North Korea's part
+      in the Games and the joint Korean team, Russia's doping ban, and the running of the Games.
+      Grade 2: the Games are a substantial part of a broader article on an athlete's career, a
+      sport, Korean diplomacy or the Olympic movement. Grade 1: the Games are only mentioned in
+      passing. Grade 0: the article is about other Olympic Games, or about other events in South
+      Korea.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1156,6 +1328,13 @@ queries:
     text: "stephen hawking"
     description: "Articles about Stephen Hawking"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Stephen Hawking, the physicist: his work on black holes
+      and the universe, his life with motor neurone disease, his books and public views, and his
+      death in 2018 and the tributes that followed. Grade 2: Hawking is a substantial part of a
+      broader article on physics, space, disability, or the risks of AI he warned about. Grade 1:
+      Hawking is only mentioned in passing, for example a single quote. Grade 0: the article is
+      about other scientists, or other people named Stephen or Hawking.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1204,6 +1383,14 @@ queries:
     text: "puerto rico power outage"
     description: "Articles about Puerto Rico's power outage"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Puerto Rico's power outage after Hurricane Maria in
+      2017: the collapse of the island's grid, how long people went without electricity, the
+      effort to restore it, the utility PREPA and disputed contracts such as Whitefish Energy's.
+      Grade 2: the outage is a substantial part of a broader article on the hurricane's aftermath,
+      the island's debt or the federal disaster response. Grade 1: the outage is only mentioned in
+      passing. Grade 0: the article is about power outages elsewhere, or about Puerto Rico without
+      anything on electricity, such as political power or the island's status.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1256,6 +1443,15 @@ queries:
     text: "nfl anthem protests"
     description: "Articles about NFL anthem protests"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about NFL players protesting during the national anthem: the
+      kneeling Colin Kaepernick began over police brutality and racial injustice, the players and
+      teams who joined, President Trump's attacks on them, and the league's rules in response.
+      Grade 2: the protests are a substantial part of a broader article on race and sport,
+      Kaepernick's career, the NFL's business or Trump and athletes. Grade 1: the NFL protests are
+      only mentioned in passing, for example in an article about protests in another sport. Grade
+      0: the article is about other protests or anthems, or about the NFL without anything on the
+      protests.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1306,6 +1502,14 @@ queries:
     text: "amazon whole foods"
     description: "Articles about Amazon and Whole Foods"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Amazon and Whole Foods: Amazon's purchase of the
+      grocery chain in 2017, the price cuts and changes in its stores afterwards, Prime benefits
+      there, and what the deal means for grocers and shoppers. Grade 2: Amazon's ownership of
+      Whole Foods is a substantial part of a broader article on grocery retail, Amazon's strategy,
+      or rivals such as Walmart or Kroger. Grade 1: Whole Foods under Amazon is only mentioned in
+      passing. Grade 0: the article is about Amazon without anything on Whole Foods, the Amazon
+      rainforest, or food with no link to the deal.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1356,6 +1560,15 @@ queries:
     text: "paradise papers"
     description: "Articles about the Paradise Papers"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the Paradise Papers, the leak of offshore financial
+      records published in November 2017: what they revealed about how companies, politicians,
+      royals and celebrities used tax havens, the people named, and the reactions and
+      investigations that followed. Grade 2: the leak is a substantial part of a broader article
+      on tax avoidance, offshore finance or a named figure's affairs. Grade 1: the leak is only
+      mentioned in passing, for example beside the Panama Papers. Grade 0: the article is about
+      other leaks, such as the Panama Papers alone, or about paradise in another sense, such as a
+      holiday island.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1404,6 +1617,14 @@ queries:
     text: "disney fox deal"
     description: "Articles about the Disney and Fox deal"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Disney's deal to buy most of 21st Century Fox: the
+      offer, the bidding contest with Comcast, the regulators' approval, and what it means for
+      film studios, TV networks, streaming and the businesses Fox kept. Grade 2: the deal is a
+      substantial part of a broader article on media mergers, streaming or one of the companies.
+      Grade 1: the deal is only mentioned in passing. Grade 0: the article is about Disney or Fox
+      without anything on the deal, such as a film's box office or Fox News programmes, or about
+      foxes the animal.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1454,6 +1675,14 @@ queries:
     text: "starbucks arrests"
     description: "Articles about the arrests at a Starbucks"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the arrest of two black men at a Starbucks in
+      Philadelphia in April 2018: the incident and the video of it, the protests, Starbucks'
+      apology and settlement, and the closing of its stores for racial-bias training. Grade 2: the
+      arrests are a substantial part of a broader article on racial bias, policing or Starbucks'
+      business. Grade 1: the arrests are only mentioned in passing. Grade 0: the article is about
+      other arrests, or about Starbucks without anything on the incident, such as its earnings or
+      new drinks.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
@@ -1502,6 +1731,14 @@ queries:
     text: "uber self driving crash"
     description: "Articles about the Uber self-driving crash"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the March 2018 crash in which a self-driving Uber test
+      car struck and killed a pedestrian in Tempe, Arizona: what happened, the safety driver, the
+      investigations, and Uber's halt to its testing. Grade 2: the crash is a substantial part of
+      a broader article on the safety of self-driving cars, the rules for testing them, or Uber's
+      business. Grade 1: the crash is only mentioned in passing. Grade 0: the article is about
+      other crashes, such as those involving Tesla's Autopilot, or about Uber without anything on
+      the crash.
     behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:

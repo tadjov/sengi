@@ -4,7 +4,9 @@ import json
 import textwrap
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
+import yaml
 from query_adapters import Behaviour, Block, Param, Template, TemplateBlock
 
 
@@ -16,6 +18,24 @@ class SuiteQuery:
     category: str
     behaviour: Behaviour
     engines: Sequence[tuple[str, Block]]
+    narrative: str = ""
+
+
+def load_narratives(path: Path) -> dict[str, str]:
+    return yaml.safe_load(path.read_text())
+
+
+def require_narratives(narratives: Mapping[str, str], query_ids: Sequence[str]) -> None:
+    """Refuses narratives that leave a query without one or name a query the suite lacks:
+    the judge grades every query against its narrative."""
+    missing = [
+        query_id for query_id in query_ids if not narratives.get(query_id, "").strip()
+    ]
+    unknown = sorted(set(narratives) - set(query_ids))
+    if missing or unknown:
+        raise ValueError(
+            f"narratives missing for {missing}, given for unknown queries {unknown}"
+        )
 
 
 def render_suite(*, header: str, queries: Sequence[SuiteQuery]) -> str:
@@ -56,12 +76,26 @@ def _query(query: SuiteQuery) -> str:
         f"    text: {json.dumps(query.text)}",
         f"    description: {json.dumps(query.description)}",
         f"    category: {query.category}",
+        *_narrative(query),
         f"    behaviour: {query.behaviour.as_yaml()}",
         "    engines:",
     ]
     for name, block in query.engines:
         lines += _block(name, block)
     return "\n".join(lines)
+
+
+def _narrative(query: SuiteQuery) -> list[str]:
+    """The narrative as a folded scalar, which joins its lines with single spaces, so a
+    text the wrap cannot rebuild is refused rather than written changed."""
+    if not query.narrative.strip():
+        raise ValueError(f"query {query.id} has no narrative")
+    lines = textwrap.wrap(
+        query.narrative, width=92, break_long_words=False, break_on_hyphens=False
+    )
+    if " ".join(lines) != query.narrative:
+        raise ValueError(f"the narrative of {query.id} does not survive folding")
+    return ["    narrative: >-", *[f"      {line}" for line in lines]]
 
 
 def _block(name: str, block: Block) -> list[str]:

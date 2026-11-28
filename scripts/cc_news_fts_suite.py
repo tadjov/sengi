@@ -1,5 +1,7 @@
 """Writes tracks/cc-news/fts/suite.yaml: 30 full-text queries in five categories."""
 
+from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 from query_adapters import (
@@ -14,11 +16,12 @@ from query_adapters import (
     native,
     tiger,
 )
-from suite_yaml import SuiteQuery, render_suite
+from suite_yaml import SuiteQuery, load_narratives, render_suite, require_narratives
 
 SCRIPTS = Path(__file__).resolve().parent
 OUT = SCRIPTS.parent / "tracks/cc-news/fts/suite.yaml"
 TOKENS = SCRIPTS / "paradedb_tokens.json"
+NARRATIVES = SCRIPTS / "narratives" / "cc_news_fts.yaml"
 
 # (id, description, text)
 KEYWORD = [
@@ -155,7 +158,14 @@ corpus:
 """
 
 
-def build_suite(tokens: Tokenizer) -> str:
+def build_suite(tokens: Tokenizer, narratives: Mapping[str, str]) -> str:
+    require_narratives(
+        narratives,
+        [
+            entry[0]
+            for entry in KEYWORD + PHRASE + BOOLEAN + MULTI_FIELD + TITLE_QUERIES
+        ],
+    )
     paradedb = ParadeDB(tokens)
     queries = [
         _query(q, "keyword", d, SearchQuery(t, BEHAVIOUR["keyword"]), paradedb)
@@ -185,7 +195,9 @@ def build_suite(tokens: Tokenizer) -> str:
         )
         for q, d, t in TITLE_QUERIES
     ]
-    return render_suite(header=HEADER, queries=queries)
+    return render_suite(
+        header=HEADER, queries=[replace(q, narrative=narratives[q.id]) for q in queries]
+    )
 
 
 def _query(
@@ -208,6 +220,6 @@ def _query(
 
 if __name__ == "__main__":
     tokens = ParadeDBTokens.load(TOKENS)
-    OUT.write_text(build_suite(tokens))
+    OUT.write_text(build_suite(tokens, load_narratives(NARRATIVES)))
     tokens.save()
     print("queries written to", OUT)
