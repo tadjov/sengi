@@ -378,8 +378,9 @@ bench judge <track> --strategy llm --provider claude-cli
   model the doc satisfies the constraint and asks how well it answers the query. The
   `keyword`, `bm25` and LLM judge blocks all record the gates' `gate_version`, so `--resume`
   refuses a file graded under other gates and a gate change needs one bump.
-- The prompt carries the query's `text` exactly as the pool stores it. `description` never
-  reaches the model.
+- The prompt carries the query's `text` exactly as the pool stores it, then its `narrative`
+  from the suite (see [judging.md](judging.md#narratives)); a suite with a query without one is
+  refused. `description` never reaches the model.
 - One doc per request, so what a request holds depends on the query and the doc alone,
   never on pool order or on which engine found the doc. On `claude-api` the request is
   byte-identical; `claude-cli` adds its own blocks, below.
@@ -391,7 +392,7 @@ bench judge <track> --strategy llm --provider claude-cli
   (`sonnet[1m]`, `opusplan`, `Claude-Sonnet-5-5`) are refused. `--effort` sets how much the model
   thinks before it grades (`low` by default). The judge block records the resolved model,
   the effort, the output budget (16,000 tokens a doc, room for thinking at any effort and
-  below the ~21,333 a request may ask for without streaming) and the prompt version (`v3`).
+  below the ~21,333 a request may ask for without streaming) and the prompt version (`v4`).
 - A reply without a grade, a null grade, a refused request, or a `claude-cli` answer whose
   `modelUsage` names any model but the pinned one leaves the doc unjudged for `--resume` to
   retry. It never grades 0.
@@ -422,14 +423,15 @@ bench judge <track> --strategy llm --provider claude-cli
 Every suite query carries `text`, the query as a user would type it (`climate change`,
 `climate AND NOT politics`, or the phrase itself). `keyword` and `bm25` tokenize it,
 `vector` and `hybrid` look its vector up by it, the same string the engines' query vector
-comes from, and the LLM judge shows it to the model. `description` only explains the query
-to a reader. `bench pool` copies `text`
+comes from, and the LLM judge shows it to the model. `narrative` says what an article must be
+about for each grade, for the llm and jev judges and `bench grade`. `description` only explains
+the query to a reader. `bench pool` copies `text`
 into each pool entry beside the description and refuses a query without one, and so does
 `bench judge` for every strategy except `manual`. A text made only of stopwords (`The Who`)
 has no term to grade: `keyword`, `bm25`, `hybrid` and the LLM judge leave that query
 unjudged and fail the run, so give each query's text at least one word outside
 `english.stop`. `bench grade` shows the text first, then the
-query's description and filters, with each article's publisher domain beside its name and
+query's narrative, description and filters, with each article's publisher domain beside its name and
 each filter bound in UTC, the instant the judges compare.
 
 `keyword` and `bm25` read query and document through one analysis chain: lowercase runs of
@@ -591,7 +593,7 @@ Key flags:
 
 - `bench` loads `cmd/bench/.env` at startup, a path relative to the working directory, so run it from the repo root or name the file in `ENV_PATHS` (copy `cmd/bench/.env.example`; a variable already set wins). Each vendor reads its own key from the environment, `TYPESAFE_API_KEY` for jev and `ANTHROPIC_API_KEY` for `claude-api`; without it the run fails before anything is graded. The file holds no `ANTHROPIC_API_KEY`: `claude -p` inherits the environment and would bill the API instead of the claude.ai login.
 - The model is pinned: `jev-1.14.0` unless `--model` names another `jev-<major>.<minor>.<patch>`. `jev-latest`, `jev-preview` and claude ids are refused. A reply naming any other model leaves the doc unjudged, since the judge block names the pin.
-- Jev sees what the LLM judge sees. The phrase, boolean and filter gates run first, and a doc they refuse grades 0 without a request. The request's `state` is the article as the LLM prompt shows it, content cut at `judging.content_runes`, and its one `score` question carries the query text, the constraint note and the four levels 0 to 3.
+- Jev sees what the LLM judge sees. The phrase, boolean and filter gates run first, and a doc they refuse grades 0 without a request. The request's `state` is the article as the LLM prompt shows it, content cut at `judging.content_runes`, and its one `score` question carries the query text, its narrative, the constraint note and the four levels 0 to 3.
 - The grade is the most probable level, a tie going to the lower grade, as the instructions ask; never the rounded `score`. Probabilities that are not one per level 0 to 3, each between 0 and 1 and summing to 1 within 0.05, leave the doc unjudged.
 - The judge block records `model`, `rubric_version` (the question's wording and the grade rule), `gate_version` and, in `invocation`, the endpoint and model.
 - A 408, 429 or 5xx, or a request that got no response, is retried through `pkg/resilience`: 5 attempts, waiting what `Retry-After` asks (seconds or an HTTP date), else 0.5 s doubling up to 5 s less up to 25% jitter. Each attempt times out after 30 s. Any other status fails the doc with its status, body and `x-typesafe-request-id`, and `--resume` retries it.
@@ -601,7 +603,7 @@ Key flags:
 
 Grades pool pairs by hand into `trec/annotations.manual.yaml`, sampled from the `--against` judge's grades. It creates or merges the manual file as `bench judge --strategy manual` does, so hand grades are kept per (query, doc) across re-pools, and it refuses an `--against` file graded against another pool.
 
-Each screen shows progress, the query from the pool, and the article's title, publisher, date, description and content up to `judging.content_runes` (whole when the spec sets none), cut where the judges cut it and shown on one line (from Postgres, `--pg` / `PG_CONNECTION_STRING`). The manual file records that cut as `content_runes`, and the command refuses an llm or jev `--against` judge, or hand grades already in the file, read at another cut. The judge's grade and the engines that retrieved the doc are not shown. Answer `0`–`3`, `s` to skip, `u` to undo the last grade, `q` to quit. Each grade is saved before the next pair shows, so rerunning the command resumes.
+Each screen shows progress, the query from the pool and its narrative from the suite, and the article's title, publisher, date, description and content up to `judging.content_runes` (whole when the spec sets none), cut where the judges cut it and shown on one line (from Postgres, `--pg` / `PG_CONNECTION_STRING`). The manual file records that cut as `content_runes`, and the command refuses an llm or jev `--against` judge, or hand grades already in the file, read at another cut. The judge's grade and the engines that retrieved the doc are not shown. Answer `0`–`3`, `s` to skip, `u` to undo the last grade, `q` to quit. Each grade is saved before the next pair shows, so rerunning the command resumes.
 
 - `--sample N` — walk N pairs drawn from the pairs the judge graded, an equal share per judge grade; a grade with fewer pairs than its share gives the shortfall to the others. Without it, every ungraded pool pair is walked
 - `--seed S` — fixes the sample and the order of docs within each query (default 1). The same pool, judge file and seed give the same walk every session; pairs already graded by hand are skipped
