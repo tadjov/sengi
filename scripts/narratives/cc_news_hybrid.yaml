@@ -1,0 +1,258 @@
+# Narratives of tracks/cc-news/semantic-hybrid/suite.yaml by query id: what an article must be
+# about for each grade, written from each query's intent and description before any run.
+
+kw-catalonia-referendum: >-
+  Grade 3: the article is mainly about Catalonia's independence referendum of October 2017: the
+  vote and Spain's attempts to stop it, the police action at polling stations, the result, the
+  declaration of independence and Madrid's takeover of the region, and the prosecution of Catalan
+  leaders. Grade 2: the referendum is a substantial part of a broader article on Spanish politics,
+  Catalan nationalism or separatism in Europe. Grade 1: the referendum is only mentioned in
+  passing. Grade 0: the article is about other independence votes, such as Scotland's or Iraqi
+  Kurdistan's, or about Catalonia without anything on independence, such as tourism or football.
+
+kw-rohingya-refugees: >-
+  Grade 3: the article is mainly about Rohingya refugees, the Muslim minority who fled the Myanmar
+  army's crackdown in Rakhine state, most of them into Bangladesh from 2017: their flight, the
+  camps they live in, the aid they receive, and talks on their return. Grade 2: the refugees are a
+  substantial part of a broader article on Myanmar, Aung San Suu Kyi, Bangladesh or human rights.
+  Grade 1: the refugees are only mentioned in passing. Grade 0: the article is about other
+  refugees, or about Myanmar without anything on the Rohingya.
+
+kw-tax-reform-bill: >-
+  Grade 3: the article is mainly about the Republican tax bill in the US Congress, passed in late
+  2017 as the Tax Cuts and Jobs Act: its cuts for companies and individuals, its passage through
+  Congress, and the debate over who gains and what it costs. Grade 2: the bill is a substantial
+  part of a broader article on the economy, the federal deficit, company earnings or the midterm
+  elections. Grade 1: the bill is only mentioned in passing. Grade 0: the article is about other
+  tax news, such as taxes in other countries, or about other Republican bills, such as on health
+  care.
+
+kw-parkland-shooting: >-
+  Grade 3: the article is mainly about the shooting at Marjory Stoneman Douglas High School in
+  Parkland, Florida, in February 2018: the attack and its 17 victims, the gunman, the failures of
+  the police and the FBI, and the student-led movement for gun control that followed, such as the
+  March for Our Lives. Grade 2: the shooting is a substantial part of a broader article on gun
+  laws, school safety or mass shootings. Grade 1: the shooting is only mentioned in passing. Grade
+  0: the article is about other school shootings with no link to Parkland, or other shootings.
+
+kw-royal-wedding: >-
+  Grade 3: the article is mainly about the wedding of Prince Harry and Meghan Markle in May 2018:
+  the engagement and the plans, the ceremony at Windsor, the guests, the dress and the
+  celebrations. Grade 2: the wedding is a substantial part of a broader article on the royal
+  family, Meghan Markle's life, or tourism and souvenirs in Britain. Grade 1: the wedding is only
+  mentioned in passing. Grade 0: the article is about other royal weddings, or about the royal
+  family without anything on this wedding.
+
+kw-world-cup-russia: >-
+  Grade 3: the article is mainly about the 2018 football World Cup in Russia: the matches, teams
+  and players, the results, the hosting, security and fans, and the controversies around it. Grade
+  2: the tournament is a substantial part of a broader article on a national team, a player, FIFA
+  or Russia's image abroad. Grade 1: the tournament is only mentioned in passing. Grade 0: the
+  article is about other World Cups, in other sports or other years, or about Russia without
+  anything on the tournament.
+
+kw-trump-kim-summit: >-
+  Grade 3: the article is mainly about the summits between Donald Trump and Kim Jong Un: the June
+  2018 meeting in Singapore, its planning, cancellation and revival, what was agreed on
+  denuclearisation, and the later meeting in Hanoi in February 2019. Grade 2: the summit is a
+  substantial part of a broader article on North Korea's nuclear programme, US diplomacy in Asia or
+  relations between the two Koreas. Grade 1: the summit is only mentioned in passing. Grade 0: the
+  article is about other summits, such as the G7 or Trump's meetings with other leaders.
+
+kw-amazon-hq2: >-
+  Grade 3: the article is mainly about Amazon's search for a second headquarters, HQ2: the contest
+  among North American cities, their bids and tax incentives, the shortlist, and the choice of
+  sites. Grade 2: HQ2 is a substantial part of a broader article on Amazon's growth, a city's
+  economy, or tax breaks for companies. Grade 1: HQ2 is only mentioned in passing. Grade 0: the
+  article is about other companies' headquarters, or about Amazon without anything on HQ2.
+
+kw-hawaii-missile-alert: >-
+  Grade 3: the article is mainly about the false missile alert in Hawaii in January 2018: the
+  emergency warning of an incoming ballistic missile sent by mistake, the 38 minutes of panic
+  before it was withdrawn, how it happened, and the investigations and changes that followed.
+  Grade 2: the false alert is a substantial part of a broader article on the missile threat from
+  North Korea, emergency alert systems or civil defence. Grade 1: the false alert is only mentioned
+  in passing. Grade 0: the article is about real missile tests or other alerts, such as weather
+  warnings, with no link to the false alarm in Hawaii.
+
+kw-weinstein-allegations: >-
+  Grade 3: the article is mainly about the allegations of sexual harassment and assault against
+  Harvey Weinstein: the 2017 reports that exposed them, the women who accused him, his fall from
+  his company and the film industry, and the criminal case against him. Grade 2: the allegations
+  are a substantial part of a broader article on the MeToo movement, Hollywood, or other men
+  accused. Grade 1: the allegations are only mentioned in passing. Grade 0: the article is about
+  allegations against other people with nothing on Weinstein, or about Hurricane Harvey.
+
+q-thai-cave-boys: >-
+  Grade 3: the article is mainly about the rescue of the boys' football team and their coach
+  trapped in the flooded Tham Luang cave in Thailand in 2018: how divers and rescuers reached them
+  and brought them out, the plan and its risks, and the diver who died. Grade 2: the article covers
+  the boys' ordeal in the cave but not mainly the rescue, such as the search before they were found
+  or their recovery afterwards. Grade 1: the cave rescue is only mentioned in passing. Grade 0: the
+  article is about other rescues or caves, or about Thailand without anything on the cave.
+
+q-bees-dying: >-
+  Grade 3: the article is mainly about why honeybees are dying: the loss and collapse of colonies,
+  and the causes studied, such as pesticides like neonicotinoids, parasites like the varroa mite,
+  disease, poor nutrition and climate. Grade 2: the decline of honeybees is a substantial part of a
+  broader article on bees and other pollinators, farming, pesticide rules or biodiversity. Grade 1:
+  the decline is only mentioned in passing. Grade 0: the article is about other insects or animals,
+  or about bees without anything on their decline, such as beekeeping as a hobby or bee stings.
+
+q-tariffs-farmers: >-
+  Grade 3: the article is mainly about how tariffs hurt American farmers: the tariffs China and
+  other countries imposed on US soybeans, pork and other produce in the 2018 trade war, the falling
+  prices and exports, and the government aid meant to offset the losses. Grade 2: the harm to
+  farmers is a substantial part of a broader article on the trade war, US agriculture or rural
+  politics. Grade 1: the harm to farmers is only mentioned in passing. Grade 0: the article is
+  about tariffs that hit other industries, such as steel or cars, or about farming without
+  anything on trade.
+
+q-government-shutdown: >-
+  Grade 3: the article is mainly about why the US federal government shut down: the budget fight
+  in Congress that left it unfunded, such as the disputes over young immigrants in January 2018 or
+  over money for a border wall in December 2018, who was blamed, and how the shutdown ended. Grade
+  2: the article covers a shutdown but not mainly its cause, such as its effect on federal workers
+  and services, or is a broader article on the budget, Congress or immigration politics. Grade 1:
+  the shutdown is only mentioned in passing. Grade 0: the article is about other shutdowns, such as
+  a factory closing or a website going offline.
+
+q-vaping-teens: >-
+  Grade 3: the article is mainly about the dangers of vaping for teenagers: the spread of
+  e-cigarettes such as Juul among young people, nicotine addiction and other health risks, and the
+  response of regulators, schools and parents. Grade 2: vaping by teenagers is a substantial part
+  of a broader article on e-cigarettes, smoking, the tobacco industry or teenagers' health. Grade
+  1: vaping by teenagers is only mentioned in passing. Grade 0: the article is about other risks to
+  teenagers, such as alcohol or social media, or about e-cigarettes as a way for adult smokers to
+  quit, with nothing on young people.
+
+q-venezuela-economy: >-
+  Grade 3: the article is mainly about why Venezuela's economy is collapsing: hyperinflation, the
+  fall in oil output and prices, price controls and government mismanagement, debt and sanctions,
+  and the shortages of food and medicine that follow. Grade 2: the economic collapse is a
+  substantial part of a broader article on Venezuelan politics, Nicolás Maduro, the exodus of
+  Venezuelans or oil markets. Grade 1: the collapse is only mentioned in passing. Grade 0: the
+  article is about other economies in crisis, or about Venezuela without anything on its economy.
+
+q-electric-cars: >-
+  Grade 3: the article is mainly about whether electric cars can replace petrol and diesel cars:
+  their range, price and charging against conventional cars, sales growth and forecasts, battery
+  technology, and plans by countries and carmakers to phase out combustion engines. Grade 2: the
+  article is about electric cars in a way that bears on the question without arguing it, such as a
+  new model or a carmaker's plans, or is a broader article on the car industry, oil demand or
+  clean-energy policy. Grade 1: the question is only touched on in passing. Grade 0: the article is
+  about something else, such as electric scooters or bikes, or petrol prices with nothing on
+  electric cars.
+
+q-toys-r-us: >-
+  Grade 3: the article is mainly about why Toys R Us went out of business: its bankruptcy in 2017,
+  the debt from its leveraged buyout, competition from Amazon, Walmart and online shopping, and the
+  liquidation and store closures in 2018. Grade 2: the article covers the chain's collapse but not
+  mainly its cause, such as its effect on workers and toy makers, or is a broader article on
+  failing retailers, private equity or the toy industry. Grade 1: the collapse is only mentioned in
+  passing. Grade 0: the article is about other retailers' closures, or about toys without anything
+  on Toys R Us.
+
+q-irish-border: >-
+  Grade 3: the article is mainly about how Brexit will affect the border between Northern Ireland
+  and the Republic of Ireland: the risk of a hard border with customs checks, the backstop in the
+  Brexit talks, the Good Friday Agreement, and the effect on trade and on people who cross it.
+  Grade 2: the border is a substantial part of a broader article on the Brexit negotiations, Irish
+  or Northern Irish politics, or UK trade. Grade 1: the border is only mentioned in passing. Grade
+  0: the article is about other borders, or about Brexit without anything on Ireland.
+
+q-crispr-embryos: >-
+  Grade 3: the article is mainly about whether editing the genes of human embryos is safe:
+  experiments that use CRISPR on embryos, the risk of unintended or off-target changes, the
+  ethical limits, the rules and calls for a ban, and the claim in November 2018 that gene-edited
+  babies were born in China. Grade 2: embryo editing is a substantial part of a broader article on
+  CRISPR, gene therapy or bioethics. Grade 1: embryo editing is only mentioned in passing. Grade 0:
+  the article is about editing the genes of crops, animals or adult patients with nothing on
+  embryos, or about other embryo topics such as IVF.
+
+desc-automation: >-
+  Grade 3: the article is mainly about automation replacing human workers: robots, software and AI
+  taking over tasks people used to do, the jobs and industries affected, forecasts of job losses,
+  and responses such as retraining. Grade 2: automation's effect on jobs is a substantial part of a
+  broader article on robots, AI, a company's investment in machines, or the future of work. Grade
+  1: automation's effect on jobs is only mentioned in passing. Grade 0: the article is about
+  machines with no effect on work, such as a new gadget, or about job losses from other causes,
+  such as trade or a recession.
+
+desc-cord-cutting: >-
+  Grade 3: the article is mainly about cord-cutting: viewers cancelling cable or satellite TV for
+  online streaming services such as Netflix, the numbers leaving, cheaper streaming bundles, and how
+  cable companies and TV networks respond. Grade 2: cord-cutting is a substantial part of a broader
+  article on streaming services, the TV industry, media mergers or a cable company's results.
+  Grade 1: cord-cutting is only mentioned in passing. Grade 0: the article is about other cancelled
+  subscriptions, such as newspapers or gyms, or about streaming with nothing on leaving pay TV,
+  such as music streaming.
+
+desc-flint-water: >-
+  Grade 3: the article is mainly about the Flint water crisis in Michigan: the city's drinking water
+  contaminated with lead after it changed its water source in 2014, the effects on residents'
+  health, the officials charged, the replacement of pipes, and the lawsuits. Grade 2: the article
+  is mainly about lead in another city's drinking water, or the Flint crisis is a substantial part
+  of a broader article on infrastructure, environmental justice or Michigan politics. Grade 1: the
+  Flint crisis is only mentioned in passing. Grade 0: the article is about other water problems,
+  such as floods, droughts or other pollutants, or about lead in paint or toys.
+
+desc-tech-taxes-europe: >-
+  Grade 3: the article is mainly about the taxes US technology companies pay in Europe: claims that
+  firms such as Apple, Google, Amazon and Facebook pay too little, EU rulings such as the order for
+  Apple to repay Irish tax benefits, and plans for a digital services tax. Grade 2: their taxes are
+  a substantial part of a broader article on the EU's regulation of tech companies, corporate tax
+  avoidance in general, or one company's finances. Grade 1: their taxes are only mentioned in
+  passing. Grade 0: the article is about EU action against tech companies for other reasons, such
+  as competition fines, or about the taxes of other companies or in other places.
+
+desc-plastic-oceans: >-
+  Grade 3: the article is mainly about plastic pollution in the oceans: plastic waste reaching the
+  sea, its harm to fish, seabirds, turtles and other marine life, microplastics, and efforts to cut
+  it, such as bans on straws and bags, or clean-ups. Grade 2: plastic in the sea is a substantial
+  part of a broader article on plastic waste and recycling or on the health of the oceans. Grade 1:
+  plastic in the sea is only mentioned in passing. Grade 0: the article is about plastic waste on
+  land with no link to the sea, other sea pollution such as oil spills, or plastic surgery.
+
+desc-arctic-ice: >-
+  Grade 3: the article is mainly about the melting of Arctic sea ice: its shrinking extent and
+  thickness, record lows, its causes in climate change, and its effects on wildlife, weather,
+  shipping routes and the people of the Arctic. Grade 2: the melting ice is a substantial part of a
+  broader article on climate change, polar research, or shipping and drilling in the Arctic. Grade
+  1: the melting ice is only mentioned in passing. Grade 0: the article is about ice elsewhere,
+  such as Antarctica or mountain glaciers, with nothing on the Arctic, or about ice in another
+  sense, such as ICE, the US immigration agency.
+
+desc-fake-news: >-
+  Grade 3: the article is mainly about fake news and disinformation aimed at voters: false stories
+  spread on social media to sway elections, the people and states behind them, such as Russian
+  influence campaigns, and how platforms and governments respond. Grade 2: such disinformation is a
+  substantial part of a broader article on social media, election interference or press freedom.
+  Grade 1: such disinformation is only mentioned in passing. Grade 0: the article is about
+  something else, such as politicians calling real reporting fake news, or false stories with no
+  political aim, such as celebrity hoaxes.
+
+desc-gig-economy: >-
+  Grade 3: the article is mainly about the gig economy: people working task by task through apps
+  such as Uber, Deliveroo or TaskRabbit, their pay and lack of employee benefits, court cases over
+  whether they are employees, and new rules for such work. Grade 2: gig work is a substantial part
+  of a broader article on one of those companies, labour law or the changing workforce. Grade 1:
+  gig work is only mentioned in passing. Grade 0: the article is about other work topics, such as
+  the pay and benefits of salaried staff, apps with no link to work, or music gigs.
+
+desc-superbugs: >-
+  Grade 3: the article is mainly about antibiotic resistance: bacteria that antibiotics no longer
+  kill, such as MRSA or drug-resistant gonorrhoea, why resistance spreads, such as overuse in
+  people and livestock, its toll, and the search for new drugs. Grade 2: antibiotic resistance is a
+  substantial part of a broader article on infections, hospitals, farming or drug development.
+  Grade 1: antibiotic resistance is only mentioned in passing. Grade 0: the article is about other
+  treatments that stop working, such as cancer drugs, viruses such as flu, or software bugs.
+
+desc-wildfire-evacuations: >-
+  Grade 3: the article is mainly about people forced from their homes by wildfires anywhere:
+  evacuation orders, residents fleeing, shelters, and returning home, such as during the fires in
+  California, Greece or British Columbia. Grade 2: the article is about a wildfire and covers its
+  evacuations as one part, or is a broader article on fire seasons or disaster response that deals
+  with evacuations at some length. Grade 1: wildfire evacuations are only mentioned in passing.
+  Grade 0: the article is about evacuations for other reasons, such as floods, hurricanes or bomb
+  threats, or about fires in buildings.
