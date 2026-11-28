@@ -286,7 +286,8 @@ TIGER_ANY_WORD = Template(
 ORDER BY search_text <@> to_bm25query($1, 'idx_articles_bm25'), id
 LIMIT $2::int
 """,
-    "Any word. " + _TIGER_TOP_K,
+    "Any word. One column holds every field, so tiger has no field boosts. "
+    + _TIGER_TOP_K,
 )
 TIGER_PHRASE = Template(
     "tiger_phrase",
@@ -405,7 +406,12 @@ def _pdb_fields(
     longer holds the words."""
     clauses = []
     for name, boost in fields.items():
-        typed = placeholder + "::text" + cast + (f"::pdb.boost({boost})" if boost != 1 else "")
+        typed = (
+            placeholder
+            + "::text"
+            + cast
+            + (f"::pdb.boost({boost})" if boost != 1 else "")
+        )
         clauses.append(f"{name} {operator} {typed}")
     return " OR ".join(clauses)
 
@@ -613,9 +619,7 @@ def _es_fields(fields: Mapping[str, int]) -> list[str]:
 
 _ES_ARTICLE_FIELDS = json.dumps(_es_fields(ARTICLE_FIELDS))
 _ES_ALL_WORDS_QUERY = f'{{"combined_fields": {{"query": "{{{{terms}}}}", "fields": {_ES_ARTICLE_FIELDS}, "operator": "and"}}}}'
-_ES_ANY_WORD_QUERY = (
-    f'{{"multi_match": {{"query": "{{{{terms}}}}", "fields": {_ES_ARTICLE_FIELDS}}}}}'
-)
+_ES_ANY_WORD_QUERY = f'{{"combined_fields": {{"query": "{{{{terms}}}}", "fields": {_ES_ARTICLE_FIELDS}, "operator": "or"}}}}'
 
 ES_ALL_WORDS = Template(
     "es_all_words",
@@ -629,7 +633,8 @@ ES_ANY_WORD = Template(
     "es_any_word",
     ("terms",),
     f'{{"query": {_ES_ANY_WORD_QUERY}, {_ES_PAGE}}}\n',
-    "Any word: multi_match best_fields with its default operator or, each document\nscored by its best field.",
+    "Any word: combined_fields with operator or, the same BM25F over the fields and the same\n"
+    "boosts as all words, so only the operator changes.",
 )
 ES_PHRASE = Template(
     "es_phrase",

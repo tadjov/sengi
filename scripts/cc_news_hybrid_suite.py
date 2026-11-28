@@ -183,11 +183,13 @@ DESCRIPTIVE = [
 ]
 
 # What each category's keyword search asks every engine, its hybrids' keyword legs
-# included, declared before any run.
+# included, declared before any run. Questions and descriptions match any word: the
+# engines' stoplists differ (Postgres drops 127 words, Elasticsearch and ParadeDB
+# Lucene's 33), so requiring every word would make the stoplist a filter.
 BEHAVIOUR = {
     "keyword": Behaviour("all"),
-    "question": Behaviour("all"),
-    "descriptive": Behaviour("all"),
+    "question": Behaviour("any"),
+    "descriptive": Behaviour("any"),
 }
 
 HEADER = """schema_version: 1
