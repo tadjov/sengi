@@ -223,9 +223,11 @@ a query may not set it in its own `params`.
 A bound value still reaches the engine's own query language wherever a function parses it as
 query syntax. `to_tsquery` rejects input its syntax doesn't allow, such as a stray double quote
 inside a phrase. ParadeDB's `field @@@ $1` and `paradedb.parse($1)` fail on an apostrophe, so
-ParadeDB templates take text through `paradedb.match('<field>', $1)`, which tokenizes it as
-plain text. A phrase wrapped in quotes for `paradedb.parse` takes an apostrophe but not a
-double quote.
+ParadeDB templates take text through its operators `&&&`, `|||` and `###`, which tokenize it as
+plain text. Cast every use of a ParadeDB parameter from text (`$1::text`,
+`$1::text::pdb.boost(3)`): a parameter takes the type of its first cast, and a `pdb.boost` read
+back as text no longer holds the words, so the clause matches far fewer documents and nothing
+errors.
 
 Binding changes how Postgres plans the query. Every query that uses a template shares one
 prepared statement per connection, and after five executions the planner may switch it to a
@@ -233,6 +235,88 @@ generic plan, so a query's latency would depend on where it sits in the suite. E
 engine therefore sets `plan_cache_mode: force_custom_plan` in its `connection_settings`, which
 plans each execution for its own values. Latency from before query text was bound is not
 comparable with latency after it.
+
+### Query behaviour
+
+What a cc-news query asks every engine is declared once, as data, per category in its
+generator (`scripts/cc_news_{fts,fuzzy,hybrid}_suite.py`), before any run, and each query
+records it under `behaviour:`:
+
+```yaml
+behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
+```
+
+- `match`: `all` words, `any` word, `phrase`, or `boolean`, the query's own AND, OR and NOT.
+- `scope: any-field`: each word may match in any of the fields, as in Postgres's one tsvector
+  over every field; not every word in one field.
+- `fields`: the fields searched and their boosts; `{title: 1}` searches the title alone.
+- `slop`: a phrase's slop. Only 0 is declared: Postgres's `<N>` is an exact distance, so no
+  other slop means the same on every engine.
+- `fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}`: Elasticsearch's fuzziness AUTO
+  (no edit up to 2 letters, one up to 5, two above), a swap of two neighbouring letters as one
+  edit, at most 50 words a query word expands to.
+
+The bench records the block and never reads it. Every category of the three cc-news tracks
+declares `all` words, each in any field: keyword, multi-field, question, descriptive, typo,
+hard-typo, and single-field on the title; phrase is slop 0. The fuzzy track's exact engines run
+the same behaviour without fuzziness. A behaviour the engines cannot implement alike (slop
+above 0, another field set, another fuzziness) fails the generator.
+
+#### Template library
+
+`scripts/query_adapters.py` holds one adapter per engine, the templates the generators write
+into the suites, each commented with the documentation or default it follows. A query whose
+words each have to match in any field is one clause per word on ParadeDB and on fuzzy
+Elasticsearch, so those blocks are written per query.
+
+| Behaviour | native (`pg-gin`) | tiger | ParadeDB 0.26 | Elasticsearch 9.5 |
+|---|---|---|---|---|
+| all words, any field | `plainto_tsquery` | the same `@@ plainto_tsquery` filter in a CTE, then `<@>` BM25 | one clause per word: `&&&` in each field with `pdb.boost` | `combined_fields`, `operator: and` |
+| any word | plainto's lexemes ORed | `ORDER BY <@> LIMIT`, the README's top-k | `\|\|\|` in each field | `multi_match` best_fields |
+| title, all words | `ts_filter(search_vector, '{a}')` | `title @@ plainto_tsquery`, title bm25 index | `title &&& $1` | `match` on title, `operator: and` |
+| phrase, slop 0 | `phraseto_tsquery` | the same filter, BM25 over the words | `###` in each field | `multi_match` type phrase |
+| boolean | `to_tsquery` | the same filter, BM25 over the positive words | `&&&` per word in each field, `NOT` | `bool` of a `multi_match` per word |
+| fuzzy, all words | `fuzzy_tsquery` | the same expansions as a post-filter on the ordered BM25 scan | `::pdb.fuzzy(n, f, t)` per word, `n` from the stem | `bool.must` of a fuzzy `multi_match` per word |
+| fuzzy, any word | every expansion ORed | `fuzzy_words` as one BM25 query | the same clauses ORed | `multi_match`, `fuzziness: AUTO` |
+
+Where the engines still differ, by their own design:
+
+- Boosts: ParadeDB and Elasticsearch apply title 3, description 2, content 1. Native ranks by
+  `ts_rank`'s default weights (A 1.0, B 0.4, C 0.2), and tiger indexes one column of every field,
+  so it has no field boosts. Boosts move ranking only, never the match set.
+- Analysis: each engine keeps its own tokenizer and stopwords (Postgres's 127, Lucene's 33 on
+  Elasticsearch and ParadeDB). An all-words query over words Postgres drops as stopwords and
+  the others keep (`why`, `did`, `us`) requires those words on Elasticsearch and ParadeDB.
+- Fuzzy budget: Elasticsearch and ParadeDB fuzz the analysed, stemmed term, so the budget comes
+  from the stem; native and tiger expand the word as typed against the corpus's words and stem
+  afterwards. ParadeDB has no expansion cap.
+- ParadeDB drops its stopwords from an all-words query before writing a clause per word: a
+  stopword's clause would match nothing. The generators read each word's tokens from
+  `scripts/paradedb_tokens.json`, and a word not in it from the live `pg-parade-news`.
+- tiger's bm25 index serves `@@` for at most 64 terms, which two expanded words can pass, so
+  its fuzzy all-words query post-filters the ordered BM25 scan instead (README, Pre-filtering
+  and Post-filtering).
+
+#### Conformance
+
+`bench validate <track> --match-counts` counts, after validating, every document each job
+engine's statement matches and prints a table per job: query, behaviour, a count per engine and
+whether they are equal. A Postgres statement runs as `SELECT count(*) FROM (…)` with its
+`limit` bound to NULL, which Postgres reads as no limit, so it needs a `limit` arg; an
+Elasticsearch block's rendered `query` goes to `_count`, which neither `size` nor
+`track_total_hits` caps. A vector or fusion engine ranks the whole corpus and is not counted.
+`--count-timeout` bounds one count (default the spec's `query_timeout`); tiger's fuzzy
+post-filter walks every candidate unbounded, about 90 s a query on cc-news.
+
+Engines that claim one behaviour with one analysis must count the same: native and tiger run
+the same tsquery over the same fields, and any gap between them is a bug. Elasticsearch and
+ParadeDB analyse differently, and each of their gaps is explained by its tokens.
+
+What counts cannot isolate is checked on test containers by
+`internal/bench/engine/conformance_test.go`: the committed suites run on a fixture corpus loaded
+through each engine's own loader, and every engine must match a word in any field, a
+single-field query only in the title, a phrase only adjacent and in order, and a fuzzy word one
+swap away within its budget but not one two edits away.
 
 ### Engine params and shared query blocks
 
@@ -592,6 +676,8 @@ Scaffolds `tracks/<name>/` with `spec.yaml`, `suite.yaml`, `trec/`, `reports/`, 
 ### `bench validate [<name>]`
 
 Dry-runs every query through every engine using the engine's native validation endpoint: PostgreSQL `EXPLAIN` with the ordered args, and for Elasticsearch `_validate/query` on the body, rendered first with `_render/template` when the query is a search template. Reports per-query pass/fail with colored status. No documents are written; the search templates are stored, as they are before `pool` and `run`.
+
+`--match-counts` then counts each job engine's whole match set per query; see [Conformance](#conformance).
 
 For `semantic`/`hybrid` kinds it first requires an embedder (fails fast if `EMBEDDING_BASE_URL` is unset) and embeds each query for real, so dimension mismatches surface here. It also warns when the declared `kind` and the queries' use of `query_vector` disagree.
 
