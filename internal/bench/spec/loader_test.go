@@ -374,3 +374,69 @@ jobs:
 		})
 	}
 }
+
+const comparedJobsBody = `engines:
+  tiger:
+    type: postgres
+    connection: "postgresql://localhost/test"
+  es:
+    type: elasticsearch
+    connection: "http://localhost:9200"
+jobs:
+  - name: all-words
+    suite: suite.yaml
+    engines: [tiger, es]
+  - name: any-word
+    suite: suite.yaml
+    engines: [tiger]
+`
+
+func TestParse_Comparisons(t *testing.T) {
+	s, err := Parse([]byte(validSpecHeader + comparedJobsBody + `comparisons:
+  - {a: all-words/tiger, b: any-word/tiger}
+`))
+
+	require.NoError(t, err)
+	assert.Equal(t, []Comparison{{
+		A: JobEngine{Job: "all-words", Engine: "tiger"},
+		B: JobEngine{Job: "any-word", Engine: "tiger"},
+	}}, s.Comparisons)
+}
+
+func TestParse_RejectsComparisonsOfCellsTheJobsDoNotHave(t *testing.T) {
+	tests := []struct {
+		name, comparison, wantErr string
+	}{
+		{name: "unknown job", comparison: "{a: all-words/tiger, b: some-words/tiger}", wantErr: "some-words"},
+		{name: "engine outside the job", comparison: "{a: all-words/tiger, b: any-word/es}", wantErr: "any-word/es"},
+		{name: "a cell against itself", comparison: "{a: any-word/tiger, b: any-word/tiger}", wantErr: "itself"},
+		{name: "no job", comparison: "{a: tiger, b: any-word/tiger}", wantErr: "<job>/<engine>"},
+		{name: "a side missing", comparison: "{a: all-words/tiger}", wantErr: "b: missing"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Parse([]byte(validSpecHeader + comparedJobsBody + "comparisons:\n  - " + tc.comparison + "\n"))
+			assert.ErrorContains(t, err, tc.wantErr)
+		})
+	}
+}
+
+func TestLoadFromFile_ResolvesDuplicateGroupsAgainstSpecDir(t *testing.T) {
+	dir := t.TempDir()
+	specPath := filepath.Join(dir, "spec.yaml")
+	body := validSpecHeader + comparedJobsBody + "metrics:\n  duplicate_groups: trec/syndication-groups.tsv\n"
+	require.NoError(t, os.WriteFile(specPath, []byte(body), 0644))
+
+	s, err := LoadFromFile(specPath)
+
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(dir, "trec", "syndication-groups.tsv"), s.Metrics.DuplicateGroups)
+}
+
+func TestParse_WithoutDuplicateGroupsOrComparisons(t *testing.T) {
+	s, err := Parse([]byte(validSpecHeader + comparedJobsBody))
+
+	require.NoError(t, err)
+	assert.Empty(t, s.Metrics.DuplicateGroups)
+	assert.Empty(t, s.Comparisons)
+}
