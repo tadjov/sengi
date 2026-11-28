@@ -256,11 +256,18 @@ behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, con
   (no edit up to 2 letters, one up to 5, two above), a swap of two neighbouring letters as one
   edit, at most 50 words a query word expands to.
 
-The bench records the block and never reads it. Every category of the three cc-news tracks
-declares `all` words, each in any field: keyword, multi-field, question, descriptive, typo,
-hard-typo, and single-field on the title; phrase is slop 0. The fuzzy track's exact engines run
-the same behaviour without fuzziness. A behaviour the engines cannot implement alike (slop
-above 0, another field set, another fuzziness) fails the generator.
+The bench records the block and never reads it. On the three cc-news tracks, keyword,
+multi-field, typo and hard-typo queries declare `all` words, each in any field, and single-field
+queries all words in the title; phrase is slop 0 and boolean runs as written. Question and
+descriptive queries declare `any` word: the engines' stoplists differ, so requiring every word
+would turn a stoplist into a filter. A hybrid's keyword leg follows its keyword engine's
+behaviour per query. The fuzzy track's exact engines run the same behaviour without fuzziness.
+A behaviour the engines cannot implement alike (slop above 0, another field set, another
+fuzziness) fails the generator.
+
+Each query also carries its `narrative`, which the generator takes from
+`scripts/narratives/cc_news_{fts,fuzzy,hybrid}.yaml` and refuses to write without. The
+generators need PyYAML: `uv run --with pyyaml python scripts/cc_news_fts_suite.py`.
 
 #### Template library
 
@@ -272,7 +279,7 @@ Elasticsearch, so those blocks are written per query.
 | Behaviour | native (`pg-gin`) | tiger | ParadeDB 0.26 | Elasticsearch 9.5 |
 |---|---|---|---|---|
 | all words, any field | `plainto_tsquery` | the same `@@ plainto_tsquery` filter in a CTE, then `<@>` BM25 | one clause per word: `&&&` in each field with `pdb.boost` | `combined_fields`, `operator: and` |
-| any word | plainto's lexemes ORed | `ORDER BY <@> LIMIT`, the README's top-k | `\|\|\|` in each field | `multi_match` best_fields |
+| any word | plainto's lexemes ORed | `ORDER BY <@> LIMIT`, the README's top-k | `\|\|\|` in each field | `combined_fields`, `operator: or` |
 | title, all words | `ts_filter(search_vector, '{a}')` | `title @@ plainto_tsquery`, title bm25 index | `title &&& $1` | `match` on title, `operator: and` |
 | phrase, slop 0 | `phraseto_tsquery` | the same filter, BM25 over the words | `###` in each field | `multi_match` type phrase |
 | boolean | `to_tsquery` | the same filter, BM25 over the positive words | `&&&` per word in each field, `NOT` | `bool` of a `multi_match` per word |
@@ -281,9 +288,11 @@ Elasticsearch, so those blocks are written per query.
 
 Where the engines still differ, by their own design:
 
-- Boosts: ParadeDB and Elasticsearch apply title 3, description 2, content 1. Native ranks by
-  `ts_rank`'s default weights (A 1.0, B 0.4, C 0.2), and tiger indexes one column of every field,
-  so it has no field boosts. Boosts move ranking only, never the match set.
+- Boosts: ParadeDB and Elasticsearch apply title 3, description 2, content 1, and native passes
+  `ts_rank` the weights `{0.1, 0.2, 0.4, 0.6}` (D, C, B, A), the same 3:2:1. tiger indexes one
+  column of every field, so it has no field boosts. Boosts move ranking only, never the match
+  set. Elasticsearch scores any word and all words alike, BM25F through `combined_fields`, so the
+  match behaviour changes only its operator.
 - Analysis: each engine keeps its own tokenizer and stopwords (Postgres's 127, Lucene's 33 on
   Elasticsearch and ParadeDB). An all-words query over words Postgres drops as stopwords and
   the others keep (`why`, `did`, `us`) requires those words on Elasticsearch and ParadeDB.
@@ -310,7 +319,9 @@ post-filter walks every candidate unbounded, about 90 s a query on cc-news.
 
 Engines that claim one behaviour with one analysis must count the same: native and tiger run
 the same tsquery over the same fields, and any gap between them is a bug. Elasticsearch and
-ParadeDB analyse differently, and each of their gaps is explained by its tokens.
+ParadeDB analyse differently, and each of their gaps is explained by its tokens. An any-word
+count is not comparable across stoplists: a word one engine stops and another keeps adds every
+article holding it.
 
 What counts cannot isolate is checked on test containers by
 `internal/bench/engine/conformance_test.go`: the committed suites run on a fixture corpus loaded
