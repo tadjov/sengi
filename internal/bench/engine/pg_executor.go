@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -57,6 +58,24 @@ func (e *PgExecutor) Validate(ctx context.Context, req Request) error {
 		return fmt.Errorf("pg explain: %w", err)
 	}
 	return nil
+}
+
+// CountMatches counts the rows the statement returns, run as a subquery with
+// its args.
+func (e *PgExecutor) CountMatches(ctx context.Context, req Request) (int64, error) {
+	statement := strings.TrimRight(strings.TrimSpace(req.Query), ";")
+	res, err := e.executor.Exec(ctx, "SELECT count(*) AS n FROM (\n"+statement+"\n) AS matches", req.Args)
+	if err != nil {
+		return 0, fmt.Errorf("pg count matches: %w", err)
+	}
+	if len(res.Hits) == 0 {
+		return 0, fmt.Errorf("pg count matches: no rows")
+	}
+	n, ok := res.Hits[0]["n"].(int64)
+	if !ok {
+		return 0, fmt.Errorf("pg count matches: unsupported type %T", res.Hits[0]["n"])
+	}
+	return n, nil
 }
 
 func (e *PgExecutor) CorpusCount(ctx context.Context) (int64, error) {

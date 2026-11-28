@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -61,6 +62,17 @@ type Validator interface {
 	Validate(ctx context.Context, req Request) error
 }
 
+// MatchCounter is an optional capability for executors that can count every
+// document a request matches, rather than the ranked page it returns. A
+// Postgres statement returns all of them only when its limit arg is NULL.
+type MatchCounter interface {
+	CountMatches(ctx context.Context, req Request) (int64, error)
+}
+
+// ErrNotCountable reports a request whose ranking has no match set, such as a
+// nearest-neighbour search.
+var ErrNotCountable = errors.New("request has no match set to count")
+
 // CorpusCounter is an optional capability for executors that can report it.
 type CorpusCounter interface {
 	CorpusCount(ctx context.Context) (int64, error)
@@ -85,4 +97,7 @@ var (
 	_ Validator = (*FusionExecutor)(nil)
 
 	_ SearchTemplateRegistrar = (*EsExecutor)(nil)
+
+	_ MatchCounter = (*PgExecutor)(nil)
+	_ MatchCounter = (*EsExecutor)(nil)
 )
