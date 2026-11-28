@@ -129,25 +129,27 @@ def edits(word: str) -> int:
 
 _PG_TIES = "`, id` breaks ts_rank ties: exact-content copies score the same, and without it\nthe index and seq scans return tied rows in different orders."
 _PG_ANY_TSQUERY = "replace(plainto_tsquery('english', $1)::text, ' & ', ' | ')::tsquery"
+# ts_rank's weights run D, C, B, A: content C, description B and title A at the declared 1:2:3.
+_PG_WEIGHTS = "'{0.1, 0.2, 0.4, 0.6}'"
 
 PG_ALL_WORDS = Template(
     "pg_all_words",
     ("terms", "rank_norm", "limit"),
-    """SELECT id FROM articles
+    f"""SELECT id FROM articles
 WHERE search_vector @@ plainto_tsquery('english', $1)
-ORDER BY ts_rank(search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
+ORDER BY ts_rank({_PG_WEIGHTS}, search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
 LIMIT $3::int
 """,
     "All words, each in any field: plainto_tsquery ANDs the query's lexemes (PostgreSQL\n"
-    "docs 12.3.2), ranked by ts_rank with its default weights, title A 1.0, description\n"
-    "B 0.4, content C 0.2. " + _PG_TIES,
+    "docs 12.3.2), ranked by ts_rank with the title, description and content weights at the\n"
+    "declared 3:2:1. " + _PG_TIES,
 )
 PG_ANY_WORD = Template(
     "pg_any_word",
     ("terms", "rank_norm", "limit"),
     f"""SELECT id FROM articles
 WHERE search_vector @@ {_PG_ANY_TSQUERY}
-ORDER BY ts_rank(search_vector, {_PG_ANY_TSQUERY}, $2::int) DESC, id
+ORDER BY ts_rank({_PG_WEIGHTS}, search_vector, {_PG_ANY_TSQUERY}, $2::int) DESC, id
 LIMIT $3::int
 """,
     "Any word: plainto_tsquery's lexemes ORed instead of ANDed.",
@@ -155,9 +157,9 @@ LIMIT $3::int
 PG_PHRASE = Template(
     "pg_phrase",
     ("terms", "rank_norm", "limit"),
-    """SELECT id FROM articles
+    f"""SELECT id FROM articles
 WHERE search_vector @@ phraseto_tsquery('english', $1)
-ORDER BY ts_rank(search_vector, phraseto_tsquery('english', $1), $2::int) DESC, id
+ORDER BY ts_rank({_PG_WEIGHTS}, search_vector, phraseto_tsquery('english', $1), $2::int) DESC, id
 LIMIT $3::int
 """,
     "phraseto_tsquery: the words adjacent and in order (<->), slop 0.",
@@ -165,9 +167,9 @@ LIMIT $3::int
 PG_BOOLEAN = Template(
     "pg_boolean",
     ("tsquery_expr", "rank_norm", "limit"),
-    """SELECT id FROM articles
+    f"""SELECT id FROM articles
 WHERE search_vector @@ to_tsquery('english', $1)
-ORDER BY ts_rank(search_vector, to_tsquery('english', $1), $2::int) DESC, id
+ORDER BY ts_rank({_PG_WEIGHTS}, search_vector, to_tsquery('english', $1), $2::int) DESC, id
 LIMIT $3::int
 """,
     "to_tsquery: & | ! as written, each word in any field.",
@@ -196,9 +198,9 @@ LIMIT $3::int
 PG_FUZZY_ALL_WORDS = Template(
     "pg_fuzzy_all_words",
     ("terms", "rank_norm", "limit"),
-    """SELECT a.id FROM articles a, fuzzy_tsquery($1) AS q
+    f"""SELECT a.id FROM articles a, fuzzy_tsquery($1) AS q
 WHERE a.search_vector @@ q
-ORDER BY ts_rank(a.search_vector, q, $2::int) DESC, a.id
+ORDER BY ts_rank({_PG_WEIGHTS}, a.search_vector, q, $2::int) DESC, a.id
 LIMIT $3::int
 """,
     "fuzzy_tsquery (schema 004) expands each word as typed to at most 50 corpus words\n"
@@ -207,10 +209,10 @@ LIMIT $3::int
 PG_FUZZY_ANY_WORD = Template(
     "pg_fuzzy_any_word",
     ("terms", "rank_norm", "limit"),
-    """SELECT a.id FROM articles a,
+    f"""SELECT a.id FROM articles a,
   (SELECT to_tsquery('english', string_agg(word, ' | ')) AS q FROM fuzzy_expansions($1)) AS expanded
 WHERE a.search_vector @@ expanded.q
-ORDER BY ts_rank(a.search_vector, expanded.q, $2::int) DESC, a.id
+ORDER BY ts_rank({_PG_WEIGHTS}, a.search_vector, expanded.q, $2::int) DESC, a.id
 LIMIT $3::int
 """,
     "Every expansion of every word ORed.",
@@ -769,7 +771,7 @@ def _numbered(template: str, **positions: int) -> str:
 def _native_rrf(tsquery: str, template_id: str) -> Template:
     lexical = f"""WITH lexical AS (
   SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
-    SELECT id, ts_rank(search_vector, {tsquery}, $2::int) AS score
+    SELECT id, ts_rank({_PG_WEIGHTS}, search_vector, {tsquery}, $2::int) AS score
     FROM articles
     WHERE search_vector @@ {tsquery}
     ORDER BY score DESC, id

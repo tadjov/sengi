@@ -16,7 +16,7 @@ templates:
     query: |
       SELECT a.id FROM articles a, fuzzy_tsquery($1) AS q
       WHERE a.search_vector @@ q
-      ORDER BY ts_rank(a.search_vector, q, $2::int) DESC, a.id
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', a.search_vector, q, $2::int) DESC, a.id
       LIMIT $3::int
 
   # The expansions of pg-fuzzy. The bm25 index serves @@ for at most 64 terms, which two
@@ -50,15 +50,15 @@ templates:
       LIMIT $2::int
 
   # All words, each in any field: plainto_tsquery ANDs the query's lexemes (PostgreSQL
-  # docs 12.3.2), ranked by ts_rank with its default weights, title A 1.0, description B
-  # 0.4, content C 0.2. `, id` breaks ts_rank ties: exact-content copies score the same,
-  # and without it the index and seq scans return tied rows in different orders.
+  # docs 12.3.2), ranked by ts_rank with the title, description and content weights at the
+  # declared 3:2:1. `, id` breaks ts_rank ties: exact-content copies score the same, and
+  # without it the index and seq scans return tied rows in different orders.
   - id: pg_all_words
     args: [terms, rank_norm, limit]
     query: |
       SELECT id FROM articles
       WHERE search_vector @@ plainto_tsquery('english', $1)
-      ORDER BY ts_rank(search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
       LIMIT $3::int
 
   # All words: the same tsquery as pg-gin, so the two match the same set and differ only

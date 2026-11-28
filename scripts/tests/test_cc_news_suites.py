@@ -376,5 +376,21 @@ def test_a_behaviour_no_engine_implements_alike_is_refused(
         query_adapters.native(SearchQuery("travel ban", behaviour))
 
 
+def test_native_ranks_title_description_and_content_at_three_two_one() -> None:
+    weights = {}
+    for block in (
+        query_adapters.native(SearchQuery("climate change", Behaviour(m)))
+        for m in ("all", "any")
+    ):
+        assert isinstance(block, TemplateBlock)
+        weights[block.template.id] = re.search(
+            r"ts_rank\('\{([^}]*)\}'", block.template.query
+        ).group(1)
+
+    for listed in weights.values():
+        _, c, b, a = (float(w) for w in listed.split(","))
+        assert (a / c, b / c) == pytest.approx((3, 2))
+
+
 def test_title_only_behaviour_is_the_title_field() -> None:
     assert Behaviour("all", fields=TITLE).title_only

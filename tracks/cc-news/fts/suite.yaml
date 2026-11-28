@@ -9,15 +9,15 @@ corpus:
 
 templates:
   # All words, each in any field: plainto_tsquery ANDs the query's lexemes (PostgreSQL
-  # docs 12.3.2), ranked by ts_rank with its default weights, title A 1.0, description B
-  # 0.4, content C 0.2. `, id` breaks ts_rank ties: exact-content copies score the same,
-  # and without it the index and seq scans return tied rows in different orders.
+  # docs 12.3.2), ranked by ts_rank with the title, description and content weights at the
+  # declared 3:2:1. `, id` breaks ts_rank ties: exact-content copies score the same, and
+  # without it the index and seq scans return tied rows in different orders.
   - id: pg_all_words
     args: [terms, rank_norm, limit]
     query: |
       SELECT id FROM articles
       WHERE search_vector @@ plainto_tsquery('english', $1)
-      ORDER BY ts_rank(search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
       LIMIT $3::int
 
   # All words: the same tsquery as pg-gin, so the two match the same set and differ only
@@ -50,7 +50,7 @@ templates:
     query: |
       SELECT id FROM articles
       WHERE search_vector @@ phraseto_tsquery('english', $1)
-      ORDER BY ts_rank(search_vector, phraseto_tsquery('english', $1), $2::int) DESC, id
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', search_vector, phraseto_tsquery('english', $1), $2::int) DESC, id
       LIMIT $3::int
 
   # ParadeDB's phrase operator ### in each field, slop 0 (Full-Text, Phrase).
@@ -86,7 +86,7 @@ templates:
     query: |
       SELECT id FROM articles
       WHERE search_vector @@ to_tsquery('english', $1)
-      ORDER BY ts_rank(search_vector, to_tsquery('english', $1), $2::int) DESC, id
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', search_vector, to_tsquery('english', $1), $2::int) DESC, id
       LIMIT $3::int
 
   # The BM25 query takes plain words, so it ranks by the expression's positive terms.
