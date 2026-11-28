@@ -21,8 +21,8 @@ engines:
       plan_cache_mode: force_custom_plan
     params:
       rank_norm: "0"
-  # Any word over every expansion: the @@ filter caps at 64 terms ("BM25 Boolean
-  # queries support at most 64 exact term operands") and scores each match on its own.
+  # The @@ filter caps at 64 terms ("BM25 Boolean queries support at most 64 exact
+  # term operands"), so the words' AND post-filters the ordered BM25 scan.
   tiger-fuzzy:
     type: postgres
     connection: "postgresql://news_user:news_password@localhost:54322/news_db"

@@ -2,13 +2,17 @@ schema_version: 1
 id: cc_news_semantic_hybrid_v1
 name: "cc-news semantic and hybrid v1"
 description: "Keyword, vector and hybrid search over cc-news: 30 natural-language queries, 10 keyword, 10 question, 10 descriptive"
-version: "1.0.0"
+version: "2.0.0"
 
 corpus:
   name: cc-news-canonical@v1
 
 templates:
-  - id: pg_multi_field
+  # All words, each in any field: plainto_tsquery ANDs the query's lexemes (PostgreSQL
+  # docs 12.3.2), ranked by ts_rank with its default weights, title A 1.0, description B
+  # 0.4, content C 0.2. `, id` breaks ts_rank ties: exact-content copies score the same,
+  # and without it the index and seq scans return tied rows in different orders.
+  - id: pg_all_words
     args: [terms, rank_norm, limit]
     query: |
       SELECT id FROM articles
@@ -16,21 +20,13 @@ templates:
       ORDER BY ts_rank(search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
       LIMIT $3::int
 
-  - id: pdb_multi_field_boosted
-    args: [terms, limit]
-    query: |
-      SELECT id FROM articles
-      WHERE id @@@ paradedb.boolean(
-        should => ARRAY[
-          paradedb.boost(3.0, paradedb.match('title', $1)),
-          paradedb.boost(2.0, paradedb.match('description', $1)),
-          paradedb.match('content', $1)
-        ]
-      )
-      ORDER BY pdb.score(id) DESC, id
-      LIMIT $2::int
-
-  - id: tiger_multi_field
+  # All words: the same tsquery as pg-gin, so the two match the same set and differ only
+  # in the ranker. pg_textsearch 1.5.1 (README, Boolean Filtering) filters with @@ through
+  # the bm25 index, then scores the matches standalone and sorts; it serves @@ from the
+  # index only when nothing orders by <@> in the same scan, so the CTE filters and BM25
+  # then ranks. One column holds every field, so tiger has no field boosts. A bound
+  # parameter needs the index named explicitly.
+  - id: tiger_all_words
     args: [terms, limit]
     query: |
       WITH matched AS MATERIALIZED (
@@ -40,11 +36,15 @@ templates:
       ORDER BY search_text <@> to_bm25query($1, 'idx_articles_bm25'), id
       LIMIT $2::int
 
-  - id: es_multi_match_boosted
+  # All words, each in any field: combined_fields with operator and, BM25F over the fields
+  # as one, the boosts weighting each field's term frequencies (Query DSL, Combined
+  # fields). It needs one similarity on every field, the index default.
+  - id: es_all_words
     args: [terms]
     query: |
-      {"query": {"multi_match": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      {"query": {"combined_fields": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"], "operator": "and"}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
 
+  # Vector legs break ties before the LIMIT, and HNSW still serves the distance.
   - id: pg_nearest
     args: [embedding_model, query_vector, limit]
     query: |
@@ -63,15 +63,18 @@ templates:
     query: |
       {"knn": {"field": "embedding", "query_vector": {{#toJson}}query_vector{{/toJson}}, "k": 200, "num_candidates": 200}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
 
-  # Elasticsearch's own one-request hybrid on the basic licence: the BM25 and kNN
-  # scores are summed with the default boosts.
-  # Tied vectors are cut by load order; no sort reaches the kNN cut.
-  - id: es_linear
+  # Elasticsearch's own one-request hybrid on the basic licence: the keyword leg's query
+  # and the kNN scores summed with the default boosts. Tied vectors are cut by load order;
+  # no sort reaches the kNN cut.
+  - id: es_linear_all_words
     args: [terms, query_vector]
     query: |
-      {"query": {"multi_match": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"]}}, "knn": {"field": "embedding", "query_vector": {{#toJson}}query_vector{{/toJson}}, "k": 100, "num_candidates": 200}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      {"query": {"combined_fields": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"], "operator": "and"}}, "knn": {"field": "embedding", "query_vector": {{#toJson}}query_vector{{/toJson}}, "k": 100, "num_candidates": 200}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
 
-  - id: pg_rrf
+  # Reciprocal Rank Fusion of the keyword leg and the vector leg, each its engine's own
+  # keyword and vector statements, so the SQL fusion and the client-side one fuse the same
+  # input.
+  - id: pg_rrf_all_words
     args: [terms, rank_norm, embedding_model, query_vector, window, rank_constant]
     query: |
       WITH lexical AS (
@@ -100,42 +103,10 @@ templates:
       ORDER BY score DESC, id
       LIMIT $5::int
 
-  - id: pdb_rrf
-    args: [terms, embedding_model, query_vector, window, rank_constant]
-    query: |
-      WITH lexical AS (
-        SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
-          SELECT id, pdb.score(id) AS score
-          FROM articles
-          WHERE id @@@ paradedb.boolean(
-            should => ARRAY[
-              paradedb.boost(3.0, paradedb.match('title', $1)),
-              paradedb.boost(2.0, paradedb.match('description', $1)),
-              paradedb.match('content', $1)
-            ]
-          )
-          ORDER BY pdb.score(id) DESC, id
-          LIMIT $4::int
-        ) top
-      ),
-      vector AS (
-        SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
-          SELECT article_id AS id, embedding <=> $3::vector AS distance
-          FROM article_embeddings
-          WHERE model_name = $2
-          ORDER BY embedding <=> $3::vector, article_id
-          LIMIT $4::int
-        ) nearest
-      )
-      SELECT id FROM (
-        SELECT COALESCE(l.id, v.id) AS id,
-               COALESCE(1.0::float8 / ($5::int + l.rank), 0) + COALESCE(1.0::float8 / ($5::int + v.rank), 0) AS score
-        FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
-      ) fused
-      ORDER BY score DESC, id
-      LIMIT $4::int
-
-  - id: tiger_rrf
+  # Reciprocal Rank Fusion of the keyword leg and the vector leg, each its engine's own
+  # keyword and vector statements, so the SQL fusion and the client-side one fuse the same
+  # input.
+  - id: tiger_rrf_all_words
     args: [terms, embedding_model, query_vector, window, rank_constant]
     query: |
       WITH matched AS MATERIALIZED (
@@ -171,18 +142,26 @@ queries:
     text: "catalonia independence referendum"
     description: "Articles about the Catalan independence referendum"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "catalonia independence referendum", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "catalonia independence referendum", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "catalonia", word_2: "independence", word_3: "referendum", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "catalonia independence referendum", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "catalonia independence referendum" }
       pg-hnsw:
         template: pg_nearest
@@ -196,34 +175,69 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "catalonia independence referendum" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "catalonia independence referendum" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "catalonia independence referendum" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "catalonia", word_2: "independence", word_3: "referendum" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "catalonia independence referendum" }
 
   - id: kw-rohingya-refugees
     text: "rohingya refugees"
     description: "Articles about Rohingya refugees"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "rohingya refugees", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "rohingya refugees", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "rohingya", word_2: "refugees", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "rohingya refugees", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "rohingya refugees" }
       pg-hnsw:
         template: pg_nearest
@@ -237,34 +251,69 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "rohingya refugees" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "rohingya refugees" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "rohingya refugees" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $5::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $4::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $3
+              ORDER BY embedding <=> $4::vector, article_id
+              LIMIT $5::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($6::int + l.rank), 0) + COALESCE(1.0::float8 / ($6::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "rohingya", word_2: "refugees" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "rohingya refugees" }
 
   - id: kw-tax-reform-bill
     text: "republican tax bill"
     description: "Articles about the Republican tax bill"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "republican tax bill", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "republican tax bill", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "republican", word_2: "tax", word_3: "bill", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "republican tax bill", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "republican tax bill" }
       pg-hnsw:
         template: pg_nearest
@@ -278,34 +327,70 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "republican tax bill" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "republican tax bill" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "republican tax bill" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "republican", word_2: "tax", word_3: "bill" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "republican tax bill" }
 
   - id: kw-parkland-shooting
     text: "parkland school shooting"
     description: "Articles about the Parkland school shooting"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "parkland school shooting", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "parkland school shooting", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "parkland", word_2: "school", word_3: "shooting", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "parkland school shooting", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "parkland school shooting" }
       pg-hnsw:
         template: pg_nearest
@@ -319,34 +404,69 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "parkland school shooting" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "parkland school shooting" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "parkland school shooting" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "parkland", word_2: "school", word_3: "shooting" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "parkland school shooting" }
 
   - id: kw-royal-wedding
     text: "royal wedding"
     description: "Articles about the royal wedding of Prince Harry and Meghan Markle"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "royal wedding", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "royal wedding", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "royal", word_2: "wedding", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "royal wedding", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "royal wedding" }
       pg-hnsw:
         template: pg_nearest
@@ -360,34 +480,69 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "royal wedding" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "royal wedding" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "royal wedding" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $5::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $4::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $3
+              ORDER BY embedding <=> $4::vector, article_id
+              LIMIT $5::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($6::int + l.rank), 0) + COALESCE(1.0::float8 / ($6::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "royal", word_2: "wedding" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "royal wedding" }
 
   - id: kw-world-cup-russia
     text: "world cup russia"
     description: "Articles about the 2018 World Cup in Russia"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "world cup russia", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "world cup russia", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "world", word_2: "cup", word_3: "russia", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "world cup russia", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "world cup russia" }
       pg-hnsw:
         template: pg_nearest
@@ -401,34 +556,70 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "world cup russia" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "world cup russia" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "world cup russia" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "world", word_2: "cup", word_3: "russia" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "world cup russia" }
 
   - id: kw-trump-kim-summit
     text: "trump kim summit"
     description: "Articles about the summit between Donald Trump and Kim Jong Un"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "trump kim summit", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "trump kim summit", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "trump", word_2: "kim", word_3: "summit", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "trump kim summit", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "trump kim summit" }
       pg-hnsw:
         template: pg_nearest
@@ -442,34 +633,70 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "trump kim summit" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "trump kim summit" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "trump kim summit" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "trump", word_2: "kim", word_3: "summit" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "trump kim summit" }
 
   - id: kw-amazon-hq2
     text: "amazon second headquarters"
     description: "Articles about Amazon's search for a second headquarters"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "amazon second headquarters", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "amazon second headquarters", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "amazon", word_2: "second", word_3: "headquarters", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "amazon second headquarters", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "amazon second headquarters" }
       pg-hnsw:
         template: pg_nearest
@@ -483,34 +710,70 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "amazon second headquarters" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "amazon second headquarters" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "amazon second headquarters" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "amazon", word_2: "second", word_3: "headquarters" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "amazon second headquarters" }
 
   - id: kw-hawaii-missile-alert
     text: "hawaii missile alert"
     description: "Articles about the false missile alert in Hawaii"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "hawaii missile alert", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "hawaii missile alert", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "hawaii", word_2: "missile", word_3: "alert", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "hawaii missile alert", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "hawaii missile alert" }
       pg-hnsw:
         template: pg_nearest
@@ -524,34 +787,70 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "hawaii missile alert" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "hawaii missile alert" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "hawaii missile alert" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "hawaii", word_2: "missile", word_3: "alert" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "hawaii missile alert" }
 
   - id: kw-weinstein-allegations
     text: "harvey weinstein allegations"
     description: "Articles about the allegations against Harvey Weinstein"
     category: keyword
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "harvey weinstein allegations", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "harvey weinstein allegations", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "harvey", word_2: "weinstein", word_3: "allegations", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "harvey weinstein allegations", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "harvey weinstein allegations" }
       pg-hnsw:
         template: pg_nearest
@@ -565,34 +864,74 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "harvey weinstein allegations" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "harvey weinstein allegations" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "harvey weinstein allegations" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "harvey", word_2: "weinstein", word_3: "allegations" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "harvey weinstein allegations" }
 
   - id: q-thai-cave-boys
     text: "how were the boys trapped in the thai cave rescued"
     description: "Articles about the rescue of the boys trapped in a Thai cave"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "how were the boys trapped in the thai cave rescued", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "how were the boys trapped in the thai cave rescued", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $8::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, limit]
+        params: { word_1: "how", word_2: "were", word_3: "boys", word_4: "trapped", word_5: "thai", word_6: "cave", word_7: "rescued", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "how were the boys trapped in the thai cave rescued", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "how were the boys trapped in the thai cave rescued" }
       pg-hnsw:
         template: pg_nearest
@@ -606,34 +945,74 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "how were the boys trapped in the thai cave rescued" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "how were the boys trapped in the thai cave rescued" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "how were the boys trapped in the thai cave rescued" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $10::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $9::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $8
+              ORDER BY embedding <=> $9::vector, article_id
+              LIMIT $10::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($11::int + l.rank), 0) + COALESCE(1.0::float8 / ($11::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $10::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "how", word_2: "were", word_3: "boys", word_4: "trapped", word_5: "thai", word_6: "cave", word_7: "rescued" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "how were the boys trapped in the thai cave rescued" }
 
   - id: q-bees-dying
     text: "why are honeybees dying"
     description: "Articles about why honeybees are dying"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "why are honeybees dying", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "why are honeybees dying", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "why", word_2: "honeybees", word_3: "dying", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "why are honeybees dying", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "why are honeybees dying" }
       pg-hnsw:
         template: pg_nearest
@@ -647,34 +1026,73 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "why are honeybees dying" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "why are honeybees dying" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "why are honeybees dying" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "why", word_2: "honeybees", word_3: "dying" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "why are honeybees dying" }
 
   - id: q-tariffs-farmers
     text: "how do tariffs hurt american farmers"
     description: "Articles about how tariffs hurt American farmers"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "how do tariffs hurt american farmers", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "how do tariffs hurt american farmers", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, limit]
+        params: { word_1: "how", word_2: "do", word_3: "tariffs", word_4: "hurt", word_5: "american", word_6: "farmers", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "how do tariffs hurt american farmers", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "how do tariffs hurt american farmers" }
       pg-hnsw:
         template: pg_nearest
@@ -688,34 +1106,76 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "how do tariffs hurt american farmers" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "how do tariffs hurt american farmers" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "how do tariffs hurt american farmers" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $9::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $8::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $7
+              ORDER BY embedding <=> $8::vector, article_id
+              LIMIT $9::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($10::int + l.rank), 0) + COALESCE(1.0::float8 / ($10::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "how", word_2: "do", word_3: "tariffs", word_4: "hurt", word_5: "american", word_6: "farmers" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "how do tariffs hurt american farmers" }
 
   - id: q-government-shutdown
     text: "why did the us government shut down"
     description: "Articles about why the US government shut down"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "why did the us government shut down", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "why did the us government shut down", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, limit]
+        params: { word_1: "why", word_2: "did", word_3: "us", word_4: "government", word_5: "shut", word_6: "down", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "why did the us government shut down", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "why did the us government shut down" }
       pg-hnsw:
         template: pg_nearest
@@ -729,34 +1189,73 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "why did the us government shut down" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "why did the us government shut down" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "why did the us government shut down" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $9::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $8::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $7
+              ORDER BY embedding <=> $8::vector, article_id
+              LIMIT $9::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($10::int + l.rank), 0) + COALESCE(1.0::float8 / ($10::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "why", word_2: "did", word_3: "us", word_4: "government", word_5: "shut", word_6: "down" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "why did the us government shut down" }
 
   - id: q-vaping-teens
     text: "is vaping dangerous for teenagers"
     description: "Articles about the dangers of vaping for teenagers"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "is vaping dangerous for teenagers", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "is vaping dangerous for teenagers", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "vaping", word_2: "dangerous", word_3: "teenagers", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "is vaping dangerous for teenagers", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "is vaping dangerous for teenagers" }
       pg-hnsw:
         template: pg_nearest
@@ -770,34 +1269,71 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "is vaping dangerous for teenagers" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "is vaping dangerous for teenagers" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "is vaping dangerous for teenagers" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $6::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $5::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $4
+              ORDER BY embedding <=> $5::vector, article_id
+              LIMIT $6::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($7::int + l.rank), 0) + COALESCE(1.0::float8 / ($7::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "vaping", word_2: "dangerous", word_3: "teenagers" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "is vaping dangerous for teenagers" }
 
   - id: q-venezuela-economy
     text: "why is venezuela's economy collapsing"
     description: "Articles about the collapse of Venezuela's economy"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "why is venezuela's economy collapsing", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "why is venezuela's economy collapsing", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "why", word_2: "venezuela's", word_3: "economy", word_4: "collapsing", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "why is venezuela's economy collapsing", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "why is venezuela's economy collapsing" }
       pg-hnsw:
         template: pg_nearest
@@ -811,34 +1347,74 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "why is venezuela's economy collapsing" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "why is venezuela's economy collapsing" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "why is venezuela's economy collapsing" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $7::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $6::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $5
+              ORDER BY embedding <=> $6::vector, article_id
+              LIMIT $7::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($8::int + l.rank), 0) + COALESCE(1.0::float8 / ($8::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "why", word_2: "venezuela's", word_3: "economy", word_4: "collapsing" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "why is venezuela's economy collapsing" }
 
   - id: q-electric-cars
     text: "can electric cars replace petrol cars"
     description: "Articles about whether electric cars can replace petrol cars"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "can electric cars replace petrol cars", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "can electric cars replace petrol cars", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, limit]
+        params: { word_1: "can", word_2: "electric", word_3: "cars", word_4: "replace", word_5: "petrol", word_6: "cars", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "can electric cars replace petrol cars", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "can electric cars replace petrol cars" }
       pg-hnsw:
         template: pg_nearest
@@ -852,34 +1428,78 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "can electric cars replace petrol cars" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "can electric cars replace petrol cars" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "can electric cars replace petrol cars" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $9::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $8::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $7
+              ORDER BY embedding <=> $8::vector, article_id
+              LIMIT $9::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($10::int + l.rank), 0) + COALESCE(1.0::float8 / ($10::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "can", word_2: "electric", word_3: "cars", word_4: "replace", word_5: "petrol", word_6: "cars" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "can electric cars replace petrol cars" }
 
   - id: q-toys-r-us
     text: "why did toys r us go out of business"
     description: "Articles about why Toys R Us went out of business"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "why did toys r us go out of business", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "why did toys r us go out of business", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+            AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, limit]
+        params: { word_1: "why", word_2: "did", word_3: "toys", word_4: "r", word_5: "us", word_6: "go", word_7: "out", word_8: "business", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "why did toys r us go out of business", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "why did toys r us go out of business" }
       pg-hnsw:
         template: pg_nearest
@@ -893,34 +1513,77 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "why did toys r us go out of business" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "why did toys r us go out of business" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "why did toys r us go out of business" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+                AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $11::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $10::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $9
+              ORDER BY embedding <=> $10::vector, article_id
+              LIMIT $11::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($12::int + l.rank), 0) + COALESCE(1.0::float8 / ($12::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $11::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "why", word_2: "did", word_3: "toys", word_4: "r", word_5: "us", word_6: "go", word_7: "out", word_8: "business" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "why did toys r us go out of business" }
 
   - id: q-irish-border
     text: "how will brexit affect the irish border"
     description: "Articles about how Brexit affects the Irish border"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "how will brexit affect the irish border", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "how will brexit affect the irish border", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, word_4, word_5, limit]
+        params: { word_1: "how", word_2: "brexit", word_3: "affect", word_4: "irish", word_5: "border", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "how will brexit affect the irish border", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "how will brexit affect the irish border" }
       pg-hnsw:
         template: pg_nearest
@@ -934,34 +1597,74 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "how will brexit affect the irish border" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "how will brexit affect the irish border" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "how will brexit affect the irish border" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $8::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $7::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $6
+              ORDER BY embedding <=> $7::vector, article_id
+              LIMIT $8::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($9::int + l.rank), 0) + COALESCE(1.0::float8 / ($9::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $8::int
+        args: [word_1, word_2, word_3, word_4, word_5, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "how", word_2: "brexit", word_3: "affect", word_4: "irish", word_5: "border" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "how will brexit affect the irish border" }
 
   - id: q-crispr-embryos
     text: "is gene editing of human embryos safe"
     description: "Articles about the safety of gene editing human embryos"
     category: question
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "is gene editing of human embryos safe", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "is gene editing of human embryos safe", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $6::int
+        args: [word_1, word_2, word_3, word_4, word_5, limit]
+        params: { word_1: "gene", word_2: "editing", word_3: "human", word_4: "embryos", word_5: "safe", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "is gene editing of human embryos safe", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "is gene editing of human embryos safe" }
       pg-hnsw:
         template: pg_nearest
@@ -975,34 +1678,76 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "is gene editing of human embryos safe" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "is gene editing of human embryos safe" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "is gene editing of human embryos safe" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $8::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $7::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $6
+              ORDER BY embedding <=> $7::vector, article_id
+              LIMIT $8::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($9::int + l.rank), 0) + COALESCE(1.0::float8 / ($9::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $8::int
+        args: [word_1, word_2, word_3, word_4, word_5, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "gene", word_2: "editing", word_3: "human", word_4: "embryos", word_5: "safe" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "is gene editing of human embryos safe" }
 
   - id: desc-automation
     text: "machines taking over work that people used to do"
     description: "Articles about automation replacing human jobs"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "machines taking over work that people used to do", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "machines taking over work that people used to do", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $8::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, limit]
+        params: { word_1: "machines", word_2: "taking", word_3: "over", word_4: "work", word_5: "people", word_6: "used", word_7: "do", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "machines taking over work that people used to do", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "machines taking over work that people used to do" }
       pg-hnsw:
         template: pg_nearest
@@ -1016,34 +1761,77 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "machines taking over work that people used to do" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "machines taking over work that people used to do" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "machines taking over work that people used to do" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $10::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $9::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $8
+              ORDER BY embedding <=> $9::vector, article_id
+              LIMIT $10::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($11::int + l.rank), 0) + COALESCE(1.0::float8 / ($11::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $10::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "machines", word_2: "taking", word_3: "over", word_4: "work", word_5: "people", word_6: "used", word_7: "do" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "machines taking over work that people used to do" }
 
   - id: desc-cord-cutting
     text: "people cancelling their cable subscriptions for online streaming"
     description: "Articles about cord-cutting: viewers leaving cable for streaming"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "people cancelling their cable subscriptions for online streaming", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "people cancelling their cable subscriptions for online streaming", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, limit]
+        params: { word_1: "people", word_2: "cancelling", word_3: "cable", word_4: "subscriptions", word_5: "online", word_6: "streaming", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "people cancelling their cable subscriptions for online streaming", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "people cancelling their cable subscriptions for online streaming" }
       pg-hnsw:
         template: pg_nearest
@@ -1057,34 +1845,79 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "people cancelling their cable subscriptions for online streaming" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "people cancelling their cable subscriptions for online streaming" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "people cancelling their cable subscriptions for online streaming" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $9::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $8::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $7
+              ORDER BY embedding <=> $8::vector, article_id
+              LIMIT $9::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($10::int + l.rank), 0) + COALESCE(1.0::float8 / ($10::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "people", word_2: "cancelling", word_3: "cable", word_4: "subscriptions", word_5: "online", word_6: "streaming" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "people cancelling their cable subscriptions for online streaming" }
 
   - id: desc-flint-water
     text: "a city whose drinking water was contaminated with lead from old pipes"
     description: "Articles about the Flint water crisis"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "a city whose drinking water was contaminated with lead from old pipes", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "a city whose drinking water was contaminated with lead from old pipes", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+            AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+            AND (title &&& $9::text::pdb.boost(3) OR description &&& $9::text::pdb.boost(2) OR content &&& $9::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $10::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, word_9, limit]
+        params: { word_1: "city", word_2: "whose", word_3: "drinking", word_4: "water", word_5: "contaminated", word_6: "lead", word_7: "from", word_8: "old", word_9: "pipes", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "a city whose drinking water was contaminated with lead from old pipes", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "a city whose drinking water was contaminated with lead from old pipes" }
       pg-hnsw:
         template: pg_nearest
@@ -1098,34 +1931,82 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "a city whose drinking water was contaminated with lead from old pipes" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "a city whose drinking water was contaminated with lead from old pipes" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "a city whose drinking water was contaminated with lead from old pipes" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+                AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+                AND (title &&& $9::text::pdb.boost(3) OR description &&& $9::text::pdb.boost(2) OR content &&& $9::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $12::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $11::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $10
+              ORDER BY embedding <=> $11::vector, article_id
+              LIMIT $12::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($13::int + l.rank), 0) + COALESCE(1.0::float8 / ($13::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $12::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, word_9, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "city", word_2: "whose", word_3: "drinking", word_4: "water", word_5: "contaminated", word_6: "lead", word_7: "from", word_8: "old", word_9: "pipes" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "a city whose drinking water was contaminated with lead from old pipes" }
 
   - id: desc-tech-taxes-europe
     text: "big american technology companies paying too little tax in europe"
     description: "Articles about US tech companies' taxes in Europe"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "big american technology companies paying too little tax in europe", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "big american technology companies paying too little tax in europe", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+            AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+            AND (title &&& $9::text::pdb.boost(3) OR description &&& $9::text::pdb.boost(2) OR content &&& $9::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $10::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, word_9, limit]
+        params: { word_1: "big", word_2: "american", word_3: "technology", word_4: "companies", word_5: "paying", word_6: "too", word_7: "little", word_8: "tax", word_9: "europe", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "big american technology companies paying too little tax in europe", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "big american technology companies paying too little tax in europe" }
       pg-hnsw:
         template: pg_nearest
@@ -1139,34 +2020,81 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "big american technology companies paying too little tax in europe" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "big american technology companies paying too little tax in europe" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "big american technology companies paying too little tax in europe" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+                AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+                AND (title &&& $9::text::pdb.boost(3) OR description &&& $9::text::pdb.boost(2) OR content &&& $9::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $12::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $11::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $10
+              ORDER BY embedding <=> $11::vector, article_id
+              LIMIT $12::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($13::int + l.rank), 0) + COALESCE(1.0::float8 / ($13::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $12::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, word_9, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "big", word_2: "american", word_3: "technology", word_4: "companies", word_5: "paying", word_6: "too", word_7: "little", word_8: "tax", word_9: "europe" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "big american technology companies paying too little tax in europe" }
 
   - id: desc-plastic-oceans
     text: "plastic waste ending up in the sea and harming marine life"
     description: "Articles about plastic pollution in the oceans"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "plastic waste ending up in the sea and harming marine life", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "plastic waste ending up in the sea and harming marine life", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+            AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, limit]
+        params: { word_1: "plastic", word_2: "waste", word_3: "ending", word_4: "up", word_5: "sea", word_6: "harming", word_7: "marine", word_8: "life", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "plastic waste ending up in the sea and harming marine life", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "plastic waste ending up in the sea and harming marine life" }
       pg-hnsw:
         template: pg_nearest
@@ -1180,34 +2108,76 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "plastic waste ending up in the sea and harming marine life" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "plastic waste ending up in the sea and harming marine life" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "plastic waste ending up in the sea and harming marine life" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+                AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $11::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $10::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $9
+              ORDER BY embedding <=> $10::vector, article_id
+              LIMIT $11::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($12::int + l.rank), 0) + COALESCE(1.0::float8 / ($12::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $11::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "plastic", word_2: "waste", word_3: "ending", word_4: "up", word_5: "sea", word_6: "harming", word_7: "marine", word_8: "life" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "plastic waste ending up in the sea and harming marine life" }
 
   - id: desc-arctic-ice
     text: "ice melting at the north pole"
     description: "Articles about the melting of Arctic sea ice"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "ice melting at the north pole", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "ice melting at the north pole", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "ice", word_2: "melting", word_3: "north", word_4: "pole", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "ice melting at the north pole", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "ice melting at the north pole" }
       pg-hnsw:
         template: pg_nearest
@@ -1221,34 +2191,74 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "ice melting at the north pole" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "ice melting at the north pole" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "ice melting at the north pole" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $7::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $6::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $5
+              ORDER BY embedding <=> $6::vector, article_id
+              LIMIT $7::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($8::int + l.rank), 0) + COALESCE(1.0::float8 / ($8::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "ice", word_2: "melting", word_3: "north", word_4: "pole" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "ice melting at the north pole" }
 
   - id: desc-fake-news
     text: "false stories spread online to influence voters"
     description: "Articles about fake news and disinformation aimed at voters"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "false stories spread online to influence voters", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "false stories spread online to influence voters", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, limit]
+        params: { word_1: "false", word_2: "stories", word_3: "spread", word_4: "online", word_5: "influence", word_6: "voters", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "false stories spread online to influence voters", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "false stories spread online to influence voters" }
       pg-hnsw:
         template: pg_nearest
@@ -1262,34 +2272,79 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "false stories spread online to influence voters" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "false stories spread online to influence voters" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "false stories spread online to influence voters" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $9::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $8::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $7
+              ORDER BY embedding <=> $8::vector, article_id
+              LIMIT $9::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($10::int + l.rank), 0) + COALESCE(1.0::float8 / ($10::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "false", word_2: "stories", word_3: "spread", word_4: "online", word_5: "influence", word_6: "voters" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "false stories spread online to influence voters" }
 
   - id: desc-gig-economy
     text: "workers paid per task through apps without employee benefits"
     description: "Articles about the gig economy"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "workers paid per task through apps without employee benefits", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "workers paid per task through apps without employee benefits", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+            AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+            AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+            AND (title &&& $9::text::pdb.boost(3) OR description &&& $9::text::pdb.boost(2) OR content &&& $9::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $10::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, word_9, limit]
+        params: { word_1: "workers", word_2: "paid", word_3: "per", word_4: "task", word_5: "through", word_6: "apps", word_7: "without", word_8: "employee", word_9: "benefits", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "workers paid per task through apps without employee benefits", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "workers paid per task through apps without employee benefits" }
       pg-hnsw:
         template: pg_nearest
@@ -1303,34 +2358,77 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "workers paid per task through apps without employee benefits" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "workers paid per task through apps without employee benefits" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "workers paid per task through apps without employee benefits" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+                AND (title &&& $7::text::pdb.boost(3) OR description &&& $7::text::pdb.boost(2) OR content &&& $7::text)
+                AND (title &&& $8::text::pdb.boost(3) OR description &&& $8::text::pdb.boost(2) OR content &&& $8::text)
+                AND (title &&& $9::text::pdb.boost(3) OR description &&& $9::text::pdb.boost(2) OR content &&& $9::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $12::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $11::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $10
+              ORDER BY embedding <=> $11::vector, article_id
+              LIMIT $12::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($13::int + l.rank), 0) + COALESCE(1.0::float8 / ($13::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $12::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, word_7, word_8, word_9, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "workers", word_2: "paid", word_3: "per", word_4: "task", word_5: "through", word_6: "apps", word_7: "without", word_8: "employee", word_9: "benefits" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "workers paid per task through apps without employee benefits" }
 
   - id: desc-superbugs
     text: "bacteria that medicines no longer kill"
     description: "Articles about antibiotic resistance"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "bacteria that medicines no longer kill", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "bacteria that medicines no longer kill", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "bacteria", word_2: "medicines", word_3: "longer", word_4: "kill", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "bacteria that medicines no longer kill", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "bacteria that medicines no longer kill" }
       pg-hnsw:
         template: pg_nearest
@@ -1344,34 +2442,74 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "bacteria that medicines no longer kill" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "bacteria that medicines no longer kill" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "bacteria that medicines no longer kill" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $7::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $6::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $5
+              ORDER BY embedding <=> $6::vector, article_id
+              LIMIT $7::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($8::int + l.rank), 0) + COALESCE(1.0::float8 / ($8::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "bacteria", word_2: "medicines", word_3: "longer", word_4: "kill" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "bacteria that medicines no longer kill" }
 
   - id: desc-wildfire-evacuations
     text: "forest fires forcing thousands to flee their homes"
     description: "Articles about wildfire evacuations"
     category: descriptive
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
     engines:
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "forest fires forcing thousands to flee their homes", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "forest fires forcing thousands to flee their homes", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+            AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+            AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $7::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, limit]
+        params: { word_1: "forest", word_2: "fires", word_3: "forcing", word_4: "thousands", word_5: "flee", word_6: "homes", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "forest fires forcing thousands to flee their homes", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "forest fires forcing thousands to flee their homes" }
       pg-hnsw:
         template: pg_nearest
@@ -1385,14 +2523,45 @@ queries:
       es-knn:
         template: es_knn
       es-linear:
-        template: es_linear
+        template: es_linear_all_words
         params: { terms: "forest fires forcing thousands to flee their homes" }
       pg-rrf:
-        template: pg_rrf
+        template: pg_rrf_all_words
         params: { terms: "forest fires forcing thousands to flee their homes" }
       paradedb-rrf:
-        template: pdb_rrf
-        params: { terms: "forest fires forcing thousands to flee their homes" }
+        query: |
+          WITH lexical AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY score DESC, id) AS rank FROM (
+              SELECT id, pdb.score(id) AS score
+              FROM articles
+              WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+                AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+                AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+                AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+                AND (title &&& $5::text::pdb.boost(3) OR description &&& $5::text::pdb.boost(2) OR content &&& $5::text)
+                AND (title &&& $6::text::pdb.boost(3) OR description &&& $6::text::pdb.boost(2) OR content &&& $6::text)
+              ORDER BY pdb.score(id) DESC, id
+              LIMIT $9::int
+            ) top
+          ),
+          vector AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank FROM (
+              SELECT article_id AS id, embedding <=> $8::vector AS distance
+              FROM article_embeddings
+              WHERE model_name = $7
+              ORDER BY embedding <=> $8::vector, article_id
+              LIMIT $9::int
+            ) nearest
+          )
+          SELECT id FROM (
+            SELECT COALESCE(l.id, v.id) AS id,
+                   COALESCE(1.0::float8 / ($10::int + l.rank), 0) + COALESCE(1.0::float8 / ($10::int + v.rank), 0) AS score
+            FROM lexical l FULL OUTER JOIN vector v ON l.id = v.id
+          ) fused
+          ORDER BY score DESC, id
+          LIMIT $9::int
+        args: [word_1, word_2, word_3, word_4, word_5, word_6, embedding_model, query_vector, window, rank_constant]
+        params: { word_1: "forest", word_2: "fires", word_3: "forcing", word_4: "thousands", word_5: "flee", word_6: "homes" }
       tiger-rrf:
-        template: tiger_rrf
+        template: tiger_rrf_all_words
         params: { terms: "forest fires forcing thousands to flee their homes" }
