@@ -518,6 +518,8 @@ def _listed_row(rank: int, candidate: Candidate) -> dict:
         "topic_word": candidate.topic_word,
         "topic_articles": candidate.topic_articles,
     }
+    if is_question(candidate.text):
+        row["question"] = True
     if candidate.misspellings:
         row["misspelled"] = [
             {"typed": m.typed, "intended": m.intended} for m in candidate.misspellings

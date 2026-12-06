@@ -13,6 +13,7 @@ from cc_news_orcas_draw import (
     corpus_outlet,
     news_article_outlet,
     draw_queries,
+    draw_record,
     find_misspellings,
     read_news_queries,
 )
@@ -337,6 +338,22 @@ def test_the_form_counts_cover_every_filtered_query() -> None:
     )
 
     assert result.form_counts == {"short": 2, "question_or_long": 1, "misspelled": 1}
+
+
+def test_the_record_marks_a_question_so_its_suite_can_file_it_as_one() -> None:
+    result = draw(
+        clicked("1", "why is measles spreading"),
+        clicked("2", "measles outbreak vaccine spreading"),
+    )
+
+    rows = draw_record(result, orcas_sha256="", orcas_queries=2)["strata"]
+    questions = {
+        row["query"]: row.get("question", False) for row in rows["semantic-hybrid"]
+    }
+    assert questions == {
+        "why is measles spreading": True,
+        "measles outbreak vaccine spreading": False,
+    }
 
 
 @pytest.mark.parametrize(

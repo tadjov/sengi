@@ -1,7 +1,7 @@
 source: ORCAS (Craswell et al., 2020, arXiv:2006.05324); see NOTICE.md
 seed: 20261206
 orcas_sha256: b0345e7b61e410b0727a1f58ec5bfcded6f97fb8f1d59ead7b2e74b0fb3f30ba
-script_sha256: aa91cbb14a9b9333ef3661950adf168d95bff22040ba23ed4515ad6c556a2360
+script_sha256: 5a0bbd267418c6dcc656f3bbbc5672d10a0bedf7fc0439c8eb9fcdc733566fab
 rules:
   order: sha256(seed:qid), ascending
   topic_cap: 2
@@ -223,6 +223,7 @@ strata:
     query: what did kathy griffin say
     topic_word: kathy
     topic_articles: 1334
+    question: true
   - rank: 3
     qid: '9498460'
     query: jared kushner's father
@@ -243,6 +244,7 @@ strata:
     query: when is american idol coming back
     topic_word: idol
     topic_articles: 1155
+    question: true
   - rank: 7
     qid: '3286766'
     query: valentine's day shooting
@@ -253,6 +255,7 @@ strata:
     query: how many years work experience on resume
     topic_word: resume
     topic_articles: 4783
+    question: true
   - rank: 9
     qid: '10963208'
     query: darci lynne america's got talent
@@ -273,6 +276,7 @@ strata:
     query: what is deep state definition
     topic_word: definition
     topic_articles: 4144
+    question: true
   - rank: 13
     qid: '3198809'
     query: international carry on size
@@ -288,6 +292,7 @@ strata:
     query: how to watch live tv on hulu
     topic_word: hulu
     topic_articles: 787
+    question: true
   - rank: 16
     qid: '8535909'
     query: sam's club closing locations
@@ -303,6 +308,7 @@ strata:
     query: who is the head of the fbi
     topic_word: fbi
     topic_articles: 8731
+    question: true
   - rank: 19
     qid: '3976537'
     query: deaths by illegal immigrants
@@ -313,16 +319,19 @@ strata:
     query: why is trump being investigated
     topic_word: investigated
     topic_articles: 5293
+    question: true
   - rank: 21
     qid: '6814703'
     query: what was the dow jones when obama left office
     topic_word: dow
     topic_articles: 3391
+    question: true
   - rank: 22
     qid: '9320743'
     query: did rebecca ferguson sing never enough
     topic_word: ferguson
     topic_articles: 1792
+    question: true
   - rank: 23
     qid: '5287768'
     query: inside the pyramids of giza
@@ -333,6 +342,7 @@ strata:
     query: what is a credit freeze
     topic_word: freeze
     topic_articles: 1820
+    question: true
   - rank: 25
     qid: '2171340'
     query: lowest of the low
@@ -621,6 +631,7 @@ strata:
     query: who is the govenor of florida
     topic_word: governors
     topic_articles: 1849
+    question: true
     misspelled:
     - typed: govenor
       intended: governors
