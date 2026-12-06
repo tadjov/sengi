@@ -37,6 +37,8 @@ WITH (key_field = 'id');
 
 Token filters: stemmer, stopwords, ASCII folding, lowercase — applied at index **and** query time. Multiple tokenizers per field via aliases.
 
+Fuzzy matching (`::pdb.fuzzy(n)`) compares the query's tokens with the indexed tokens, so on a stemmed field a typo that changes the stem is missed. Sengi's index holds each searched field twice, stemmed and as an unstemmed alias (`title::pdb.simple('stopwords_language=english', 'alias=title_plain')`), and the typo arm queries the alias: `title::pdb.alias('title_plain') &&& $1::pdb.fuzzy(2, f, t)`.
+
 ## Querying — `@@@` operator
 
 ```sql
