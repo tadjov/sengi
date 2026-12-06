@@ -481,10 +481,11 @@ Every command takes the track as its one positional arg (`bench run tracks/cc-ne
 | `hybrid`     | Heuristic | ✅        | Weighted BM25 + vector fusion → grade                    |
 | `claude-cli` | LLM       | ✅        | `claude -p` subprocess, one doc per request              |
 | `claude-api` | LLM       | ✅        | Anthropic Messages API, one doc per request              |
+| `codex-cli`  | LLM       | ✅        | `codex exec` subprocess on a ChatGPT login, one doc per request |
 | `jev`        | Model     | ✅        | TypeSafe's Jev, one Score question per doc, cross-judge  |
 | `manual`     | Human     | ✅        | Emits `grade: -1` placeholders for hand-grading          |
 
-The LLM judge (`--strategy llm`, filed as `claude-cli` or `claude-api`) is the primary
+The LLM judge (`--strategy llm`, filed as `claude-cli`, `claude-api` or `codex-cli`) is the primary
 relevance judge on every cc-news track. `keyword`, `bm25`, `vector` and `hybrid` are
 cross-checks. The semantic track reports both the LLM judge's relevance and the `vector`
 judge's recall at the largest K against exact search. Self-agreement and a second model on a
@@ -505,7 +506,7 @@ bench judge <track> --strategy llm --provider claude-cli
   refused. `description` never reaches the model.
 - One doc per request, so what a request holds depends on the query and the doc alone,
   never on pool order or on which engine found the doc. On `claude-api` the request is
-  byte-identical; `claude-cli` adds its own blocks, below.
+  byte-identical; `claude-cli` and `codex-cli` add their own blocks, below.
 - Every request carries one rubric and shows the doc's title and description in full and
   its content up to the spec's `judging.content_runes` (see [Judging input](#judging-input)).
 - `--model` defaults to `claude-sonnet-5-5` and takes a lowercase `claude-` model id or
@@ -515,9 +516,12 @@ bench judge <track> --strategy llm --provider claude-cli
   thinks before it grades (`low` by default). The judge block records the resolved model,
   the effort, the output budget (16,000 tokens a doc, room for thinking at any effort and
   below the ~21,333 a request may ask for without streaming) and the prompt version (`v4`).
+  `codex-cli` has no default and no shorthand: `--model` names a Codex model id as given
+  (`gpt-5.6-luna`), and an omitted `--model` or a `claude-` id fails naming the flag.
 - A reply without a grade, a null grade, a refused request, or a `claude-cli` answer whose
   `modelUsage` names any model but the pinned one leaves the doc unjudged for `--resume` to
-  retry. It never grades 0.
+  retry. So does a `codex-cli` turn that fails, reports an error or ends without a message.
+  It never grades 0.
 - `claude-cli` runs `claude -p` from an empty temp directory with `--safe-mode
   --setting-sources "" --strict-mcp-config --tools "" --disable-slash-commands
   --no-session-persistence`, `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` and
@@ -532,11 +536,50 @@ bench judge <track> --strategy llm --provider claude-cli
   symlink, and every grade of the run uses that file, so an auto-update mid-run does not
   change the CLI. The
   CLI still adds the date, the OS version, a `cc_version` billing block and an Agent SDK
-  preamble ahead of the rubric, which the claude.ai login cannot turn off
+  preamble ahead of the rubric, the model name and its knowledge cutoff, and a reminder with
+  the account email before the request, which the claude.ai login cannot turn off
   (`CLAUDE_CODE_SIMPLE` is `--bare`), so the two providers do not grade under one system
-  prompt. It runs from a directory named after the request, the model and the effort, since
-  the CLI also tells the model its working directory and two judges may grade one pool side
-  by side.
+  prompt. Graded the same day on the same 1,338
+  pairs, the two agree at binary κ 0.92 to 0.95
+  ([experiments/judge-route](../experiments/judge-route/README.md)), closer than
+  `claude-cli` agrees with itself eight days apart. It runs from a directory named after the
+  request, the model and the effort, since the CLI also tells the model its working
+  directory and two judges may grade one pool side by side.
+- `codex-cli` runs `codex exec --json` on the operator's ChatGPT login, for a judge from
+  another vendor (`--model gpt-5.6-luna`). It starts only when `codex login status` reports
+  a ChatGPT login, the model is in the catalog `codex debug models` prints and the effort is
+  among the levels the catalog lists for it. `CODEX_API_KEY` and `OPENAI_API_KEY` are kept
+  from the CLI, which would grade on them ahead of the login. The version and the binary
+  are read once, as for `claude-cli`, and the judge block's `invocation` records both the
+  version and the flags. Each call runs from an empty directory of its own, the rubric in a
+  file outside it passed as `-c model_instructions_file=…`, the request on stdin (`-`), with
+  `--ignore-user-config --ignore-rules --ephemeral --skip-git-repo-check -s read-only`,
+  `-c model_reasoning_effort` at the effort, and these off:
+  `include_permissions_instructions`, `include_apps_instructions`,
+  `include_collaboration_mode_instructions`, `include_environment_context`,
+  `project_doc_max_bytes=0`, `agents.enabled`, `web_search="disabled"`,
+  `skills.include_instructions`, `skills.bundled.enabled`, `cloud.skills.enabled`,
+  `tools.experimental_request_user_input.enabled`, `tools.update_plan.enabled`, and the
+  features `shell_tool unified_exec apps browser_use computer_use image_generation
+  multi_agent plugins skill_search tool_suggest goals hooks code_mode_host code_mode
+  in_app_browser personality remote_plugin workspace_dependencies shell_snapshot`.
+  - What reaches the model, captured on codex-cli 0.146.0: the rubric as a developer
+    message, the request as the user message, and the definitions of the code-mode `exec`
+    and `wait` tools. The two tools come from the model's catalog entry
+    (`tool_mode: code_mode_only`), which wins over the feature flags, so no switch removes
+    them. Claude grades with `--tools ""`.
+  - A turn whose stream shows a tool call (a command, an MCP call, a web search, any item
+    that is not a message or reasoning) leaves the doc unjudged, and the run ends by
+    printing how many did. On 0.146.0 a code-mode `exec` call leaves no item in the stream,
+    so a grade made after one is not caught.
+  - The stream names no model, so the judge block says `serving_model: unverified`. The one
+    thing it does report, a notice that the request was rerouted to another model, leaves
+    the doc unjudged.
+  - `codex exec` has no output budget setting, so the judge block records no
+    `max_output_tokens`.
+  - The stream gives the plan's usage limit no type or code, only a message. Five turns
+    failing in a row stop the run, with the grades made so far kept: rerun with `--resume`
+    after the reset.
 - `claude-api` sends `output_config.effort` and leaves out `temperature`, `top_p` and
   `top_k`, which current models reject, and `thinking`, since Opus 5.5 rejects it
   `disabled`, so the model thinks adaptively at the effort. It sends no server-side
@@ -702,11 +745,14 @@ Each pool entry records, under `request_digests`, a sha256 per engine of the req
 
 Grades every `(query, doc)` pair in the pool using the chosen strategy. Output: `trec/annotations.<S>.yaml`, with `graded_count` and `unjudged_count` in its meta block. The command writes the file and then exits non-zero when any pooled doc is left unjudged (`manual` excepted).
 
+The meta block also lists the file's `sessions`, the first run and each `--resume`: when it started and ended, the CLI version for `claude-cli` and `codex-cli`, and how many grades it added. A set graded over several runs mixes days, and the same judge drifted between days ([experiments/judge-route](../experiments/judge-route/README.md)). `bench show judgments` prints them; a run without `--resume` starts the list over.
+
 Key flags:
 - `--resume`: skip docs already graded (errors naming each field of the judge block that changed). `bm25`, `vector` and `hybrid` skip only fully graded queries and regrade any other query whole, since they grade the whole pool at once
-- `--model M`: the LLM judge's model, a full id or `haiku`, `sonnet`, `opus`, `fable` (default `claude-sonnet-5-5`; `haiku` for cheap trial runs). For `jev`, a pinned `jev-<major>.<minor>.<patch>` (default `jev-1.14.0`)
-- `--effort E`: the LLM judge's effort, `low` (default), `medium`, `high`, `xhigh` or `max`
-- `--provider P`: the LLM judge's endpoint, `claude-cli` (default) or `claude-api`. Any other strategy refuses it
+- `--model M`: the LLM judge's model, a full id or `haiku`, `sonnet`, `opus`, `fable` (default `claude-sonnet-5-5`; `haiku` for cheap trial runs). For `codex-cli`, a Codex model id such as `gpt-5.6-luna`, with no default. For `jev`, a pinned `jev-<major>.<minor>.<patch>` (default `jev-1.14.0`)
+- `--effort E`: the LLM judge's effort, `low` (default), `medium`, `high`, `xhigh` or `max`; `codex-cli` takes the levels its catalog lists for the model
+- `--provider P`: the LLM judge's endpoint, `claude-cli` (default), `claude-api` or `codex-cli`. Any other strategy refuses it
+- `--cli-binary PATH`: the `claude` or `codex` binary, when it is not the one on `PATH`
 - `--concurrency N`: parallel Grade calls, for the judges that grade one doc per request
 - `--allow-unjudged`: exit 0 even when some pooled docs are left unjudged. A query with no usable terms still fails the run
 - `--force`: for `manual` only, rewrite the placeholders from scratch. Without it, `manual` keeps every existing hand grade, adds `-1` placeholders for new pool docs, and refuses a file another judge wrote

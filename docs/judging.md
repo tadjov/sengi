@@ -18,7 +18,7 @@ NDCG uses the grade itself. Precision, recall, MAP and MRR count a doc as releva
 
 | `--strategy` | Set name | Grades | Needs |
 |---|---|---|---|
-| `llm` | `claude-cli` or `claude-api` (the `--provider`) | one doc per request | `claude` login, or an API key |
+| `llm` | `claude-cli`, `claude-api` or `codex-cli` (the `--provider`) | one doc per request | `claude` login, an API key, or `codex` on a ChatGPT login |
 | `jev` | `jev` | one doc per request | `TYPESAFE_API_KEY` |
 | `keyword` | `keyword` | one doc at a time | nothing |
 | `bm25` | `bm25` | the query's whole pool | nothing |
@@ -120,6 +120,19 @@ meta:
 ```
 
 The deterministic judges record a `rubric_version`, bumped when their thresholds change, `jev` the `rubric_version` of its question, and the gated ones the `gate_version`. `llm` and `jev` record the `content_runes` they read and `vector` its `relevant_depth`, so `--resume` refuses a file graded at another cut or depth, and `--carry-over` one graded at another cut. Bump `PromptVersion` (`internal/bench/judgment/prompt.go`) whenever the rubric or the prompt changes in a way that can move a grade, and `jevRubricVersion` (`jev.go`) whenever jev's question does; a golden test pins each.
+
+`codex-cli` records `serving_model: unverified` and no `max_output_tokens`: `codex exec` neither names the model that answered nor takes an output budget.
+
+Beside the judge block, `meta.sessions` lists every run that graded the file, the first and each `--resume`, with its start and end, the CLI version where the judge runs one, and the grades it added:
+
+```yaml
+meta:
+  sessions:
+    - started_at: 2026-12-06T05:47:07Z
+      ended_at: 2026-12-06T05:47:12Z
+      cli_version: codex-cli 0.146.0
+      grades: 3
+```
 
 Prompt `v4` adds the narrative: the request carries it after the query, and the rubric tells the model to grade against it and the 0 to 3 scale. Jev's question carries it too, as `rubric_version: v2`. `--resume` and `--carry-over` refuse grades from `v3` and from jev's `v1`, which never saw a narrative.
 
