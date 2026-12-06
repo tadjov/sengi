@@ -79,6 +79,21 @@ The tag also reaches the judge: `bench pool` copies it into `pool.yaml`, and `ke
 `bm25` and the LLM judge check `phrase` and `boolean` in code, so an on-topic article that
 fails the constraint grades 0.
 
+### Query origin
+
+A suite query may carry `origin:`, where it came from: `editorial`, written for the track, or `orcas`, drawn from ORCAS, Bing's click log. A query without one is `editorial`; any other value fails the suite load, naming the query.
+
+A job may carry `origin:` too. It then runs only its suite's queries of that origin, and `bench validate`, `bench pool` and `bench run` follow it: the job needs an engine block only for those queries, scores only them, and tests its engine pairs on them as a Holm family of its own ([Statistics](#statistics)). A job without `origin` runs every query. An unknown origin fails the spec load, and a job whose origin matches no query of its suite fails before any query runs; both name the job.
+
+```yaml
+jobs:
+  - {name: all, suite: suite.yaml, engines: [pg-gin, elasticsearch]}
+  - {name: editorial, suite: suite.yaml, origin: editorial, engines: [pg-gin, elasticsearch]}
+  - {name: real, suite: suite.yaml, origin: orcas, engines: [pg-gin, elasticsearch]}
+```
+
+A report records each job's `Origin` (absent when it ran every query) and `QueryCount`, the queries it ran.
+
 ### Cross-job comparisons
 
 `comparisons:` pairs cells of different jobs, such as one engine under two query constructions. Each side is `<job>/<engine>`, a declared job and one of its engines; an unknown job, an engine the job does not run or a cell compared with itself fails the spec load. `bench run` tests them as it tests a job's engine pairs, on the judged queries both cells answered ([Statistics](#statistics)).
@@ -694,7 +709,7 @@ For `semantic`/`hybrid` kinds it first requires an embedder (fails fast if `EMBE
 
 ### `bench pool [<name>] [--depth N] [--concurrency N]`
 
-Runs every query once per engine, `--concurrency` executions at a time (default 4), gathers the top-N results per engine, deduplicates by doc ID, and writes `trec/pool.yaml`. Default depth is from `spec.defaults.pool_depth`.
+Runs every query once per engine, however many jobs on the suite run it (a failed execution is tried again by the next job that has it), `--concurrency` executions at a time (default 4), gathers the top-N results per engine, deduplicates by doc ID, and writes `trec/pool.yaml`. Default depth is from `spec.defaults.pool_depth`.
 
 Each pool entry records, under `request_digests`, a sha256 per engine of the request that engine was sent: the statement or body, its args, its params (the query vector included) and a stored template's source. The stored template's id is left out. Warmup, iterations, timeout and K are not part of a request, so changing them needs no re-pool.
 
@@ -961,6 +976,8 @@ The analysis plan was fixed before the runs it scores, so neither the tested met
 - **Δ A−B [95% CI]** is the mean of the differences with its 95% percentile bootstrap interval: 10,000 resamples of the queries, percentiles interpolated as `numpy.percentile` does. It matches `scipy.stats.bootstrap((d,), np.mean, method="percentile", n_resamples=10000)` within resampling noise. The resampler is seeded from the two cells, so regenerating a report gives the same interval. The interval is unadjusted, while the stars come from the Holm-adjusted p, so an interval clear of zero can sit beside `ns`.
 - **Equivalence (TOST).** Not significant is not on par: with 30 queries a 0.03 gap usually reads `ns` because the test cannot tell. Two one-sided t-tests at α = 0.05 are read as the 90% Student t interval of the mean difference, `mean ± t(0.95, n−1) · sd / √n` (`EquivalenceInterval`). A pair is on par (`OnPar`) only when that interval lies inside ±0.05, the fixed margin; it is not on par whether the interval straddles the margin or lies beyond it.
 - **Sensitivity.** `MinimumDetectableGap` is the smallest true gap the pair's queries detect with a two-sided paired t-test at α = 0.05 and power 0.8: `(t(0.975, n−1) + t(0.8, n−1)) · sd / √n`. A job's `Sensitivity` is its least sensitive pair, the largest gap, printed under the tests: every pair detects a gap that large.
+
+A job is one Holm family over the queries it runs. A job with `origin:` ([Query origin](#query-origin)) tests the same engine pairs on that origin's queries alone, so a track with a job per origin beside a job over every query tests each pair three times, in three families, and nothing adjusts across them.
 
 A pair with fewer than two queries has no interval and no detectable gap. A job whose K values leave out 10 is not tested, and the report says so.
 
