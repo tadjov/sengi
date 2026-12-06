@@ -162,3 +162,22 @@ func TestPool_BooleanTextThatDoesNotParseFailsNamingTheQuery(t *testing.T) {
 	assert.Contains(t, err.Error(), `"q1"`)
 	assert.NoFileExists(t, tr.poolPath())
 }
+
+// Jobs "both" and "a-only" share the suite and engine a.
+func TestPool_SearchesEachQueryOnEachEngineOnce(t *testing.T) {
+	doc := uuid.New()
+	log := &searchLog{}
+	ranked := map[string][]uuid.UUID{"q1": {doc}, "q2": {doc}}
+	cluster := fakeCluster(t, map[string]*fakeIndex{
+		"a": {count: 10, ranked: ranked, log: log, driftAfter: 1},
+		"b": {count: 10, ranked: ranked, log: log, driftAfter: 1},
+	})
+	tr := newLineageTrack(t, cluster)
+
+	tr.pool(t)
+
+	assert.ElementsMatch(t, []loggedSearch{
+		{index: "a", queryID: "q1"}, {index: "a", queryID: "q2"},
+		{index: "b", queryID: "q1"}, {index: "b", queryID: "q2"},
+	}, log.searches)
+}

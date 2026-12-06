@@ -75,7 +75,7 @@ func countMatches(ctx context.Context, in matchCountInput) ([]matchCountTable, e
 		if len(table.engines) == 0 {
 			continue
 		}
-		for _, q := range loaded.Suite.Queries {
+		for _, q := range loaded.QueriesOf(job.Origin) {
 			row := matchCountRow{queryID: q.ID, behaviour: behaviourSummary(q.Behaviour), counts: map[string]matchCount{}}
 			for _, name := range table.engines {
 				key := job.Suite + "\x00" + q.ID + "\x00" + name

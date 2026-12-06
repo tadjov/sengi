@@ -50,12 +50,13 @@ func (r *Runner) RunAll(
 
 	var queries int64
 	for _, job := range bs.Jobs {
-		queries += int64(len(suites[job.Suite].Suite.Queries))
+		queries += int64(len(suites[job.Suite].QueriesOf(job.Origin)))
 	}
 	progress.Or(r.config.Progress).SetTotal(queries)
 
+	answered := answeredCells{}
 	for _, job := range bs.Jobs {
-		jr, err := r.RunJob(ctx, JobRequest{
+		req := JobRequest{
 			Track:        bs.ID,
 			Job:          job,
 			Suite:        suites[job.Suite],
@@ -63,10 +64,15 @@ func (r *Runner) RunAll(
 			Bindings:     bindings,
 			Dialects:     dialects,
 			QueryTimeout: bs.Runs.QueryTimeout,
-		})
+		}
+		if r.config.SkipAnsweredCells {
+			req.Answered = answered
+		}
+		jr, err := r.RunJob(ctx, req)
 		if err != nil {
 			return nil, fmt.Errorf("run job %q: %w", job.Name, err)
 		}
+		answered.add(job.Suite, jr)
 		br.Jobs = append(br.Jobs, jr)
 	}
 
@@ -87,6 +93,40 @@ type JobRequest struct {
 	Dialects  map[string]dialect.Dialect
 	// QueryTimeout bounds each execution; zero means spec.DefaultQueryTimeout.
 	QueryTimeout time.Duration
+	// Answered are the cells the job leaves out; nil runs every one.
+	Answered answeredCells
+}
+
+// suiteCell is one query of one suite on one engine.
+type suiteCell struct {
+	suite, queryID, engine string
+}
+
+// answeredCells are the cells some job already got an answer for.
+type answeredCells map[suiteCell]bool
+
+func (a answeredCells) add(suitePath string, jr *JobResult) {
+	for queryID, byEngine := range jr.Results {
+		for engineName, qr := range byEngine {
+			if qr.Error == nil {
+				a[suiteCell{suite: suitePath, queryID: queryID, engine: engineName}] = true
+			}
+		}
+	}
+}
+
+// unanswered keeps the engines the query still has to run on.
+func (a answeredCells) unanswered(suitePath, queryID string, engines []string) []string {
+	if len(a) == 0 {
+		return engines
+	}
+	var left []string
+	for _, name := range engines {
+		if !a[suiteCell{suite: suitePath, queryID: queryID, engine: name}] {
+			left = append(left, name)
+		}
+	}
+	return left
 }
 
 func (r *Runner) RunJob(ctx context.Context, req JobRequest) (*JobResult, error) {
@@ -101,6 +141,7 @@ func (r *Runner) RunJob(ctx context.Context, req JobRequest) (*JobResult, error)
 
 	jr := &JobResult{
 		JobName:     req.Job.Name,
+		Origin:      req.Job.Origin,
 		Results:     make(map[string]map[string]QueryResult),
 		EngineNames: req.Job.Engines,
 	}
@@ -116,7 +157,7 @@ func (r *Runner) RunJob(ctx context.Context, req JobRequest) (*JobResult, error)
 }
 
 func (r *Runner) runQueries(ctx context.Context, jr *JobResult, req JobRequest) {
-	queries := req.Suite.Suite.Queries
+	queries := req.Suite.QueriesOf(req.Job.Origin)
 	// Pre-populate order and result maps sequentially before launching any
 	// goroutines. Goroutines only READ the outer jr.Results map (to get their
 	// inner map pointer) and write only to their own inner map — no races.
@@ -135,7 +176,7 @@ func (r *Runner) runQueries(ctx context.Context, jr *JobResult, req JobRequest) 
 		if ctx.Err() != nil {
 			return
 		}
-		cells := r.prepareCells(ctx, req, jr.EngineNames, q)
+		cells := r.prepareCells(ctx, req, req.Answered.unanswered(req.Job.Suite, q.ID, jr.EngineNames), q)
 		r.measureQuery(ctx, queryCells{query: q, cells: cells}, inFlight)
 		for _, c := range cells {
 			jr.Results[q.ID][c.engine] = r.queryResult(q, c)

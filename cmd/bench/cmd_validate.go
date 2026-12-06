@@ -136,7 +136,7 @@ func validateTrack(cmd *cobra.Command, f validateFlags, tr *trackctx.Track) erro
 
 	for _, job := range bs.Jobs {
 		ls := suites[job.Suite]
-		for _, q := range ls.Suite.Queries {
+		for _, q := range ls.QueriesOf(job.Origin) {
 			for _, engName := range job.Engines {
 				key := job.Suite + "\x00" + q.ID + "\x00" + engName
 				if _, done := seen[key]; done {
