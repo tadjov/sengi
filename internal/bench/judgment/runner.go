@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/google/uuid"
 	"github.com/tadjov/sengi/internal/bench/meta"
@@ -54,9 +55,14 @@ type RunnerConfig struct {
 
 // Runner grades a pool query by query and skips the docs Existing already grades.
 type Runner struct {
-	cfg      RunnerConfig
-	progress progress.Counter
+	cfg          RunnerConfig
+	progress     progress.Counter
+	toolUseTurns atomic.Int64
 }
+
+// ToolUseTurns is how many docs stayed unjudged because the judge's model
+// called a tool while grading them.
+func (r *Runner) ToolUseTurns() int { return int(r.toolUseTurns.Load()) }
 
 func NewRunner(cfg RunnerConfig) *Runner {
 	if cfg.Concurrency < minConcurrency {
@@ -71,7 +77,8 @@ func NewRunner(cfg RunnerConfig) *Runner {
 // Run grades every pool entry. A query with no usable terms, or with a boolean
 // text that does not parse, leaves its docs unjudged without stopping the
 // others: Run then returns the file together with an error that joins a
-// NoQueryTermsError or BooleanTextError per such query.
+// NoQueryTermsError or BooleanTextError per such query. A RunStopError ends
+// the run after sinking the query it stopped in.
 func (r *Runner) Run(ctx context.Context, pf *pool.PoolFile) (*File, error) {
 	if err := requireQueryText(pf); err != nil {
 		return nil, err
@@ -94,9 +101,11 @@ func (r *Runner) Run(ctx context.Context, pf *pool.PoolFile) (*File, error) {
 	var unusable []error
 	for _, entry := range pf.Queries {
 		ge, prog, err := r.gradeQuery(ctx, entry, prior[entry.QueryID])
+		var stop *RunStopError
+		stopped := errors.As(err, &stop)
 		if FailsWholeQuery(err) {
 			unusable = append(unusable, err)
-		} else if err != nil {
+		} else if err != nil && !stopped {
 			return nil, fmt.Errorf("grade query %q: %w", entry.QueryID, err)
 		}
 		jf.Queries = append(jf.Queries, ge)
@@ -108,6 +117,9 @@ func (r *Runner) Run(ctx context.Context, pf *pool.PoolFile) (*File, error) {
 		}
 		if r.cfg.OnQueryDone != nil {
 			r.cfg.OnQueryDone(prog)
+		}
+		if stopped {
+			return nil, fmt.Errorf("stopped in query %q: %w", entry.QueryID, err)
 		}
 	}
 	return jf, errors.Join(unusable...)
@@ -126,8 +138,8 @@ func requireQueryText(pf *pool.PoolFile) error {
 	return nil
 }
 
-// gradeQuery returns a whole-query failure together with the entry, its
-// ungraded docs unjudged.
+// gradeQuery returns a whole-query failure or a RunStopError together with
+// the entry, its ungraded docs unjudged.
 func (r *Runner) gradeQuery(ctx context.Context, entry pool.PoolEntry, prior map[uuid.UUID]int) (Entry, QueryProgress, error) {
 	ge := Entry{QueryID: entry.QueryID, Docs: make([]GradedDoc, 0, len(entry.Docs))}
 	prog := QueryProgress{QueryID: entry.QueryID, Histogram: map[int]int{}}
@@ -172,7 +184,8 @@ func (r *Runner) gradeQuery(ctx context.Context, entry pool.PoolEntry, prior map
 	q := NewGradingQuery(entry)
 	q.Narrative = r.cfg.Narratives[entry.QueryID]
 	grades, err := r.grade(ctx, q, docs)
-	if err != nil && !FailsWholeQuery(err) {
+	var stop *RunStopError
+	if err != nil && !FailsWholeQuery(err) && !errors.As(err, &stop) {
 		return ge, prog, err
 	}
 
@@ -250,13 +263,16 @@ func (r *Runner) gradePool(ctx context.Context, ps PoolStrategy, q GradingQuery,
 }
 
 // gradeDocs leaves a doc unjudged when its grade fails, except for an error
-// that fails every doc of the query, which is returned.
+// that fails every doc of the query, which is returned. A RunStopError is
+// returned with the grades made before it.
 func (r *Runner) gradeDocs(ctx context.Context, s DocStrategy, q GradingQuery, docs []GradingDoc) (map[uuid.UUID]int, error) {
 	grades := make(map[uuid.UUID]int, len(docs))
 	sem := make(chan struct{}, r.cfg.Concurrency)
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	var queryErr error
+	var queryErr, stopErr error
+	grading, stopGrading := context.WithCancel(ctx)
+	defer stopGrading()
 
 	for _, d := range docs {
 		wg.Add(1)
@@ -264,27 +280,37 @@ func (r *Runner) gradeDocs(ctx context.Context, s DocStrategy, q GradingQuery, d
 			defer wg.Done()
 			select {
 			case sem <- struct{}{}:
-			case <-ctx.Done():
+			case <-grading.Done():
 				return
 			}
 			defer func() { <-sem }()
 			defer r.progress.Add(1)
 
-			grade, err := s.Grade(ctx, q, gd)
-			if FailsWholeQuery(err) {
+			grade, err := s.Grade(grading, q, gd)
+			var stop *RunStopError
+			var toolUse *ToolUseError
+			switch {
+			case err == nil:
+				mu.Lock()
+				grades[gd.ID] = grade
+				mu.Unlock()
+			case errors.As(err, &stop):
+				mu.Lock()
+				stopErr = err
+				mu.Unlock()
+				stopGrading()
+			case FailsWholeQuery(err):
 				mu.Lock()
 				queryErr = err
 				mu.Unlock()
-				return
-			}
-			if err != nil {
+			case grading.Err() != nil:
+			default:
+				if errors.As(err, &toolUse) {
+					r.toolUseTurns.Add(1)
+				}
 				slog.Warn("grade failed; leaving unjudged",
 					"query", q.ID, "doc_id", gd.ID, "error", err)
-				return
 			}
-			mu.Lock()
-			grades[gd.ID] = grade
-			mu.Unlock()
 		}(d)
 	}
 	wg.Wait()
@@ -294,7 +320,7 @@ func (r *Runner) gradeDocs(ctx context.Context, s DocStrategy, q GradingQuery, d
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	return grades, nil
+	return grades, stopErr
 }
 
 func indexExisting(jf *File) map[string]map[uuid.UUID]int {

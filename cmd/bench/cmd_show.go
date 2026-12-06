@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/tadjov/sengi/internal/bench/judgment"
+	"github.com/tadjov/sengi/internal/bench/meta"
 	"github.com/tadjov/sengi/internal/bench/pool"
 	"github.com/tadjov/sengi/internal/bench/report"
 	"github.com/tadjov/sengi/internal/bench/spec"
@@ -220,6 +221,26 @@ func showJudgments(w io.Writer, jf *judgment.File) {
 	fmt.Fprintf(w, "\nTotal: %d docs across %d queries\n", allTotal, len(jf.Queries))
 	fmt.Fprintf(w, "Graded: %d  Unjudged: %d\n", allGraded, allUnjudged)
 	fmt.Fprintf(w, "Distribution: 3=%d  2=%d  1=%d  0=%d\n", totals[3], totals[2], totals[1], totals[0])
+	showSessions(w, jf.Meta.Sessions)
+}
+
+func showSessions(w io.Writer, sessions []meta.Session) {
+	if len(sessions) == 0 {
+		return
+	}
+	const minute = "2006-01-02 15:04"
+	fmt.Fprintln(w, "\nSessions (UTC):")
+	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+	fmt.Fprintln(tw, "  STARTED\tENDED\tGRADES\tCLI")
+	for _, session := range sessions {
+		version := session.CLIVersion
+		if version == "" {
+			version = "—"
+		}
+		fmt.Fprintf(tw, "  %s\t%s\t%d\t%s\n",
+			session.StartedAt.UTC().Format(minute), session.EndedAt.UTC().Format(minute), session.Grades, version)
+	}
+	tw.Flush()
 }
 
 func showSpec(w io.Writer, bs *spec.BenchSpec) {

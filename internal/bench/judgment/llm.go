@@ -29,7 +29,7 @@ func NewLLMStrategy(opts StrategyOptions) (*LLMStrategy, error) {
 
 // Describe names the provider's resolved model id, never an alias.
 func (s *LLMStrategy) Describe() meta.Judge {
-	return meta.Judge{
+	judge := meta.Judge{
 		Strategy:        string(StrategyLLM),
 		Provider:        string(s.provider.Name()),
 		Model:           s.provider.Model(),
@@ -40,6 +40,18 @@ func (s *LLMStrategy) Describe() meta.Judge {
 		Invocation:      s.provider.Invocation(),
 		ContentRunes:    s.contentRunes,
 	}
+	if annotator, ok := s.provider.(judgeAnnotator); ok {
+		annotator.annotateJudge(&judge)
+	}
+	return judge
+}
+
+// CLIVersion is what the provider's CLI reported, empty for an API provider.
+func (s *LLMStrategy) CLIVersion() string {
+	if versioned, ok := s.provider.(cliVersioned); ok {
+		return versioned.CLIVersion()
+	}
+	return ""
 }
 
 // Grade gives 0 without a request to a doc the query's filters or category
@@ -65,4 +77,13 @@ func (s *LLMStrategy) Grade(ctx context.Context, q GradingQuery, doc GradingDoc)
 		return GradeUnjudged, fmt.Errorf("doc %s: %w", doc.ID, err)
 	}
 	return grade, nil
+}
+
+// CLIVersion is the version of the CLI strategy grades through, empty for a
+// judge without one.
+func CLIVersion(strategy Strategy) string {
+	if versioned, ok := strategy.(cliVersioned); ok {
+		return versioned.CLIVersion()
+	}
+	return ""
 }

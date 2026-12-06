@@ -38,6 +38,8 @@ type Meta struct {
 	RelevanceScale []int  `yaml:"relevance_scale,omitempty" json:"relevance_scale,omitempty"`
 	// CarriedOver is set when grades were reused from older judgments.
 	CarriedOver *CarriedOver `yaml:"carried_over,omitempty" json:"carried_over,omitempty"`
+	// Sessions lists the runs that graded the file, the first and each --resume, oldest first.
+	Sessions []Session `yaml:"sessions,omitempty" json:"sessions,omitempty"`
 
 	// Report-only fields.
 	JudgmentsRunID string   `yaml:"judgments_run_id,omitempty" json:"judgments_run_id,omitempty"`
@@ -49,6 +51,16 @@ type CarriedOver struct {
 	JudgmentsRunID string `yaml:"judgments_run_id" json:"judgments_run_id"`
 	PoolRunID      string `yaml:"pool_run_id" json:"pool_run_id"`
 	Grades         int    `yaml:"grades" json:"grades"`
+}
+
+// Session is one run of a judge over a judgments file.
+type Session struct {
+	StartedAt time.Time `yaml:"started_at" json:"started_at"`
+	EndedAt   time.Time `yaml:"ended_at" json:"ended_at"`
+	// CLIVersion is what the judge's CLI reported, empty for a judge without one.
+	CLIVersion string `yaml:"cli_version,omitempty" json:"cli_version,omitempty"`
+	// Grades is how many grades the session added to the file.
+	Grades int `yaml:"grades" json:"grades"`
 }
 
 // DroppedExecution is a (query, engine) pair whose every execution failed in an
@@ -71,6 +83,8 @@ type Judge struct {
 	MaxOutputTokens int `yaml:"max_output_tokens,omitempty" json:"max_output_tokens,omitempty"`
 	// Invocation is how an LLM judge reached its model: a command line or API version.
 	Invocation string `yaml:"invocation,omitempty" json:"invocation,omitempty"`
+	// ServingModel is "unverified" for a judge whose replies do not name the model that answered.
+	ServingModel string `yaml:"serving_model,omitempty" json:"serving_model,omitempty"`
 	// GateVersion names the phrase, boolean and filter gates behind a judge's zeros.
 	GateVersion string `yaml:"gate_version,omitempty" json:"gate_version,omitempty"`
 	// RubricVersion names the grading rules of a judge without a prompt.
