@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"slices"
 
+	"github.com/tadjov/sengi/internal/bench/origin"
 	"github.com/tadjov/sengi/internal/bench/version"
 	"gopkg.in/yaml.v3"
 )
@@ -61,6 +62,11 @@ func Parse(data []byte) (*LoadedSuite, error) {
 	for i, q := range s.Queries {
 		if q.ID == "" {
 			return nil, fmt.Errorf("query at index %d has no id", i)
+		}
+		if q.Origin == "" {
+			s.Queries[i].Origin = origin.Editorial
+		} else if _, err := origin.Parse(string(q.Origin)); err != nil {
+			return nil, fmt.Errorf("query %q: %w", q.ID, err)
 		}
 		if len(q.Engines) == 0 {
 			return nil, fmt.Errorf("query %q has no engines", q.ID)
@@ -132,6 +138,21 @@ func checkEngineQuery(eq *EngineQuery, registry *TemplateRegistry) error {
 		}
 	}
 	return nil
+}
+
+// QueriesOf are the suite's queries of one origin, in suite order, or every
+// query when from is empty.
+func (ls *LoadedSuite) QueriesOf(from origin.Origin) []Query {
+	if from == "" {
+		return ls.Suite.Queries
+	}
+	var queries []Query
+	for _, q := range ls.Suite.Queries {
+		if q.Origin == from {
+			queries = append(queries, q)
+		}
+	}
+	return queries
 }
 
 // Block is one engine's statement for one query, before the run adds the query vector.

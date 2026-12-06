@@ -154,7 +154,7 @@ func (s jobScope) gradedInTopK(qID, engName string) (graded, retrieved int) {
 
 func generateJobReport(scope jobScope) JobReport {
 	jr := scope.job
-	report := JobReport{JobName: jr.JobName}
+	report := JobReport{JobName: jr.JobName, Origin: jr.Origin, QueryCount: len(jr.QueryOrder)}
 
 	for _, qID := range jr.QueryOrder {
 		engineResults := jr.Results[qID]

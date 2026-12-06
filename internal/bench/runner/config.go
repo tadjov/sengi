@@ -32,6 +32,10 @@ type Config struct {
 	// host while a latency is taken. Above 1 only collects rankings, as pooling
 	// does.
 	Concurrency int
+	// SkipAnsweredCells leaves out a query on an engine that an earlier job on
+	// the same suite already got an answer for, as pooling needs each ranking
+	// once. A measured run never sets it: each job's latencies are its own.
+	SkipAnsweredCells bool
 	// Judgments[queryID][docID] is the grade; nil scores nothing.
 	Judgments map[string]map[string]int
 	// DuplicateGroups scores novelty nDCG at every K; nil scores none.

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/tadjov/sengi/internal/bench/origin"
 	"github.com/tadjov/sengi/internal/bench/version"
 	"gopkg.in/yaml.v3"
 )
@@ -106,6 +107,11 @@ func validate(s *BenchSpec) error {
 		}
 		if len(j.Engines) == 0 {
 			return fmt.Errorf("job %q has no engines", j.Name)
+		}
+		if j.Origin != "" {
+			if _, err := origin.Parse(string(j.Origin)); err != nil {
+				return fmt.Errorf("job %q: %w", j.Name, err)
+			}
 		}
 		for _, engRef := range j.Engines {
 			if _, ok := s.Engines[engRef]; !ok {

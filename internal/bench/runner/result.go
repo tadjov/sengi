@@ -2,6 +2,7 @@ package runner
 
 import (
 	"github.com/google/uuid"
+	"github.com/tadjov/sengi/internal/bench/origin"
 	"github.com/tadjov/sengi/pkg/irmetrics"
 )
 
@@ -23,7 +24,9 @@ type QueryResult struct {
 }
 
 type JobResult struct {
-	JobName     string
+	JobName string
+	// Origin is the job's query filter; empty when it ran every query of its suite.
+	Origin      origin.Origin
 	Results     map[string]map[string]QueryResult // [queryID][engineName]
 	QueryOrder  []string
 	EngineNames []string

@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/tadjov/sengi/internal/bench/meta"
+	"github.com/tadjov/sengi/internal/bench/origin"
 	"github.com/tadjov/sengi/internal/bench/runner"
 	"github.com/tadjov/sengi/pkg/irmetrics"
 )
@@ -81,7 +82,11 @@ func NewPlatformInfo() PlatformInfo {
 }
 
 type JobReport struct {
-	JobName    string
+	JobName string
+	// Origin is the job's query filter; empty when it ran every query of its suite.
+	Origin origin.Origin `json:",omitempty"`
+	// QueryCount is how many queries the job ran, judged or not.
+	QueryCount int
 	Aggregated []AggregatedEntry
 	// Empty when the suite tags fewer than two categories. Categories are
 	// described, never tested.

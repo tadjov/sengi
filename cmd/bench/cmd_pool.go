@@ -89,9 +89,10 @@ func poolTrack(cmd *cobra.Command, f poolFlags, tr *trackctx.Track) error {
 	}
 
 	runCfg := runner.Config{
-		KValues:     []int{depth},
-		Runs:        1,
-		Concurrency: f.concurrency,
+		KValues:           []int{depth},
+		Runs:              1,
+		Concurrency:       f.concurrency,
+		SkipAnsweredCells: true,
 	}
 
 	printSpecWarnings(cmd.OutOrStdout(), bs)

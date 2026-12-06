@@ -236,6 +236,9 @@ func showSpec(w io.Writer, bs *spec.BenchSpec) {
 	fmt.Fprintln(w, "\nJobs:")
 	for _, j := range bs.Jobs {
 		fmt.Fprintf(w, "  %s\n    suite:   %s\n    engines: %v\n", j.Name, j.Suite, j.Engines)
+		if j.Origin != "" {
+			fmt.Fprintf(w, "    origin:  %s\n", j.Origin)
+		}
 	}
 
 	fmt.Fprintf(w, "\nMetrics: k=%v threshold=%d\n",
