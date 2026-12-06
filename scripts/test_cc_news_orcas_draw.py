@@ -11,6 +11,7 @@ from cc_news_orcas_draw import (
     Draw,
     Misspelling,
     corpus_outlet,
+    news_article_outlet,
     draw_queries,
     find_misspellings,
     read_news_queries,
@@ -62,7 +63,7 @@ ARTICLES = {
     "retreat": 5000,
     "tourism": 7000,
     "amendment": 4500,
-    "trail": 4000,
+    "trail": 400,
     "trial": 45000,
     "wolves": 700,
     "wolf": 3000,
@@ -126,6 +127,23 @@ def test_a_click_is_news_only_on_a_corpus_outlet_or_its_subdomain(
     assert corpus_outlet(url, DOMAINS) == outlet
 
 
+@pytest.mark.parametrize(
+    ("url", "outlet"),
+    [
+        ("https://www.cnn.com/2018/05/04/us/volcano/index.html", "cnn.com"),
+        ("https://www.cnn.com/2019/volcano", "cnn.com"),
+        ("https://www.cnn.com/health/volcano", None),
+        ("https://www.cnn.com/2016/05/04/us/volcano", None),
+        ("https://www.cnn.com/volcano-2018", None),
+        ("https://en.wikipedia.org/2018/volcano", None),
+    ],
+)
+def test_news_intent_needs_a_dated_article_of_the_corpus_years_on_an_outlet(
+    url: str, outlet: str | None
+) -> None:
+    assert news_article_outlet(url, DOMAINS) == outlet
+
+
 def test_news_queries_carry_every_clicked_url_even_when_rows_are_apart(
     tmp_path: Path,
 ) -> None:
@@ -133,7 +151,8 @@ def test_news_queries_carry_every_clicked_url_even_when_rows_are_apart(
     rows = [
         ("1", "volcano eruption", "D1", "https://en.wikipedia.org/wiki/Volcano"),
         ("2", "pasta recipe", "D2", "https://cooking.example.org/pasta"),
-        ("1", "volcano eruption", "D3", "https://www.cnn.com/volcano"),
+        ("1", "volcano eruption", "D3", "https://www.cnn.com/2018/05/04/volcano"),
+        ("3", "cnn weather", "D4", "https://www.cnn.com/weather"),
     ]
     with gzip.open(orcas, "wt", encoding="utf-8") as file:
         file.writelines("\t".join(row) + "\n" for row in rows)
@@ -144,10 +163,13 @@ def test_news_queries_carry_every_clicked_url_even_when_rows_are_apart(
         ClickedQuery(
             "1",
             "volcano eruption",
-            ("https://en.wikipedia.org/wiki/Volcano", "https://www.cnn.com/volcano"),
+            (
+                "https://en.wikipedia.org/wiki/Volcano",
+                "https://www.cnn.com/2018/05/04/volcano",
+            ),
         )
     ]
-    assert queries_in_file == 2
+    assert queries_in_file == 3
 
 
 @pytest.mark.parametrize(
@@ -330,7 +352,7 @@ def test_the_form_counts_cover_every_filtered_query() -> None:
             "wolves trail",
             "https://www.cnn.com/wolves-trial",
             [Misspelling("trail", "trial")],
-            id="a typo the corpus holds, the url word ten times as frequent",
+            id="a typo the corpus holds, the url word a hundred times as frequent",
         ),
         pytest.param(
             "steel tariffs",
@@ -342,7 +364,7 @@ def test_the_form_counts_cover_every_filtered_query() -> None:
             "hunting ban",
             "https://www.cnn.com/hunting-bank",
             [],
-            id="a url word under ten times as frequent",
+            id="a url word under a hundred times as frequent",
         ),
         pytest.param(
             "trail running",

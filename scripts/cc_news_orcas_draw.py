@@ -47,8 +47,10 @@ LISTED_PER_STRATUM = 30
 TOPIC_CAP = 2
 SHORT_MAX_WORDS = 3
 MIN_TOPIC_ARTICLES = 20
-INTENDED_TIMES_AS_FREQUENT = 10
+INTENDED_TIMES_AS_FREQUENT = 100
 REVIEW_URLS = 5
+# The years cc-news-canonical v1 covers (2017-01 to 2019-08).
+CORPUS_YEARS = frozenset({"2017", "2018", "2019"})
 
 # PostgreSQL's english.stop: the words plainto_tsquery('english', ...) drops.
 STOPWORDS = frozenset(
@@ -192,17 +194,32 @@ def corpus_outlet(url: str, publisher_domains: frozenset[str]) -> str | None:
     return None
 
 
+def news_article_outlet(url: str, publisher_domains: frozenset[str]) -> str | None:
+    """The corpus outlet of a clicked news article: a url on a corpus outlet whose path
+    holds a year of the corpus as a segment, as dated article urls do (/2018/05/04/).
+    Domain alone is not news intent: the corpus's publishers include webmd.com,
+    google.com and amazon.com, whose clicks are mostly health, search and shopping."""
+    outlet = corpus_outlet(url, publisher_domains)
+    if outlet is None:
+        return None
+    try:
+        segments = urlsplit(url).path.split("/")
+    except ValueError:
+        return None
+    return outlet if CORPUS_YEARS.intersection(segments) else None
+
+
 def read_news_queries(
     orcas: Path, publisher_domains: frozenset[str]
 ) -> tuple[list[ClickedQuery], int]:
-    """The queries with a click on a corpus outlet, each with all its clicked urls, and
+    """The queries with a click on a dated article of a corpus outlet, each with all its clicked urls, and
     the number of queries in the file. A query's rows are not always adjacent, so the
     file is read twice rather than held in memory."""
     all_qids: set[str] = set()
     news_qids: set[str] = set()
     for qid, _, url in _orcas_rows(orcas):
         all_qids.add(qid)
-        if qid not in news_qids and corpus_outlet(url, publisher_domains):
+        if qid not in news_qids and news_article_outlet(url, publisher_domains):
             news_qids.add(qid)
 
     texts: dict[str, str] = {}
