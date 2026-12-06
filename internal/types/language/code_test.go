@@ -41,7 +41,7 @@ func TestAnalysis_IsEmptyOnlyForAnUnparseableCode(t *testing.T) {
 	}
 
 	got := English.Analysis()
-	if got.PostgresConfig == "" || got.ParadeTokenizer == "" || got.TigerTextConfig == "" || got.ElasticsearchAnalyzer == "" {
+	if got.PostgresConfig == "" || got.ParadeTokenizer == "" || got.TigerTextConfig == "" || got.ElasticsearchAnalyzer == "" || got.ElasticsearchPlainAnalyzer == "" {
 		t.Errorf("eng analysis = %+v, want every engine named", got)
 	}
 }

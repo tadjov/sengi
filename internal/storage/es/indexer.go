@@ -153,7 +153,7 @@ func (e *Indexer) EnsureIndex(ctx context.Context) error {
 
 	settings := e.indexBuilder.buildSettings()
 
-	mappings := e.indexBuilder.buildMapping(language.English.Analysis().ElasticsearchAnalyzer)
+	mappings := e.indexBuilder.buildMapping(language.English.Analysis())
 
 	createRes, err := e.client.Indices.Create(e.indexName).
 		Settings(&settings).
