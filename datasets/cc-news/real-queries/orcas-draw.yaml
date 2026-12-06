@@ -1,0 +1,636 @@
+source: ORCAS (Craswell et al., 2020, arXiv:2006.05324); see NOTICE.md
+seed: 20261206
+orcas_sha256: b0345e7b61e410b0727a1f58ec5bfcded6f97fb8f1d59ead7b2e74b0fb3f30ba
+script_sha256: 079617504e810402c1903e3bd8fb1e11cfa90ac497100d9eb44bf923b94870bc
+rules:
+  order: sha256(seed:qid), ascending
+  topic_cap: 2
+  min_topic_articles: 20
+  short_max_words: 3
+  misspelling:
+    intended_times_as_frequent: 10
+    typed_word_in_no_clicked_url: true
+    intended_is_a_content_word: true
+    reach: edits < half the longer word's letters, a swap counting one
+  site_requests:
+  - .com
+  - .net
+  - .org
+  - homepage
+  - live stream
+  - log in
+  - login
+  - sign in
+  - signin
+  - web site
+  - website
+  - www
+counts:
+  orcas_queries: 10405342
+  news_intent: 1789301
+  not_navigational: 1272238
+  not_adult: 1272049
+  not_editorial_topic: 1245460
+  strata:
+    fts:
+      form: 629013
+      spelling: 544988
+      topic_covered: 470771
+      after_topic_cap: 62317
+    semantic-hybrid:
+      form: 536516
+      spelling: 465482
+      topic_covered: 433022
+      after_topic_cap: 46701
+    fuzzy:
+      form: 79931
+      spelling: 79931
+      topic_covered: 62024
+      after_topic_cap: 15639
+forms_after_filters:
+  short:
+    count: 629013
+    share: 0.505
+  question_or_long:
+    count: 536516
+    share: 0.4308
+  misspelled:
+    count: 79931
+    share: 0.0642
+misspelled_without_topic_coverage:
+  count: 17907
+  share: 0.224
+strata:
+  fts:
+  - rank: 1
+    qid: '7586184'
+    query: cowboys plus
+    topic_word: cowboys
+    topic_articles: 2370
+  - rank: 2
+    qid: '12406669'
+    query: exchange rate eur
+    topic_word: eur
+    topic_articles: 837
+  - rank: 3
+    qid: '3936351'
+    query: tesla shingles solar
+    topic_word: shingles
+    topic_articles: 118
+  - rank: 4
+    qid: '7861127'
+    query: directv customer service
+    topic_word: directv
+    topic_articles: 241
+  - rank: 5
+    qid: '3869010'
+    query: psychologist assessment
+    topic_word: psychologist
+    topic_articles: 1072
+  - rank: 6
+    qid: '12388996'
+    query: cervical ablation
+    topic_word: ablation
+    topic_articles: 78
+  - rank: 7
+    qid: '7919994'
+    query: british empire history
+    topic_word: empire
+    topic_articles: 4015
+  - rank: 8
+    qid: '7420774'
+    query: medication pregnancy category
+    topic_word: pregnancy
+    topic_articles: 3195
+  - rank: 9
+    qid: '8133605'
+    query: usc codes listing
+    topic_word: usc
+    topic_articles: 1531
+  - rank: 10
+    qid: '6808579'
+    query: tongue function
+    topic_word: tongue
+    topic_articles: 1505
+  - rank: 11
+    qid: '2712579'
+    query: my ink levels
+    topic_word: ink
+    topic_articles: 1050
+  - rank: 12
+    qid: '9872042'
+    query: petroleum hydrocarbons
+    topic_word: hydrocarbons
+    topic_articles: 191
+  - rank: 13
+    qid: '5122799'
+    query: confirm your account
+    topic_word: confirm
+    topic_articles: 7910
+  - rank: 14
+    qid: '8184895'
+    query: dmv taxes
+    topic_word: dmv
+    topic_articles: 195
+  - rank: 15
+    qid: '6446179'
+    query: adobe flash plugin
+    topic_word: plugin
+    topic_articles: 118
+  - rank: 16
+    qid: '11859164'
+    query: eastenders cast
+    topic_word: eastenders
+    topic_articles: 434
+  - rank: 17
+    qid: '10395359'
+    query: moderate dysplasia cervix
+    topic_word: dysplasia
+    topic_articles: 36
+  - rank: 18
+    qid: '8363704'
+    query: gallbladder recovery
+    topic_word: gallbladder
+    topic_articles: 86
+  - rank: 19
+    qid: '7454942'
+    query: tom hanks movies
+    topic_word: hanks
+    topic_articles: 503
+  - rank: 20
+    qid: '12717653'
+    query: lab band
+    topic_word: lab
+    topic_articles: 4174
+  - rank: 21
+    qid: '4971890'
+    query: robin williams
+    topic_word: robin
+    topic_articles: 2990
+  - rank: 22
+    qid: '4524965'
+    query: swimmers ear treatment
+    topic_word: swimmers
+    topic_articles: 544
+  - rank: 23
+    qid: '2557488'
+    query: gta v motorcycles
+    topic_word: gta
+    topic_articles: 248
+  - rank: 24
+    qid: '11301590'
+    query: msn speed test
+    topic_word: msn
+    topic_articles: 157
+  - rank: 25
+    qid: '8007736'
+    query: black leopard animal
+    topic_word: leopard
+    topic_articles: 362
+  - rank: 26
+    qid: '9419840'
+    query: meaning of kathleen
+    topic_word: kathleen
+    topic_articles: 1888
+  - rank: 27
+    qid: '6407170'
+    query: gameday prime host
+    topic_word: gameday
+    topic_articles: 188
+  - rank: 28
+    qid: '4369414'
+    query: most powerful magnet
+    topic_word: magnet
+    topic_articles: 638
+  - rank: 29
+    qid: '6145377'
+    query: henry ford death
+    topic_word: henry
+    topic_articles: 5085
+  - rank: 30
+    qid: '2472216'
+    query: chicago happenings
+    topic_word: happenings
+    topic_articles: 514
+  semantic-hybrid:
+  - rank: 1
+    qid: '7930184'
+    query: sell your car online
+    topic_word: sell
+    topic_articles: 19244
+  - rank: 2
+    qid: '5067139'
+    query: trump comments about women
+    topic_word: comments
+    topic_articles: 23335
+  - rank: 3
+    qid: '3222415'
+    query: la lakers box scores
+    topic_word: lakers
+    topic_articles: 1791
+  - rank: 4
+    qid: '2207375'
+    query: travel visa for turkey
+    topic_word: visa
+    topic_articles: 2421
+  - rank: 5
+    qid: '4760572'
+    query: what is chlamydia caused by
+    topic_word: chlamydia
+    topic_articles: 74
+  - rank: 6
+    qid: '7867184'
+    query: rib eye roast vs prime rib
+    topic_word: roast
+    topic_articles: 785
+  - rank: 7
+    qid: '7341418'
+    query: how to make frosting
+    topic_word: frosting
+    topic_articles: 122
+  - rank: 8
+    qid: '2735114'
+    query: italian restaurants near me
+    topic_word: restaurants
+    topic_articles: 6352
+  - rank: 9
+    qid: '3446622'
+    query: safety gifts for employees
+    topic_word: gifts
+    topic_articles: 3285
+  - rank: 10
+    qid: '2516300'
+    query: natural sugar vs processed
+    topic_word: processed
+    topic_articles: 2190
+  - rank: 11
+    qid: '9008720'
+    query: how do i make a new email
+    topic_word: email
+    topic_articles: 49399
+  - rank: 12
+    qid: '8411483'
+    query: carpet pad thickness chart
+    topic_word: thickness
+    topic_articles: 447
+  - rank: 13
+    qid: '9096289'
+    query: noaa doppler radar mosaic loop
+    topic_word: doppler
+    topic_articles: 73
+  - rank: 14
+    qid: '6020633'
+    query: type c usb adapter
+    topic_word: adapter
+    topic_articles: 232
+  - rank: 15
+    qid: '2901576'
+    query: zelda breath of the wild cooking recipes
+    topic_word: zelda
+    topic_articles: 168
+  - rank: 16
+    qid: '8920726'
+    query: age restriction for fortnite
+    topic_word: fortnite
+    topic_articles: 228
+  - rank: 17
+    qid: '5296311'
+    query: chinese new years date
+    topic_word: chinese
+    topic_articles: 14137
+  - rank: 18
+    qid: '4792079'
+    query: upper abdominal pain after eating
+    topic_word: abdominal
+    topic_articles: 612
+  - rank: 19
+    qid: '11118697'
+    query: cause of tingling fingers
+    topic_word: tingling
+    topic_articles: 176
+  - rank: 20
+    qid: '2974460'
+    query: vaginal itching without discharge
+    topic_word: vaginal
+    topic_articles: 263
+  - rank: 21
+    qid: '10091602'
+    query: foods to avoid with high triglycerides
+    topic_word: triglycerides
+    topic_articles: 72
+  - rank: 22
+    qid: '10552490'
+    query: fungus between toes pictures
+    topic_word: fungus
+    topic_articles: 186
+  - rank: 23
+    qid: '10793588'
+    query: when did the first smart phone come out
+    topic_word: smart
+    topic_articles: 10382
+  - rank: 24
+    qid: '3575555'
+    query: is iceland part of eu
+    topic_word: iceland
+    topic_articles: 1071
+  - rank: 25
+    qid: '2777544'
+    query: what is sling?
+    topic_word: sling
+    topic_articles: 470
+  - rank: 26
+    qid: '5990887'
+    query: compare microsoft surface pro models
+    topic_word: microsoft
+    topic_articles: 2934
+  - rank: 27
+    qid: '10178262'
+    query: who won the mega millions last night
+    topic_word: mega
+    topic_articles: 2231
+  - rank: 28
+    qid: '11215051'
+    query: low potassium diet printable
+    topic_word: printable
+    topic_articles: 146
+  - rank: 29
+    qid: '7732232'
+    query: what do stents do
+    topic_word: stents
+    topic_articles: 74
+  - rank: 30
+    qid: '11171574'
+    query: rash creams for adults
+    topic_word: creams
+    topic_articles: 362
+  fuzzy:
+  - rank: 1
+    qid: '11155739'
+    query: foxitreader
+    topic_word: reader
+    topic_articles: 2844
+    misspelled:
+    - typed: foxitreader
+      intended: reader
+    corrected_query: reader
+  - rank: 2
+    qid: '7011842'
+    query: sefari
+    topic_word: safari
+    topic_articles: 496
+    misspelled:
+    - typed: sefari
+      intended: safari
+    corrected_query: safari
+  - rank: 3
+    qid: '5025011'
+    query: metada
+    topic_word: metadata
+    topic_articles: 169
+    misspelled:
+    - typed: metada
+      intended: metadata
+    corrected_query: metadata
+  - rank: 4
+    qid: '8058598'
+    query: changing surname
+    topic_word: changing
+    topic_articles: 15067
+    misspelled:
+    - typed: surname
+      intended: name
+    corrected_query: changing name
+  - rank: 5
+    qid: '11262187'
+    query: gluecose
+    topic_word: glucose
+    topic_articles: 385
+    misspelled:
+    - typed: gluecose
+      intended: glucose
+    corrected_query: glucose
+  - rank: 6
+    qid: '10527300'
+    query: itunse store
+    topic_word: itunes
+    topic_articles: 1545
+    misspelled:
+    - typed: itunse
+      intended: itunes
+    corrected_query: itunes store
+  - rank: 7
+    qid: '8546913'
+    query: history checker dvla
+    topic_word: dvla
+    topic_articles: 65
+    misspelled:
+    - typed: checker
+      intended: check
+    corrected_query: history check dvla
+  - rank: 8
+    qid: '8448533'
+    query: best web broswer
+    topic_word: browser
+    topic_articles: 1515
+    misspelled:
+    - typed: broswer
+      intended: browser
+    corrected_query: best web browser
+  - rank: 9
+    qid: '12815035'
+    query: ischeamia
+    topic_word: ischemia
+    topic_articles: 22
+    misspelled:
+    - typed: ischeamia
+      intended: ischemia
+    corrected_query: ischemia
+  - rank: 10
+    qid: '4826741'
+    query: caroline chisolm
+    topic_word: chisholm
+    topic_articles: 261
+    misspelled:
+    - typed: chisolm
+      intended: chisholm
+    corrected_query: caroline chisholm
+  - rank: 11
+    qid: '3101801'
+    query: blastp
+    topic_word: blast
+    topic_articles: 4578
+    misspelled:
+    - typed: blastp
+      intended: blast
+    corrected_query: blast
+  - rank: 12
+    qid: '11382831'
+    query: tuberculin testing
+    topic_word: tuberculosis
+    topic_articles: 372
+    misspelled:
+    - typed: tuberculin
+      intended: tuberculosis
+    corrected_query: tuberculosis testing
+  - rank: 13
+    qid: '5202652'
+    query: ibor rates
+    topic_word: libor
+    topic_articles: 151
+    misspelled:
+    - typed: ibor
+      intended: libor
+    corrected_query: libor rates
+  - rank: 14
+    qid: '7325002'
+    query: snap food stamp program
+    topic_word: snap
+    topic_articles: 5415
+    misspelled:
+    - typed: stamp
+      intended: state
+    corrected_query: snap food state program
+  - rank: 15
+    qid: '6592916'
+    query: dicord
+    topic_word: discord
+    topic_articles: 415
+    misspelled:
+    - typed: dicord
+      intended: discord
+    corrected_query: discord
+  - rank: 16
+    qid: '9024939'
+    query: kyenote
+    topic_word: keynote
+    topic_articles: 1121
+    misspelled:
+    - typed: kyenote
+      intended: keynote
+    corrected_query: keynote
+  - rank: 17
+    qid: '7532840'
+    query: gmqai
+    topic_word: gmail
+    topic_articles: 279
+    misspelled:
+    - typed: gmqai
+      intended: gmail
+    corrected_query: gmail
+  - rank: 18
+    qid: '3497440'
+    query: wall mount tv height
+    topic_word: mount
+    topic_articles: 4953
+    misspelled:
+    - typed: height
+      intended: high
+    corrected_query: wall mount tv high
+  - rank: 19
+    qid: '8667644'
+    query: tv tonite schedule
+    topic_word: tonight
+    topic_articles: 11335
+    misspelled:
+    - typed: tonite
+      intended: tonight
+    corrected_query: tv tonight schedule
+  - rank: 20
+    qid: '3502567'
+    query: skpye download
+    topic_word: skype
+    topic_articles: 2649
+    misspelled:
+    - typed: skpye
+      intended: skype
+    corrected_query: skype download
+  - rank: 21
+    qid: '3887813'
+    query: what does genderfluid mean
+    topic_word: gender
+    topic_articles: 6138
+    misspelled:
+    - typed: genderfluid
+      intended: gender
+    corrected_query: what does gender mean
+  - rank: 22
+    qid: '3201790'
+    query: morden family cast
+    topic_word: cast
+    topic_articles: 11913
+    misspelled:
+    - typed: morden
+      intended: modern
+    corrected_query: modern family cast
+  - rank: 23
+    qid: '12541720'
+    query: gallielo
+    topic_word: galileo
+    topic_articles: 111
+    misspelled:
+    - typed: gallielo
+      intended: galileo
+    corrected_query: galileo
+  - rank: 24
+    qid: '9140732'
+    query: aolmusic
+    topic_word: music
+    topic_articles: 25972
+    misspelled:
+    - typed: aolmusic
+      intended: music
+    corrected_query: music
+  - rank: 25
+    qid: '9901928'
+    query: dimenshia
+    topic_word: dementia
+    topic_articles: 1814
+    misspelled:
+    - typed: dimenshia
+      intended: dementia
+    corrected_query: dementia
+  - rank: 26
+    qid: '8459873'
+    query: car registration checker
+    topic_word: registration
+    topic_articles: 5563
+    misspelled:
+    - typed: checker
+      intended: check
+    corrected_query: car registration check
+  - rank: 27
+    qid: '11702534'
+    query: defaul programs
+    topic_word: default
+    topic_articles: 3150
+    misspelled:
+    - typed: defaul
+      intended: default
+    corrected_query: default programs
+  - rank: 28
+    qid: '3515691'
+    query: tcufootball
+    topic_word: football
+    topic_articles: 25494
+    misspelled:
+    - typed: tcufootball
+      intended: football
+    corrected_query: football
+  - rank: 29
+    qid: '4370907'
+    query: broklyn nets
+    topic_word: nets
+    topic_articles: 1535
+    misspelled:
+    - typed: broklyn
+      intended: brooklyn
+    corrected_query: brooklyn nets
+  - rank: 30
+    qid: '9629442'
+    query: piaystation
+    topic_word: playstation
+    topic_articles: 926
+    misspelled:
+    - typed: piaystation
+      intended: playstation
+    corrected_query: playstation
