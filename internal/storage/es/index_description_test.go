@@ -50,6 +50,15 @@ func TestDescribeIndex_ReadsTheLiveIndex(t *testing.T) {
 				t.Errorf("title = %+v, want a text field analysed by english_analyzer", title)
 			}
 
+			if !strings.Contains(string(description.Analysis), `"english_plain_analyzer"`) {
+				t.Errorf("analysis = %s, want it to define english_plain_analyzer", description.Analysis)
+			}
+			for _, twin := range []string{"title.plain", "description.plain", "content.plain"} {
+				if field := description.Fields[twin]; field.Type != "text" || field.Analyzer != "english_plain_analyzer" {
+					t.Errorf("%s = %+v, want a text field analysed by english_plain_analyzer", twin, field)
+				}
+			}
+
 			embedding := description.Fields["embedding"]
 			if embedding.VectorIndex == nil {
 				t.Fatalf("embedding = %+v, want its vector index options", embedding)
