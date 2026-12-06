@@ -26,6 +26,7 @@ GENERATORS = {
     "semantic-hybrid": cc_news_hybrid_suite,
 }
 ARTICLE_FIELDS = ["title^3", "description^2", "content"]
+UNSTEMMED_TWINS = ["title.plain^3", "description.plain^2", "content.plain"]
 
 
 def recorded_tokens(word: str) -> list[str]:
@@ -35,6 +36,23 @@ def recorded_tokens(word: str) -> list[str]:
             f"{word!r} is not in {cc_news_fts_suite.TOKENS.name}; regenerate with ParadeDB up"
         )
     return known[word]
+
+
+def recorded_plain_tokens(word: str) -> list[str]:
+    known = json.loads(cc_news_fuzzy_suite.PLAIN_TOKENS.read_text())
+    if word not in known:
+        raise LookupError(
+            f"{word!r} is not in {cc_news_fuzzy_suite.PLAIN_TOKENS.name}; regenerate with ParadeDB up"
+        )
+    return known[word]
+
+
+def build_suite(track: str, written: dict[str, str]) -> str:
+    if track == "fuzzy":
+        return cc_news_fuzzy_suite.build_suite(
+            recorded_tokens, written, recorded_plain_tokens
+        )
+    return GENERATORS[track].build_suite(recorded_tokens, written)
 
 
 def narratives(track: str) -> dict[str, str]:
@@ -48,8 +66,8 @@ def stopword_tokens(word: str) -> list[str]:
 @pytest.fixture(scope="module")
 def suites() -> dict[str, dict]:
     return {
-        track: yaml.safe_load(generator.build_suite(recorded_tokens, narratives(track)))
-        for track, generator in GENERATORS.items()
+        track: yaml.safe_load(build_suite(track, narratives(track)))
+        for track in GENERATORS
     }
 
 
@@ -83,9 +101,7 @@ def conjuncts(sql: str) -> list[str]:
 def test_every_suite_regenerates_byte_for_byte(track: str) -> None:
     committed = (TRACKS / track / "suite.yaml").read_text()
 
-    assert (
-        GENERATORS[track].build_suite(recorded_tokens, narratives(track)) == committed
-    )
+    assert build_suite(track, narratives(track)) == committed
 
 
 @pytest.mark.parametrize("track", GENERATORS)
@@ -95,7 +111,7 @@ def test_a_generator_refuses_a_query_without_a_narrative(track: str) -> None:
     del incomplete[query_id]
 
     with pytest.raises(ValueError, match=query_id):
-        GENERATORS[track].build_suite(recorded_tokens, incomplete)
+        build_suite(track, incomplete)
 
 
 def test_every_query_carries_its_narrative(suites: dict[str, dict]) -> None:
@@ -254,6 +270,95 @@ class TestFuzzy:
             assert clause["multi_match"]["fuzziness"] == "AUTO"
             assert clause["multi_match"]["fuzzy_transpositions"] is True
             assert clause["multi_match"]["fields"] == ARTICLE_FIELDS
+
+    def test_the_plain_arms_search_only_the_unstemmed_twins(
+        self, suites: dict[str, dict]
+    ) -> None:
+        for query in suites["fuzzy"]["queries"]:
+            paradedb = engine_block(
+                suites["fuzzy"], query["id"], "paradedb-fuzzy-plain"
+            )
+            searched = re.findall(r"(\S+) &&& ", paradedb["query"])
+            assert searched and set(searched) == {
+                "(title::pdb.alias('title_plain')",
+                "description::pdb.alias('description_plain')",
+                "content::pdb.alias('content_plain')",
+            }
+            clauses = es_query(suites["fuzzy"], query["id"], "es-fuzzy-plain")["bool"][
+                "must"
+            ]
+            assert [clause["multi_match"]["query"] for clause in clauses] == query[
+                "text"
+            ].split()
+            for clause in clauses:
+                assert clause["multi_match"] == {
+                    "query": clause["multi_match"]["query"],
+                    "fields": UNSTEMMED_TWINS,
+                    "fuzziness": "AUTO",
+                    "max_expansions": 50,
+                    "fuzzy_transpositions": True,
+                    "zero_terms_query": "all",
+                }
+
+    def test_the_stemmed_arms_never_search_a_twin(
+        self, suites: dict[str, dict]
+    ) -> None:
+        for query in suites["fuzzy"]["queries"]:
+            for engine in query["engines"]:
+                if engine.endswith("-plain"):
+                    continue
+                block = engine_block(suites["fuzzy"], query["id"], engine)["query"]
+                assert "pdb.alias" not in block and ".plain" not in block
+
+    def test_paradedb_budgets_a_plain_word_as_typed_and_boosts_like_the_stemmed_arm(
+        self, suites: dict[str, dict]
+    ) -> None:
+        block = engine_block(
+            suites["fuzzy"], "hard-chemical-weapons", "paradedb-fuzzy-plain"
+        )
+
+        chemcial, wepons, syria = conjuncts(block["query"])
+        assert (
+            "title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3)"
+            in chemcial
+        )
+        assert (
+            "description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2)"
+            in wepons
+        )
+        assert (
+            "content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(1, f, t))"
+            in syria
+        )
+        assert block["params"] == {
+            "word_1": "chemcial",
+            "word_2": "wepons",
+            "word_3": "syria",
+            "limit": 100,
+        }
+
+    def test_paradedb_leaves_out_the_words_the_plain_tokenizer_drops(self) -> None:
+        query = SearchQuery("the wepons", Behaviour("all", fuzziness=Fuzziness()))
+
+        block = ParadeDB(recorded_tokens, stopword_tokens).fuzzy_plain_block(query)
+
+        assert list(block.params.values()) == ["wepons", 100]
+
+    @pytest.mark.parametrize(
+        "behaviour",
+        [
+            Behaviour("all"),
+            Behaviour("any", fuzziness=Fuzziness()),
+            Behaviour("phrase"),
+        ],
+    )
+    def test_a_plain_arm_runs_only_fuzzy_all_words(self, behaviour: Behaviour) -> None:
+        query = SearchQuery("chemcial wepons", behaviour)
+
+        with pytest.raises(ValueError):
+            ParadeDB(stopword_tokens, stopword_tokens).fuzzy_plain_block(query)
+        with pytest.raises(ValueError):
+            query_adapters.elasticsearch_fuzzy_plain(query)
 
     def test_postgres_engines_expand_the_words_as_typed(
         self, suites: dict[str, dict]

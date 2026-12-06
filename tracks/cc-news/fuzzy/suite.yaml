@@ -116,6 +116,17 @@ queries:
         params: { word_1: "hurricane", word_2: "harvy", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "hurricane", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "harvy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "hurricane", word_2: "harvy", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "hurricane", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "harvy", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "hurricane harvy", limit: 100 }
@@ -172,6 +183,17 @@ queries:
         params: { word_1: "brexit", word_2: "negociations", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "brexit", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "negociations", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "brexit", word_2: "negociations", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "brexit", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "negociations", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "brexit negociations", limit: 100 }
@@ -228,6 +250,17 @@ queries:
         params: { word_1: "facebok", word_2: "privacy", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "facebok", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "privacy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "facebok", word_2: "privacy", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "facebok", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "privacy", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "facebok privacy", limit: 100 }
@@ -283,6 +316,17 @@ queries:
         params: { word_1: "flu", word_2: "vacine", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "flu", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "vacine", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "flu", word_2: "vacine", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "flu", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "vacine", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "flu vacine", limit: 100 }
@@ -339,6 +383,17 @@ queries:
         params: { word_1: "imigration", word_2: "policy", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "imigration", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "policy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "imigration", word_2: "policy", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "imigration", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "policy", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "imigration policy", limit: 100 }
@@ -396,6 +451,18 @@ queries:
         params: { word_1: "iran", word_2: "nuclar", word_3: "deal", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "iran", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "nuclar", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "deal", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "iran", word_2: "nuclar", word_3: "deal", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "iran", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "nuclar", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "deal", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "iran nuclar deal", limit: 100 }
@@ -453,6 +520,17 @@ queries:
         params: { word_1: "opiod", word_2: "crisis", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "opiod", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "crisis", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "opiod", word_2: "crisis", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "opiod", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "crisis", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "opiod crisis", limit: 100 }
@@ -509,6 +587,17 @@ queries:
         params: { word_1: "tesla", word_2: "autopilt", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "tesla", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "autopilt", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "tesla", word_2: "autopilt", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "tesla", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "autopilt", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "tesla autopilt", limit: 100 }
@@ -565,6 +654,17 @@ queries:
         params: { word_1: "global", word_2: "warmng", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "global", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "warmng", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "global", word_2: "warmng", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "global", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "warmng", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "global warmng", limit: 100 }
@@ -621,6 +721,17 @@ queries:
         params: { word_1: "syrian", word_2: "refugess", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "syrian", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "refugess", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "syrian", word_2: "refugess", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "syrian", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "refugess", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "syrian refugess", limit: 100 }
@@ -676,6 +787,17 @@ queries:
         params: { word_1: "goverment", word_2: "shutdwon", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "goverment", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "shutdwon", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "goverment", word_2: "shutdwon", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "goverment", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "shutdwon", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "goverment shutdwon", limit: 100 }
@@ -731,6 +853,17 @@ queries:
         params: { word_1: "bitcion", word_2: "pirce", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "bitcion", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "pirce", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "bitcion", word_2: "pirce", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "bitcion", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "pirce", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "bitcion pirce", limit: 100 }
@@ -787,6 +920,17 @@ queries:
         params: { word_1: "presidental", word_2: "eletcion", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "presidental", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "eletcion", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "presidental", word_2: "eletcion", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "presidental", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "eletcion", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "presidental eletcion", limit: 100 }
@@ -845,6 +989,18 @@ queries:
         params: { word_1: "sexual", word_2: "harasment", word_3: "alegations", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "sexual", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "harasment", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "alegations", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "sexual", word_2: "harasment", word_3: "alegations", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "sexual", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "harasment", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "alegations", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "sexual harasment alegations", limit: 100 }
@@ -902,6 +1058,17 @@ queries:
         params: { word_1: "artifical", word_2: "inteligence", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "artifical", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "inteligence", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "artifical", word_2: "inteligence", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "artifical", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "inteligence", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "artifical inteligence", limit: 100 }
@@ -959,6 +1126,18 @@ queries:
         params: { word_1: "wildfire", word_2: "evacuaton", word_3: "califronia", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "wildfire", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "evacuaton", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "califronia", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "wildfire", word_2: "evacuaton", word_3: "califronia", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "wildfire", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "evacuaton", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "califronia", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "wildfire evacuaton califronia", limit: 100 }
@@ -1016,6 +1195,17 @@ queries:
         params: { word_1: "cryptocurency", word_2: "exchnage", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "cryptocurency", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "exchnage", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "cryptocurency", word_2: "exchnage", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "cryptocurency", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "exchnage", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "cryptocurency exchnage", limit: 100 }
@@ -1074,6 +1264,18 @@ queries:
         params: { word_1: "chemcial", word_2: "wepons", word_3: "syria", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "chemcial", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "wepons", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "syria", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "chemcial", word_2: "wepons", word_3: "syria", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "chemcial", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "wepons", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "syria", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "chemcial wepons syria", limit: 100 }
@@ -1130,6 +1332,17 @@ queries:
         params: { word_1: "renewble", word_2: "enrgy", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "renewble", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "enrgy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "renewble", word_2: "enrgy", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "renewble", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "enrgy", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "renewble enrgy", limit: 100 }
@@ -1186,6 +1399,18 @@ queries:
         params: { word_1: "suprme", word_2: "cuort", word_3: "nominee", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "suprme", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "cuort", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "nominee", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "suprme", word_2: "cuort", word_3: "nominee", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "suprme", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "cuort", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "nominee", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "suprme cuort nominee", limit: 100 }
@@ -1243,6 +1468,17 @@ queries:
         params: { word_1: "solar", word_2: "eclipse", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "solar", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "eclipse", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "solar", word_2: "eclipse", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "solar", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "eclipse", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "solar eclipse", limit: 100 }
@@ -1299,6 +1535,17 @@ queries:
         params: { word_1: "pyeongchang", word_2: "olympics", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "pyeongchang", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "olympics", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "pyeongchang", word_2: "olympics", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "pyeongchang", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "olympics", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "pyeongchang olympics", limit: 100 }
@@ -1354,6 +1601,17 @@ queries:
         params: { word_1: "stephen", word_2: "hawking", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "stephen", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "hawking", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "stephen", word_2: "hawking", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "stephen", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "hawking", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "stephen hawking", limit: 100 }
@@ -1412,6 +1670,19 @@ queries:
         params: { word_1: "puerto", word_2: "rico", word_3: "power", word_4: "outage", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "puerto", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "rico", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "power", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "outage", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $4::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $4::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $4::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "puerto", word_2: "rico", word_3: "power", word_4: "outage", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "puerto", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "rico", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "power", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "outage", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "puerto rico power outage", limit: 100 }
@@ -1472,6 +1743,18 @@ queries:
         params: { word_1: "nfl", word_2: "anthem", word_3: "protests", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "nfl", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "anthem", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "protests", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "nfl", word_2: "anthem", word_3: "protests", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "nfl", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "anthem", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "protests", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "nfl anthem protests", limit: 100 }
@@ -1530,6 +1813,18 @@ queries:
         params: { word_1: "amazon", word_2: "whole", word_3: "foods", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "amazon", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "whole", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "foods", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "amazon", word_2: "whole", word_3: "foods", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "amazon", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "whole", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "foods", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "amazon whole foods", limit: 100 }
@@ -1588,6 +1883,17 @@ queries:
         params: { word_1: "paradise", word_2: "papers", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "paradise", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "papers", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "paradise", word_2: "papers", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "paradise", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "papers", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "paradise papers", limit: 100 }
@@ -1645,6 +1951,18 @@ queries:
         params: { word_1: "disney", word_2: "fox", word_3: "deal", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "disney", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "fox", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "deal", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "disney", word_2: "fox", word_3: "deal", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "disney", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "fox", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "deal", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "disney fox deal", limit: 100 }
@@ -1702,6 +2020,17 @@ queries:
         params: { word_1: "starbucks", word_2: "arrests", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "starbucks", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "arrests", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "starbucks", word_2: "arrests", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "starbucks", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "arrests", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "starbucks arrests", limit: 100 }
@@ -1760,6 +2089,19 @@ queries:
         params: { word_1: "uber", word_2: "self", word_3: "driving", word_4: "crash", limit: 100 }
       es-fuzzy: |
         {"query": {"bool": {"must": [{"multi_match": {"query": "uber", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "self", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "driving", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "crash", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
+      paradedb-fuzzy-plain:
+        query: |
+          SELECT id FROM articles
+          WHERE (title::pdb.alias('title_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title::pdb.alias('title_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $3::text::pdb.fuzzy(2, f, t))
+            AND (title::pdb.alias('title_plain') &&& $4::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description::pdb.alias('description_plain') &&& $4::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content::pdb.alias('content_plain') &&& $4::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "uber", word_2: "self", word_3: "driving", word_4: "crash", limit: 100 }
+      es-fuzzy-plain: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "uber", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "self", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "driving", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "crash", "fields": ["title.plain^3", "description.plain^2", "content.plain"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "uber self driving crash", limit: 100 }

@@ -1,7 +1,8 @@
 """Writes tracks/cc-news/fuzzy/suite.yaml: 30 typo-tolerant queries in three categories.
 
-The ParadeDB tokens of the query words come from scripts/paradedb_tokens.json, and a
-word it lacks from the live pg-parade-news.
+The ParadeDB tokens of the query words come from scripts/paradedb_tokens.json, the
+unstemmed twins' from scripts/paradedb_plain_tokens.json, and a word either lacks from
+the live pg-parade-news.
 """
 
 from collections.abc import Mapping
@@ -9,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from query_adapters import (
+    PDB_PLAIN_TOKENIZER,
     Behaviour,
     Fuzziness,
     ParadeDB,
@@ -16,6 +18,7 @@ from query_adapters import (
     SearchQuery,
     Tokenizer,
     elasticsearch,
+    elasticsearch_fuzzy_plain,
     native,
     tiger,
     trigram_title,
@@ -25,6 +28,7 @@ from suite_yaml import SuiteQuery, load_narratives, render_suite, require_narrat
 SCRIPTS = Path(__file__).resolve().parent
 OUT = SCRIPTS.parent / "tracks/cc-news/fuzzy/suite.yaml"
 TOKENS = SCRIPTS / "paradedb_tokens.json"
+PLAIN_TOKENS = SCRIPTS / "paradedb_plain_tokens.json"
 NARRATIVES = SCRIPTS / "narratives" / "cc_news_fuzzy.yaml"
 
 # (id, description, as typed, spelled correctly)
@@ -199,9 +203,11 @@ corpus:
 """
 
 
-def build_suite(tokens: Tokenizer, narratives: Mapping[str, str]) -> str:
+def build_suite(
+    tokens: Tokenizer, narratives: Mapping[str, str], plain_tokens: Tokenizer
+) -> str:
     require_narratives(narratives, [entry[0] for entry in TYPO + HARD_TYPO + KEYWORD])
-    paradedb = ParadeDB(tokens)
+    paradedb = ParadeDB(tokens, plain_tokens)
     queries = [
         _query(q, "typo", d, typed, spelled, paradedb) for q, d, typed, spelled in TYPO
     ]
@@ -230,6 +236,8 @@ def _query(
         ("tiger-fuzzy", tiger(fuzzy)),
         ("paradedb-fuzzy", paradedb.block(fuzzy)),
         ("es-fuzzy", elasticsearch(fuzzy)),
+        ("paradedb-fuzzy-plain", paradedb.fuzzy_plain_block(fuzzy)),
+        ("es-fuzzy-plain", elasticsearch_fuzzy_plain(fuzzy)),
         ("pg-trgm", trigram_title(fuzzy)),
         ("pg-gin", native(exact)),
         ("paradedb", paradedb.block(exact)),
@@ -242,6 +250,8 @@ def _query(
 
 if __name__ == "__main__":
     tokens = ParadeDBTokens.load(TOKENS)
-    OUT.write_text(build_suite(tokens, load_narratives(NARRATIVES)))
+    plain_tokens = ParadeDBTokens.load(PLAIN_TOKENS, PDB_PLAIN_TOKENIZER)
+    OUT.write_text(build_suite(tokens, load_narratives(NARRATIVES), plain_tokens))
     tokens.save()
+    plain_tokens.save()
     print("queries written to", OUT)
