@@ -4,6 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
+	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/tadjov/sengi/internal/bench/artifact"
 	"github.com/tadjov/sengi/internal/bench/meta"
@@ -38,20 +42,29 @@ func ReadFileIfExists(path string) (*File, error) {
 }
 
 // IncrementalWriter rewrites the file after every query, so an interrupted run
-// can be resumed. Pass Append as the Runner's Sink.
+// can be resumed, and records the run as a session of the file. Pass Append
+// as the Runner's Sink and write the finished file with Finish.
 type IncrementalWriter struct {
-	Path    string
-	stamp   meta.Meta
-	current File
+	Path string
+	// CLIVersion is what the judge's CLI reported, recorded on the session.
+	CLIVersion string
+
+	stamp     meta.Meta
+	current   File
+	startedAt time.Time
+	// seeded holds the grades the file had before this session.
+	seeded map[string]map[uuid.UUID]int
 }
 
 // NewIncrementalWriter writes stamp as the meta block of every flush, so an
-// interrupted run's file names its grader for the resume guard.
+// interrupted run's file names its grader for the resume guard. A resumed
+// run passes the file's earlier sessions in stamp.Sessions.
 func NewIncrementalWriter(path string, stamp meta.Meta) *IncrementalWriter {
 	return &IncrementalWriter{
-		Path:    path,
-		stamp:   stamp,
-		current: File{Queries: []Entry{}},
+		Path:      path,
+		stamp:     stamp,
+		current:   File{Queries: []Entry{}},
+		startedAt: time.Now().UTC().Truncate(time.Second),
 	}
 }
 
@@ -59,6 +72,7 @@ func NewIncrementalWriter(path string, stamp meta.Meta) *IncrementalWriter {
 // It drops prior's meta; a nil prior seeds nothing.
 func (w *IncrementalWriter) Seed(prior *File, pf *pool.PoolFile) {
 	w.current = File{Queries: []Entry{}}
+	w.seeded = indexExisting(prior)
 	if prior == nil {
 		return
 	}
@@ -85,7 +99,37 @@ func (w *IncrementalWriter) Append(entry Entry) error {
 	return w.flush()
 }
 
+// Finish replaces the file with final's queries and gives final the meta
+// block it wrote.
+func (w *IncrementalWriter) Finish(final *File) error {
+	w.current.Queries = final.Queries
+	if err := w.flush(); err != nil {
+		return err
+	}
+	final.SchemaVersion, final.Meta = w.current.SchemaVersion, w.current.Meta
+	return nil
+}
+
 func (w *IncrementalWriter) flush() error {
 	w.current.Meta = w.stamp
+	w.current.Meta.Sessions = append(slices.Clone(w.stamp.Sessions), meta.Session{
+		StartedAt:  w.startedAt,
+		EndedAt:    time.Now().UTC().Truncate(time.Second),
+		CLIVersion: w.CLIVersion,
+		Grades:     w.gradesAdded(),
+	})
 	return WriteFile(&w.current, w.Path)
+}
+
+// gradesAdded counts the grades the file holds that it did not when seeded.
+func (w *IncrementalWriter) gradesAdded() int {
+	added := 0
+	for _, qe := range w.current.Queries {
+		for _, d := range qe.Docs {
+			if prior, ok := w.seeded[qe.QueryID][d.DocID]; d.Grade >= 0 && (!ok || prior < 0) {
+				added++
+			}
+		}
+	}
+	return added
 }

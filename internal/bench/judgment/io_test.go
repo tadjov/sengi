@@ -244,3 +244,72 @@ func TestReadFile_KeepsGradeZeroAndRejectsAMissingGrade(t *testing.T) {
 	assert.ErrorContains(t, err, "q1")
 	assert.ErrorContains(t, err, notRelevant.String())
 }
+
+// A judgment set graded over several runs mixes days, so the file says which
+// run added how many grades, and under which CLI.
+func TestIncrementalWriter_RecordsEachSession(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ann.yaml")
+	judge := meta.Meta{Judge: &meta.Judge{Strategy: "test"}}
+	first, second, third := uuid.New(), uuid.New(), uuid.New()
+
+	w := NewIncrementalWriter(path, judge)
+	w.CLIVersion = "codex-cli 0.146.0"
+	require.NoError(t, w.Append(Entry{QueryID: "q1", Docs: []GradedDoc{
+		{DocID: first, Grade: GradeRelevant},
+		{DocID: second, Grade: GradeUnjudged},
+		{DocID: third, Grade: GradeUnjudged},
+	}}))
+	interrupted, err := ReadFile(path)
+	require.NoError(t, err)
+	require.Len(t, interrupted.Meta.Sessions, 1, "an interrupted run's file already holds its session")
+
+	resumedStamp := judge
+	resumedStamp.Sessions = interrupted.Meta.Sessions
+	resumed := NewIncrementalWriter(path, resumedStamp)
+	resumed.CLIVersion = "codex-cli 0.147.0"
+	resumed.Seed(interrupted, poolOf("q1", "q2"))
+	require.NoError(t, resumed.Append(Entry{QueryID: "q1", Docs: []GradedDoc{
+		{DocID: first, Grade: GradeRelevant},
+		{DocID: second, Grade: GradeNotRelev},
+		{DocID: third, Grade: GradeUnjudged},
+	}}))
+	final := &File{Queries: []Entry{
+		{QueryID: "q1", Docs: []GradedDoc{
+			{DocID: first, Grade: GradeRelevant},
+			{DocID: second, Grade: GradeNotRelev},
+			{DocID: third, Grade: GradeUnjudged},
+		}},
+		{QueryID: "q2", Docs: []GradedDoc{{DocID: uuid.New(), Grade: GradeHighly}}},
+	}}
+	require.NoError(t, resumed.Finish(final))
+
+	jf, err := ReadFile(path)
+	require.NoError(t, err)
+	require.Len(t, jf.Meta.Sessions, 2)
+	assert.Equal(t, jf.Meta.Sessions, final.Meta.Sessions, "the caller's file carries what was written")
+	earlier, later := jf.Meta.Sessions[0], jf.Meta.Sessions[1]
+	assert.Equal(t, "codex-cli 0.146.0", earlier.CLIVersion)
+	assert.Equal(t, 1, earlier.Grades)
+	assert.Equal(t, "codex-cli 0.147.0", later.CLIVersion)
+	assert.Equal(t, 2, later.Grades, "the grade the first session wrote is not counted again")
+	for _, session := range jf.Meta.Sessions {
+		assert.False(t, session.StartedAt.IsZero())
+		assert.False(t, session.EndedAt.Before(session.StartedAt))
+	}
+	assert.False(t, later.StartedAt.Before(earlier.StartedAt))
+}
+
+func TestIncrementalWriter_SessionOfAJudgeWithoutACLINamesNoVersion(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ann.yaml")
+	w := NewIncrementalWriter(path, meta.Meta{Judge: &meta.Judge{Strategy: "bm25"}})
+
+	require.NoError(t, w.Finish(fileWithGrades(GradeRelevant, GradeNotRelev)))
+
+	raw, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.NotContains(t, string(raw), "cli_version")
+	jf, err := ReadFile(path)
+	require.NoError(t, err)
+	require.Len(t, jf.Meta.Sessions, 1)
+	assert.Equal(t, 2, jf.Meta.Sessions[0].Grades)
+}

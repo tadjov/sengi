@@ -2,6 +2,9 @@ package judgment
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -236,4 +239,76 @@ func TestRunner_UnparsableBooleanTextFailsTheRunAfterGradingTheRest(t *testing.T
 			}
 		}
 	}
+}
+
+// scriptedStrategy fails the docs named in errs and grades the rest 2.
+type scriptedStrategy struct {
+	errs  map[uuid.UUID]error
+	calls atomic.Int64
+
+	mu     sync.Mutex
+	graded []uuid.UUID
+}
+
+func (s *scriptedStrategy) Describe() meta.Judge { return meta.Judge{Strategy: "scripted"} }
+
+func (s *scriptedStrategy) Grade(_ context.Context, _ GradingQuery, doc GradingDoc) (int, error) {
+	s.calls.Add(1)
+	if err := s.errs[doc.ID]; err != nil {
+		return GradeUnjudged, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.graded = append(s.graded, doc.ID)
+	return GradeRelevant, nil
+}
+
+// A usage limit fails every later grade, so the run stops instead of walking
+// the rest of the pool, and what it graded is kept for --resume.
+func TestRunner_StopsAtAnErrorNoLaterGradeCanGetPast(t *testing.T) {
+	pf, articles := twoQueryPool(t, 3, 4)
+	limited := pf.Queries[0].Docs[1].DocID
+	strategy := &scriptedStrategy{errs: map[uuid.UUID]error{
+		limited: &RunStopError{Reason: "usage limit reached: rerun with --resume", Err: errors.New("turn failed")},
+	}}
+	var sunk []Entry
+
+	_, err := NewRunner(RunnerConfig{
+		Strategy:    strategy,
+		Reader:      &stubStorageReader{articles: articles},
+		Concurrency: 1,
+		Sink:        func(e Entry) error { sunk = append(sunk, e); return nil },
+	}).Run(context.Background(), pf)
+
+	var stop *RunStopError
+	require.ErrorAs(t, err, &stop)
+	assert.Contains(t, err.Error(), "--resume")
+	assert.LessOrEqual(t, strategy.calls.Load(), int64(3), "the second query is never graded")
+	require.Len(t, sunk, 1, "the query the run stopped in is written, the ones after it are not")
+	grades := map[uuid.UUID]int{}
+	for _, d := range sunk[0].Docs {
+		grades[d.DocID] = d.Grade
+	}
+	assert.Len(t, grades, 3)
+	for _, id := range strategy.graded {
+		assert.Equal(t, GradeRelevant, grades[id], "a grade made before the stop is kept")
+	}
+	assert.Equal(t, GradeUnjudged, grades[limited])
+}
+
+func TestRunner_CountsTheTurnsThatCalledATool(t *testing.T) {
+	pf, articles := twoQueryPool(t, 3, 4)
+	strategy := &scriptedStrategy{errs: map[uuid.UUID]error{
+		pf.Queries[0].Docs[1].DocID: fmt.Errorf("doc: %w", &ToolUseError{Tools: []string{"command_execution"}}),
+		pf.Queries[1].Docs[0].DocID: &ToolUseError{Tools: []string{"web_search"}},
+		pf.Queries[1].Docs[2].DocID: errors.New("rate limited"),
+	}}
+	runner := NewRunner(RunnerConfig{Strategy: strategy, Reader: &stubStorageReader{articles: articles}})
+
+	jf, err := runner.Run(context.Background(), pf)
+
+	require.NoError(t, err)
+	assert.Equal(t, 2, runner.ToolUseTurns())
+	_, unjudged := jf.GradeCounts()
+	assert.Equal(t, 3, unjudged, "a turn that called a tool leaves its doc unjudged")
 }

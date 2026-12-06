@@ -6,6 +6,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/tadjov/sengi/internal/bench/meta"
 )
 
 // Provider names one LLM endpoint behind StrategyLLM: a vendor plus its transport.
@@ -14,6 +16,7 @@ type Provider string
 const (
 	ProviderClaudeCLI Provider = "claude-cli"
 	ProviderClaudeAPI Provider = "claude-api"
+	ProviderCodexCLI  Provider = "codex-cli"
 )
 
 // Effort is how much a judge model may think before it grades.
@@ -64,10 +67,43 @@ type LLMProvider interface {
 	Complete(ctx context.Context, req CompletionRequest) (string, error)
 }
 
+// judgeAnnotator is a provider whose judge block departs from the one every
+// LLM judge shares.
+type judgeAnnotator interface {
+	annotateJudge(judge *meta.Judge)
+}
+
+// cliVersioned is a provider that grades through a CLI.
+type cliVersioned interface {
+	CLIVersion() string
+}
+
+// ToolUseError is a turn in which the judge's model called a tool. Its doc
+// stays unjudged: the other LLM judges grade with no tools.
+type ToolUseError struct {
+	Tools []string
+}
+
+func (e *ToolUseError) Error() string {
+	return "the judge's model called a tool (" + strings.Join(e.Tools, ", ") + ")"
+}
+
+// RunStopError is a failure no later grade can get past, such as a plan's
+// usage limit: the run stops and keeps what it graded for --resume.
+type RunStopError struct {
+	Reason string
+	Err    error
+}
+
+func (e *RunStopError) Error() string { return fmt.Sprintf("%s (last failure: %v)", e.Reason, e.Err) }
+
+func (e *RunStopError) Unwrap() error { return e.Err }
+
 // providers is the LLM endpoint registry; each name is also a judgment set.
 var providers = map[Provider]func(StrategyOptions) (LLMProvider, error){
 	ProviderClaudeCLI: newClaudeCLIProvider,
 	ProviderClaudeAPI: newClaudeAPIProvider,
+	ProviderCodexCLI:  newCodexCLIProvider,
 }
 
 // DefaultProvider bills the Claude subscription, not API credit.
