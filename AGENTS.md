@@ -144,6 +144,7 @@ TREC-style IR evaluation pipeline. Full docs: [docs/bench.md](docs/bench.md).
 - `trackctx/` — resolves track folder + all artifact paths; single source of truth for every subcommand
 - `spec/` — `BenchSpec` YAML: engines, jobs, metrics config, `defaults.judgments`
 - `suite/` — `TestSuite` YAML: queries, per-engine templates
+- `origin/` — where a suite query came from (`editorial`, `orcas`); a job with `origin` runs only those queries
 - `dialect/` — the syntax each engine type reads suite params in (postgres positional, elasticsearch Mustache, api literal): load-time block checks and the request each executor receives
 - `pool/` — TREC-style candidate pooling, and the pool file assembled from a pooling run
 - `judgment/` — strategy taxonomy (keyword / bm25 / vector / hybrid / llm / jev / manual); incremental writer
