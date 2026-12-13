@@ -10,11 +10,7 @@ import (
 	"net/url"
 	"slices"
 	"time"
-
-	"github.com/tadjov/sengi/internal/apperr"
 )
-
-type OllamaConfig func(client *OllamaClient)
 
 type OllamaClient struct {
 	base url.URL
@@ -23,80 +19,23 @@ type OllamaClient struct {
 
 const defaultTimeout = 60 * time.Second
 
-func NewOllamaClient(baseUrl string, opts ...OllamaConfig) (*OllamaClient, error) {
-	base, err := url.Parse(baseUrl)
+func NewOllamaClient(baseURL string) (*OllamaClient, error) {
+	base, err := url.Parse(baseURL)
 	if err != nil {
 		return nil, err
 	}
-
-	client := &OllamaClient{
-		base: *base,
-		http: &http.Client{
-			Timeout: defaultTimeout,
-		},
-	}
-
-	for _, cfg := range opts {
-		cfg(client)
-	}
-
-	return client, nil
-}
-
-func WithHttpClient(httpClient *http.Client) OllamaConfig {
-	return func(client *OllamaClient) {
-		client.http = httpClient
-	}
-}
-
-type Duration struct {
-	time.Duration
-}
-type OllamaRequest struct {
-	// Model is the model name.
-	Model string `json:"model"`
-
-	// Prompt is the textual prompt to embed.
-	Prompt string `json:"prompt"`
-
-	// KeepAlive controls how long the model will stay loaded in memory following
-	// this request.
-	KeepAlive *Duration `json:"keep_alive,omitempty"`
-
-	// Options lists model-specific options.
-	Options map[string]any `json:"options"`
+	return &OllamaClient{base: *base, http: &http.Client{Timeout: defaultTimeout}}, nil
 }
 
 func (oc *OllamaClient) Generate(ctx context.Context, req Request) (*Response, error) {
-	if req.Prompt == "" {
-		return nil, &apperr.ValidationError{Err: fmt.Errorf("missing text to embed")}
-	}
-	if req.Model == "" {
-		return nil, &apperr.ValidationError{Err: fmt.Errorf("missing model name")}
-	}
-
-	oReq := OllamaRequest{
-		Model:   req.Model,
-		Prompt:  req.Prompt,
-		Options: req.Options,
-	}
-
 	var resp Response
-	if err := oc.do(ctx, http.MethodPost, "/api/embeddings", oReq, &resp); err != nil {
+	if err := oc.do(ctx, http.MethodPost, "/api/embeddings", req, &resp); err != nil {
 		return nil, err
 	}
-
 	return &resp, nil
 }
 
 func (oc *OllamaClient) GenerateBatch(ctx context.Context, req BatchRequest) (*BatchResponse, error) {
-	if len(req.Prompts) == 0 {
-		return nil, &apperr.ValidationError{Err: fmt.Errorf("missing prompts to embed")}
-	}
-	if req.Model == "" {
-		return nil, &apperr.ValidationError{Err: fmt.Errorf("missing model name")}
-	}
-
 	oReq := OllamaBatchRequest{
 		Model:   req.Model,
 		Input:   req.Prompts,

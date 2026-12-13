@@ -142,10 +142,11 @@ func TestEmbed_PublishesEachCanonicalRowsVectorInCanonicalOrder(t *testing.T) {
 	root := t.TempDir()
 	articles := loadFixtureArticles(5)
 	canonical := writeCanonicalPackage(t, root, articles)
-	fakeEmbeddingAPI(t, fixtureLeadVectors(5, 0))
+	calls := fakeEmbeddingAPI(t, fixtureLeadVectors(5, 0))
 
-	require.NoError(t, execDatapipe(t, "", "embed", canonical.location, "--version", "go-test"))
+	require.NoError(t, execDatapipe(t, "", "embed", canonical.location, "--version", "go-test", "--batch-size", "2"))
 
+	require.Greater(t, len(*calls), 1, "the run must span several requests")
 	dir := embeddingsVersionDir(root, "go-test")
 	pkg := openEmbeddings(t, dir)
 	assert.Equal(t, &datapackage.Ref{Name: "fixture-canonical", Version: "article-v2-test", ResourceHash: canonical.resourceHash}, pkg.Canonical)
@@ -153,7 +154,7 @@ func TestEmbed_PublishesEachCanonicalRowsVectorInCanonicalOrder(t *testing.T) {
 	assert.Equal(t, &datapackage.Embedding{
 		Model: "qwen3-embedding:0.6b", HuggingFaceModel: "Qwen/Qwen3-Embedding-0.6B", Revision: qwenOllamaDigest,
 		Tag: embedding.Tag(embedding.DefaultModel, embedding.DefaultDim), Dim: embedding.DefaultDim, Recipe: "lead-v1", Pooling: "last_token", Normalized: true,
-		MaxTokens: 512, BatchSize: 64, DType: "q8_0",
+		MaxTokens: 512, BatchSize: 2, DType: "q8_0",
 	}, pkg.Embedding)
 	assert.NoError(t, validateAgainstDescriptorSchema(t, filepath.Join(dir, datapackage.DescriptorName)))
 

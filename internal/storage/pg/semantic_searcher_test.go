@@ -76,7 +76,7 @@ func TestSemanticSearcher_SearchSemantic_OnlySeesTheQueryModel(t *testing.T) {
 		t.Fatalf("retag embedding: %v", err)
 	}
 
-	searcher := pg.NewSemanticSearcher(embedding.NewEmbedder(staticEmbedder{vec: queryVec}), pool)
+	searcher := pg.NewSemanticSearcher(embedding.NewEmbedder(staticEmbedder{vec: queryVec}, embedding.Options{}), pool)
 	res, err := searcher.SearchSemantic(ctx, &dquery.Semantic{Query: "anything"}, &dquery.BaseOptions{Size: 1})
 	if err != nil {
 		t.Fatalf("SearchSemantic: %v", err)

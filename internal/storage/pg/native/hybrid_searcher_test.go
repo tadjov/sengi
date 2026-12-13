@@ -49,7 +49,7 @@ func TestHybridSearcher_LexicalLegReadsTheQueryAsFreeText(t *testing.T) {
 	for i := range queryVector {
 		queryVector[i] = 0.9
 	}
-	searcher := NewHybridSearcher(embedding.NewEmbedder(staticEmbedder{vec: queryVector}), pool)
+	searcher := NewHybridSearcher(embedding.NewEmbedder(staticEmbedder{vec: queryVector}, embedding.Options{}), pool)
 
 	tests := []struct {
 		name string
