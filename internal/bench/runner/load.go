@@ -103,6 +103,10 @@ func LoadSuites(bs *spec.BenchSpec) (map[string]*suite.LoadedSuite, error) {
 			suites[job.Suite] = ls
 			loaded = ls
 		}
+		queries := loaded.QueriesOf(job.Origin)
+		if len(queries) == 0 {
+			return nil, fmt.Errorf("job %q runs no query: suite %s has none of origin %q", job.Name, job.Suite, job.Origin)
+		}
 		for _, engName := range bs.EnginesRead(job) {
 			binding := bs.QueryBinding(engName)
 			if err := loaded.CheckArgsSupplied(binding.QuerySource, binding.Params); err != nil {
@@ -112,7 +116,7 @@ func LoadSuites(bs *spec.BenchSpec) (map[string]*suite.LoadedSuite, error) {
 			if reader.dialect == nil {
 				return nil, fmt.Errorf("job %q engine %q is not declared", job.Name, engName)
 			}
-			if err := checkEveryQueryHasABlock(loaded, boundEngine{name: engName, binding: binding}); err != nil {
+			if err := checkEveryQueryHasABlock(queries, boundEngine{name: engName, binding: binding}); err != nil {
 				return nil, fmt.Errorf("job %q: %w", job.Name, err)
 			}
 			blocks, err := loaded.Blocks(binding.QuerySource, binding.Params)
@@ -138,11 +142,11 @@ func LoadSuites(bs *spec.BenchSpec) (map[string]*suite.LoadedSuite, error) {
 	return suites, nil
 }
 
-// checkEveryQueryHasABlock rejects an engine whose block for one of the suite's
+// checkEveryQueryHasABlock rejects an engine whose block for one of the job's
 // queries is absent or empty. RunJob resolves every block without checking.
-func checkEveryQueryHasABlock(ls *suite.LoadedSuite, eng boundEngine) error {
+func checkEveryQueryHasABlock(queries []suite.Query, eng boundEngine) error {
 	source := eng.binding.QuerySource
-	for _, q := range ls.Suite.Queries {
+	for _, q := range queries {
 		if block, ok := q.Engines[source]; ok && hasStatement(block) {
 			continue
 		}

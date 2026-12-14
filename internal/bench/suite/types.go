@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/tadjov/sengi/internal/bench/origin"
 	"github.com/tadjov/sengi/internal/ingest/reader"
 	"gopkg.in/yaml.v3"
 )
@@ -49,12 +50,14 @@ type Query struct {
 	// Text is the query as a user would type it: what the deterministic judges
 	// grade and what a vector engine's query embedding is looked up by.
 	// Description is metadata for the reader.
-	Text        string                 `yaml:"text,omitempty"`
-	Description string                 `yaml:"description"`
-	Category    Category               `yaml:"category,omitempty"`
-	Filters     Filters                `yaml:"filters,omitempty"`
-	Engines     map[string]EngineQuery `yaml:"engines"`
-	Judgments   []RelevanceJudgment    `yaml:"judgments"`
+	Text        string   `yaml:"text,omitempty"`
+	Description string   `yaml:"description"`
+	Category    Category `yaml:"category,omitempty"`
+	// Origin is editorial once loaded when the suite states none.
+	Origin    origin.Origin          `yaml:"origin,omitempty"`
+	Filters   Filters                `yaml:"filters,omitempty"`
+	Engines   map[string]EngineQuery `yaml:"engines"`
+	Judgments []RelevanceJudgment    `yaml:"judgments"`
 	// Narrative says what an article must be about for each grade: the
 	// standard llm, jev and a hand grader apply alike.
 	Narrative string `yaml:"narrative,omitempty"`
