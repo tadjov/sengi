@@ -285,6 +285,7 @@ Elasticsearch, so those blocks are written per query.
 | boolean | `to_tsquery` | the same filter, BM25 over the positive words | `&&&` per word in each field, `NOT` | `bool` of a `multi_match` per word |
 | fuzzy, all words | `fuzzy_tsquery` | the same expansions as a post-filter on the ordered BM25 scan | `::pdb.fuzzy(n, f, t)` per word, `n` from the stem | `bool.must` of a fuzzy `multi_match` per word |
 | fuzzy, any word | every expansion ORed | `fuzzy_words` as one BM25 query | the same clauses ORed | `multi_match`, `fuzziness: AUTO` |
+| fuzzy, all words, unstemmed twins (`paradedb-fuzzy-plain`, `es-fuzzy-plain`) | | | the same clauses on `<field>::pdb.alias('<field>_plain')`, `n` from the word as typed | the same `multi_match` on `title.plain^3`, `description.plain^2`, `content.plain` |
 
 Where the engines still differ, by their own design:
 
@@ -299,9 +300,19 @@ Where the engines still differ, by their own design:
 - Fuzzy budget: Elasticsearch and ParadeDB fuzz the analysed, stemmed term, so the budget comes
   from the stem; native and tiger expand the word as typed against the corpus's words and stem
   afterwards. ParadeDB has no expansion cap.
+- Unstemmed twins: a typo that changes the stem (`chemcial wepons`) is out of reach of the
+  stemmed term. ParadeDB and Elasticsearch therefore index `title`, `description` and `content`
+  a second time through the field's own analysis without its stemmer: an aliased tokenizer
+  `<field>_plain` in ParadeDB's bm25 index (Tokenizers, Multiple Tokenizers Per Field) and a
+  `plain` multi-field analysed by `english_plain_analyzer` on Elasticsearch (Mapping,
+  Multi-fields). `paradedb-fuzzy-plain` and `es-fuzzy-plain` search only the twins, with the
+  same boosts and the budget from the word as typed; `paradedb-fuzzy` and `es-fuzzy` stay on
+  the stemmed fields. Neither vendor documents an unstemmed field as its setup for typo search;
+  their fuzzy examples run on default, unstemmed analysis.
 - ParadeDB drops its stopwords from an all-words query before writing a clause per word: a
   stopword's clause would match nothing. The generators read each word's tokens from
-  `scripts/paradedb_tokens.json`, and a word not in it from the live `pg-parade-news`.
+  `scripts/paradedb_tokens.json`, the twins' from `scripts/paradedb_plain_tokens.json`, and a
+  word not in the file from the live `pg-parade-news`.
 - tiger's bm25 index serves `@@` for at most 64 terms, which two expanded words can pass, so
   its fuzzy all-words query post-filters the ordered BM25 scan instead (README, Pre-filtering
   and Post-filtering).
@@ -327,7 +338,8 @@ What counts cannot isolate is checked on test containers by
 `internal/bench/engine/conformance_test.go`: the committed suites run on a fixture corpus loaded
 through each engine's own loader, and every engine must match a word in any field, a
 single-field query only in the title, a phrase only adjacent and in order, and a fuzzy word one
-swap away within its budget but not one two edits away.
+swap away within its budget but not one two edits away. A typo that changes the stem must be
+found on the unstemmed twins and missed on the stemmed fields.
 
 ### Engine params and shared query blocks
 

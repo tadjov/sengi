@@ -37,6 +37,17 @@ engines:
     type: elasticsearch
     connection: "http://localhost:9200"
     index: articles
+  # The unstemmed twin of each field: fuzziness matches a word as typed, so a typo
+  # that changes the stem still reaches the intended word.
+  paradedb-fuzzy-plain:
+    type: postgres
+    connection: "postgresql://news_user:news_password@localhost:54321/news_db"
+    connection_settings:
+      plan_cache_mode: force_custom_plan
+  es-fuzzy-plain:
+    type: elasticsearch
+    connection: "http://localhost:9200"
+    index: articles
   pg-trgm:
     type: postgres
     connection: "postgresql://news_user:news_password@localhost:54320/news_db"
@@ -88,7 +99,7 @@ runs:
 jobs:
   - name: "fuzzy-engines"
     suite: suite.yaml
-    engines: [pg-fuzzy, tiger-fuzzy, paradedb-fuzzy, es-fuzzy, pg-trgm, pg-gin-spelled]
+    engines: [pg-fuzzy, tiger-fuzzy, paradedb-fuzzy, paradedb-fuzzy-plain, es-fuzzy, es-fuzzy-plain, pg-trgm, pg-gin-spelled]
 
   - name: "exact-engines"
     suite: suite.yaml

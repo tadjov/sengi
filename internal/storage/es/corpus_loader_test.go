@@ -68,9 +68,9 @@ func TestCorpusLoader_LoadCorpus(t *testing.T) {
 		getJSON(t, container.Address+"/"+index+"/_mapping", &mappings)
 		properties := mappings[index].Mappings.Properties
 		want := map[string]string{
-			"title":            `{"type":"text","analyzer":"english_analyzer","fields":{"keyword":{"type":"keyword"}}}`,
-			"description":      `{"type":"text","analyzer":"english_analyzer"}`,
-			"content":          `{"type":"text","analyzer":"english_analyzer"}`,
+			"title":            `{"type":"text","analyzer":"english_analyzer","fields":{"keyword":{"type":"keyword"},"plain":{"type":"text","analyzer":"english_plain_analyzer"}}}`,
+			"description":      `{"type":"text","analyzer":"english_analyzer","fields":{"plain":{"type":"text","analyzer":"english_plain_analyzer"}}}`,
+			"content":          `{"type":"text","analyzer":"english_analyzer","fields":{"plain":{"type":"text","analyzer":"english_plain_analyzer"}}}`,
 			"id":               `{"type":"keyword"}`,
 			"url":              `{"type":"keyword"}`,
 			"language":         `{"type":"keyword"}`,

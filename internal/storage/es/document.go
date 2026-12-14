@@ -111,10 +111,12 @@ func newArticleDocument(article document.Article) ArticleDocument {
 
 // The analyzer is Elasticsearch's built-in english chain with Snowball in place of Porter, so the
 // stemmer matches the other engines while tokenizer and stopwords stay Elasticsearch's own.
+// The plain analyzer is the same chain without the stemmer.
 func (b *IndexBuilder) buildSettings() types.IndexSettings {
 	shards, replicas, maxResultWindow := "1", "0", 10001
 	k1, lengthNormalization := types.Float64(bm25K1), types.Float64(bm25B)
 	english, possessiveEnglish := snowballlanguage.English, "possessive_english"
+	analysis := language.English.Analysis()
 	return types.IndexSettings{
 		NumberOfShards:   &shards,
 		NumberOfReplicas: &replicas,
@@ -124,9 +126,13 @@ func (b *IndexBuilder) buildSettings() types.IndexSettings {
 		},
 		Analysis: &types.IndexSettingsAnalysis{
 			Analyzer: map[string]types.Analyzer{
-				language.English.Analysis().ElasticsearchAnalyzer: types.CustomAnalyzer{
+				analysis.ElasticsearchAnalyzer: types.CustomAnalyzer{
 					Tokenizer: "standard",
 					Filter:    []string{"english_possessive", "lowercase", "english_stop", "english_snowball"},
+				},
+				analysis.ElasticsearchPlainAnalyzer: types.CustomAnalyzer{
+					Tokenizer: "standard",
+					Filter:    []string{"english_possessive", "lowercase", "english_stop"},
 				},
 			},
 			Filter: map[string]types.TokenFilter{
@@ -138,14 +144,16 @@ func (b *IndexBuilder) buildSettings() types.IndexSettings {
 	}
 }
 
-func (b *IndexBuilder) buildMapping(analyzer string) types.TypeMapping {
+func (b *IndexBuilder) buildMapping(analysis language.Analysis) types.TypeMapping {
+	title := searchedTextProperty(analysis)
+	title.Fields["keyword"] = types.NewKeywordProperty()
 	return types.TypeMapping{
 		Properties: map[string]types.Property{
 			"id":               types.NewKeywordProperty(),
 			"url":              types.NewKeywordProperty(),
-			"title":            b.createTextPropertyWithKeyword(analyzer),
-			"description":      b.createTextProperty(analyzer),
-			"content":          b.createTextProperty(analyzer),
+			"title":            title,
+			"description":      searchedTextProperty(analysis),
+			"content":          searchedTextProperty(analysis),
 			"published_at":     types.NewDateProperty(),
 			"language":         types.NewKeywordProperty(),
 			"publisher_domain": types.NewKeywordProperty(),
@@ -187,22 +195,13 @@ func (b *IndexBuilder) denseVectorProperty() *types.DenseVectorProperty {
 	return p
 }
 
-func (b *IndexBuilder) createTextProperty(analyzer string) types.Property {
-	return searchedTextProperty(analyzer)
-}
-
-func (b *IndexBuilder) createTextPropertyWithKeyword(analyzer string) types.Property {
-	textProp := searchedTextProperty(analyzer)
-	textProp.Fields = map[string]types.Property{
-		"keyword": types.NewKeywordProperty(),
-	}
-	return textProp
-}
-
-func searchedTextProperty(analyzer string) *types.TextProperty {
-	textProp := types.NewTextProperty()
-	if analyzer != "" {
-		textProp.Analyzer = &analyzer
-	}
-	return textProp
+// searchedTextProperty is a stemmed text field with its unstemmed twin as the
+// plain multi-field, which fuzzy search matches a word as typed against.
+func searchedTextProperty(analysis language.Analysis) *types.TextProperty {
+	plain := types.NewTextProperty()
+	plain.Analyzer = &analysis.ElasticsearchPlainAnalyzer
+	stemmed := types.NewTextProperty()
+	stemmed.Analyzer = &analysis.ElasticsearchAnalyzer
+	stemmed.Fields = map[string]types.Property{"plain": plain}
+	return stemmed
 }
