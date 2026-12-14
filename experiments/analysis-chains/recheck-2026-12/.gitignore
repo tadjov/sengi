@@ -1,0 +1,6 @@
+# article text stays out of git (publisher copyright), as do large regenerable dumps
+out/sample_a.jsonl
+out/vocab_v1.json
+out/stems_*.json
+out/ref_*.json
+out/src/

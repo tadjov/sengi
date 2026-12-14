@@ -1,0 +1,1289 @@
+{
+ "probes": [
+  "added",
+  "adding",
+  "anning",
+  "ebbed",
+  "ebbing",
+  "egged",
+  "epping",
+  "erred",
+  "erring",
+  "offing",
+  "university",
+  "evening",
+  "organization",
+  "organizations",
+  "emergency",
+  "news",
+  "studies",
+  "universe",
+  "running",
+  "ads",
+  "ad",
+  "add",
+  "better",
+  "was",
+  "is",
+  "as",
+  "us",
+  "technology",
+  "skies",
+  "https",
+  "generously",
+  "Kushner's",
+  "Kushner’s",
+  "U.S.",
+  "don't",
+  "it's",
+  "being",
+  "willing",
+  "theirs",
+  "ifs",
+  "used"
+ ],
+ "es": {
+  "added": [
+   "add"
+  ],
+  "adding": [
+   "add"
+  ],
+  "anning": [
+   "ann"
+  ],
+  "ebbed": [
+   "ebb"
+  ],
+  "ebbing": [
+   "ebb"
+  ],
+  "egged": [
+   "egg"
+  ],
+  "epping": [
+   "epp"
+  ],
+  "erred": [
+   "err"
+  ],
+  "erring": [
+   "err"
+  ],
+  "offing": [
+   "off"
+  ],
+  "university": [
+   "univers"
+  ],
+  "evening": [
+   "even"
+  ],
+  "organization": [
+   "organ"
+  ],
+  "organizations": [
+   "organ"
+  ],
+  "emergency": [
+   "emerg"
+  ],
+  "news": [
+   "news"
+  ],
+  "studies": [
+   "studi"
+  ],
+  "universe": [
+   "univers"
+  ],
+  "running": [
+   "run"
+  ],
+  "ads": [
+   "ad"
+  ],
+  "ad": [
+   "ad"
+  ],
+  "add": [
+   "add"
+  ],
+  "better": [
+   "better"
+  ],
+  "was": [],
+  "is": [],
+  "as": [],
+  "us": [
+   "us"
+  ],
+  "technology": [
+   "technolog"
+  ],
+  "skies": [
+   "sky"
+  ],
+  "https": [
+   "https"
+  ],
+  "generously": [
+   "generous"
+  ],
+  "Kushner's": [
+   "kushner"
+  ],
+  "Kushner’s": [
+   "kushner"
+  ],
+  "U.S.": [
+   "u."
+  ],
+  "don't": [
+   "don't"
+  ],
+  "it's": [],
+  "being": [
+   "be"
+  ],
+  "willing": [
+   "will"
+  ],
+  "theirs": [
+   "their"
+  ],
+  "ifs": [
+   "if"
+  ],
+  "used": [
+   "use"
+  ]
+ },
+ "es_index_check": {
+  "queries_checked": 41,
+  "mismatches": []
+ },
+ "pg": {
+  "added": {
+   "tsvector": "'add':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "added",
+     "lexemes": [
+      "add"
+     ]
+    }
+   ]
+  },
+  "adding": {
+   "tsvector": "'add':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "adding",
+     "lexemes": [
+      "add"
+     ]
+    }
+   ]
+  },
+  "anning": {
+   "tsvector": "'ann':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "anning",
+     "lexemes": [
+      "ann"
+     ]
+    }
+   ]
+  },
+  "ebbed": {
+   "tsvector": "'ebb':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ebbed",
+     "lexemes": [
+      "ebb"
+     ]
+    }
+   ]
+  },
+  "ebbing": {
+   "tsvector": "'ebb':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ebbing",
+     "lexemes": [
+      "ebb"
+     ]
+    }
+   ]
+  },
+  "egged": {
+   "tsvector": "'egg':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "egged",
+     "lexemes": [
+      "egg"
+     ]
+    }
+   ]
+  },
+  "epping": {
+   "tsvector": "'epp':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "epping",
+     "lexemes": [
+      "epp"
+     ]
+    }
+   ]
+  },
+  "erred": {
+   "tsvector": "'err':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "erred",
+     "lexemes": [
+      "err"
+     ]
+    }
+   ]
+  },
+  "erring": {
+   "tsvector": "'err':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "erring",
+     "lexemes": [
+      "err"
+     ]
+    }
+   ]
+  },
+  "offing": {
+   "tsvector": "'off':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "offing",
+     "lexemes": [
+      "off"
+     ]
+    }
+   ]
+  },
+  "university": {
+   "tsvector": "'univers':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "university",
+     "lexemes": [
+      "univers"
+     ]
+    }
+   ]
+  },
+  "evening": {
+   "tsvector": "'even':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "evening",
+     "lexemes": [
+      "even"
+     ]
+    }
+   ]
+  },
+  "organization": {
+   "tsvector": "'organ':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "organization",
+     "lexemes": [
+      "organ"
+     ]
+    }
+   ]
+  },
+  "organizations": {
+   "tsvector": "'organ':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "organizations",
+     "lexemes": [
+      "organ"
+     ]
+    }
+   ]
+  },
+  "emergency": {
+   "tsvector": "'emerg':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "emergency",
+     "lexemes": [
+      "emerg"
+     ]
+    }
+   ]
+  },
+  "news": {
+   "tsvector": "'news':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "news",
+     "lexemes": [
+      "news"
+     ]
+    }
+   ]
+  },
+  "studies": {
+   "tsvector": "'studi':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "studies",
+     "lexemes": [
+      "studi"
+     ]
+    }
+   ]
+  },
+  "universe": {
+   "tsvector": "'univers':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "universe",
+     "lexemes": [
+      "univers"
+     ]
+    }
+   ]
+  },
+  "running": {
+   "tsvector": "'run':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "running",
+     "lexemes": [
+      "run"
+     ]
+    }
+   ]
+  },
+  "ads": {
+   "tsvector": "'ad':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ads",
+     "lexemes": [
+      "ad"
+     ]
+    }
+   ]
+  },
+  "ad": {
+   "tsvector": "'ad':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ad",
+     "lexemes": [
+      "ad"
+     ]
+    }
+   ]
+  },
+  "add": {
+   "tsvector": "'add':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "add",
+     "lexemes": [
+      "add"
+     ]
+    }
+   ]
+  },
+  "better": {
+   "tsvector": "'better':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "better",
+     "lexemes": [
+      "better"
+     ]
+    }
+   ]
+  },
+  "was": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "was",
+     "lexemes": []
+    }
+   ]
+  },
+  "is": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "is",
+     "lexemes": []
+    }
+   ]
+  },
+  "as": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "as",
+     "lexemes": []
+    }
+   ]
+  },
+  "us": {
+   "tsvector": "'us':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "us",
+     "lexemes": [
+      "us"
+     ]
+    }
+   ]
+  },
+  "technology": {
+   "tsvector": "'technolog':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "technology",
+     "lexemes": [
+      "technolog"
+     ]
+    }
+   ]
+  },
+  "skies": {
+   "tsvector": "'sky':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "skies",
+     "lexemes": [
+      "sky"
+     ]
+    }
+   ]
+  },
+  "https": {
+   "tsvector": "'https':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "https",
+     "lexemes": [
+      "https"
+     ]
+    }
+   ]
+  },
+  "generously": {
+   "tsvector": "'generous':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "generously",
+     "lexemes": [
+      "generous"
+     ]
+    }
+   ]
+  },
+  "Kushner's": {
+   "tsvector": "'kushner':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "Kushner",
+     "lexemes": [
+      "kushner"
+     ]
+    },
+    {
+     "type": "asciiword",
+     "token": "s",
+     "lexemes": []
+    }
+   ]
+  },
+  "Kushner’s": {
+   "tsvector": "'kushner':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "Kushner",
+     "lexemes": [
+      "kushner"
+     ]
+    },
+    {
+     "type": "asciiword",
+     "token": "s",
+     "lexemes": []
+    }
+   ]
+  },
+  "U.S.": {
+   "tsvector": "'u.s':1",
+   "ts_debug": [
+    {
+     "type": "file",
+     "token": "U.S",
+     "lexemes": [
+      "u.s"
+     ]
+    }
+   ]
+  },
+  "don't": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "don",
+     "lexemes": []
+    },
+    {
+     "type": "asciiword",
+     "token": "t",
+     "lexemes": []
+    }
+   ]
+  },
+  "it's": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "it",
+     "lexemes": []
+    },
+    {
+     "type": "asciiword",
+     "token": "s",
+     "lexemes": []
+    }
+   ]
+  },
+  "being": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "being",
+     "lexemes": []
+    }
+   ]
+  },
+  "willing": {
+   "tsvector": "'will':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "willing",
+     "lexemes": [
+      "will"
+     ]
+    }
+   ]
+  },
+  "theirs": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "theirs",
+     "lexemes": []
+    }
+   ]
+  },
+  "ifs": {
+   "tsvector": "'if':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ifs",
+     "lexemes": [
+      "if"
+     ]
+    }
+   ]
+  },
+  "used": {
+   "tsvector": "'use':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "used",
+     "lexemes": [
+      "use"
+     ]
+    }
+   ]
+  }
+ },
+ "tiger": {
+  "added": {
+   "tsvector": "'add':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "added",
+     "lexemes": [
+      "add"
+     ]
+    }
+   ]
+  },
+  "adding": {
+   "tsvector": "'add':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "adding",
+     "lexemes": [
+      "add"
+     ]
+    }
+   ]
+  },
+  "anning": {
+   "tsvector": "'ann':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "anning",
+     "lexemes": [
+      "ann"
+     ]
+    }
+   ]
+  },
+  "ebbed": {
+   "tsvector": "'ebb':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ebbed",
+     "lexemes": [
+      "ebb"
+     ]
+    }
+   ]
+  },
+  "ebbing": {
+   "tsvector": "'ebb':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ebbing",
+     "lexemes": [
+      "ebb"
+     ]
+    }
+   ]
+  },
+  "egged": {
+   "tsvector": "'egg':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "egged",
+     "lexemes": [
+      "egg"
+     ]
+    }
+   ]
+  },
+  "epping": {
+   "tsvector": "'epp':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "epping",
+     "lexemes": [
+      "epp"
+     ]
+    }
+   ]
+  },
+  "erred": {
+   "tsvector": "'err':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "erred",
+     "lexemes": [
+      "err"
+     ]
+    }
+   ]
+  },
+  "erring": {
+   "tsvector": "'err':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "erring",
+     "lexemes": [
+      "err"
+     ]
+    }
+   ]
+  },
+  "offing": {
+   "tsvector": "'off':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "offing",
+     "lexemes": [
+      "off"
+     ]
+    }
+   ]
+  },
+  "university": {
+   "tsvector": "'univers':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "university",
+     "lexemes": [
+      "univers"
+     ]
+    }
+   ]
+  },
+  "evening": {
+   "tsvector": "'even':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "evening",
+     "lexemes": [
+      "even"
+     ]
+    }
+   ]
+  },
+  "organization": {
+   "tsvector": "'organ':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "organization",
+     "lexemes": [
+      "organ"
+     ]
+    }
+   ]
+  },
+  "organizations": {
+   "tsvector": "'organ':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "organizations",
+     "lexemes": [
+      "organ"
+     ]
+    }
+   ]
+  },
+  "emergency": {
+   "tsvector": "'emerg':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "emergency",
+     "lexemes": [
+      "emerg"
+     ]
+    }
+   ]
+  },
+  "news": {
+   "tsvector": "'news':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "news",
+     "lexemes": [
+      "news"
+     ]
+    }
+   ]
+  },
+  "studies": {
+   "tsvector": "'studi':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "studies",
+     "lexemes": [
+      "studi"
+     ]
+    }
+   ]
+  },
+  "universe": {
+   "tsvector": "'univers':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "universe",
+     "lexemes": [
+      "univers"
+     ]
+    }
+   ]
+  },
+  "running": {
+   "tsvector": "'run':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "running",
+     "lexemes": [
+      "run"
+     ]
+    }
+   ]
+  },
+  "ads": {
+   "tsvector": "'ad':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ads",
+     "lexemes": [
+      "ad"
+     ]
+    }
+   ]
+  },
+  "ad": {
+   "tsvector": "'ad':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ad",
+     "lexemes": [
+      "ad"
+     ]
+    }
+   ]
+  },
+  "add": {
+   "tsvector": "'add':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "add",
+     "lexemes": [
+      "add"
+     ]
+    }
+   ]
+  },
+  "better": {
+   "tsvector": "'better':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "better",
+     "lexemes": [
+      "better"
+     ]
+    }
+   ]
+  },
+  "was": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "was",
+     "lexemes": []
+    }
+   ]
+  },
+  "is": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "is",
+     "lexemes": []
+    }
+   ]
+  },
+  "as": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "as",
+     "lexemes": []
+    }
+   ]
+  },
+  "us": {
+   "tsvector": "'us':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "us",
+     "lexemes": [
+      "us"
+     ]
+    }
+   ]
+  },
+  "technology": {
+   "tsvector": "'technolog':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "technology",
+     "lexemes": [
+      "technolog"
+     ]
+    }
+   ]
+  },
+  "skies": {
+   "tsvector": "'sky':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "skies",
+     "lexemes": [
+      "sky"
+     ]
+    }
+   ]
+  },
+  "https": {
+   "tsvector": "'https':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "https",
+     "lexemes": [
+      "https"
+     ]
+    }
+   ]
+  },
+  "generously": {
+   "tsvector": "'generous':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "generously",
+     "lexemes": [
+      "generous"
+     ]
+    }
+   ]
+  },
+  "Kushner's": {
+   "tsvector": "'kushner':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "Kushner",
+     "lexemes": [
+      "kushner"
+     ]
+    },
+    {
+     "type": "asciiword",
+     "token": "s",
+     "lexemes": []
+    }
+   ]
+  },
+  "Kushner’s": {
+   "tsvector": "'kushner':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "Kushner",
+     "lexemes": [
+      "kushner"
+     ]
+    },
+    {
+     "type": "asciiword",
+     "token": "s",
+     "lexemes": []
+    }
+   ]
+  },
+  "U.S.": {
+   "tsvector": "'u.s':1",
+   "ts_debug": [
+    {
+     "type": "file",
+     "token": "U.S",
+     "lexemes": [
+      "u.s"
+     ]
+    }
+   ]
+  },
+  "don't": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "don",
+     "lexemes": []
+    },
+    {
+     "type": "asciiword",
+     "token": "t",
+     "lexemes": []
+    }
+   ]
+  },
+  "it's": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "it",
+     "lexemes": []
+    },
+    {
+     "type": "asciiword",
+     "token": "s",
+     "lexemes": []
+    }
+   ]
+  },
+  "being": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "being",
+     "lexemes": []
+    }
+   ]
+  },
+  "willing": {
+   "tsvector": "'will':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "willing",
+     "lexemes": [
+      "will"
+     ]
+    }
+   ]
+  },
+  "theirs": {
+   "tsvector": "",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "theirs",
+     "lexemes": []
+    }
+   ]
+  },
+  "ifs": {
+   "tsvector": "'if':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "ifs",
+     "lexemes": [
+      "if"
+     ]
+    }
+   ]
+  },
+  "used": {
+   "tsvector": "'use':1",
+   "ts_debug": [
+    {
+     "type": "asciiword",
+     "token": "used",
+     "lexemes": [
+      "use"
+     ]
+    }
+   ]
+  }
+ },
+ "tiger_index_check": {
+  "queries_checked": 41,
+  "mismatches": []
+ },
+ "pdb": {
+  "added": [
+   "add"
+  ],
+  "adding": [
+   "add"
+  ],
+  "anning": [
+   "ann"
+  ],
+  "ebbed": [
+   "ebb"
+  ],
+  "ebbing": [
+   "ebb"
+  ],
+  "egged": [
+   "egg"
+  ],
+  "epping": [
+   "epp"
+  ],
+  "erred": [
+   "err"
+  ],
+  "erring": [
+   "err"
+  ],
+  "offing": [
+   "off"
+  ],
+  "university": [
+   "universiti"
+  ],
+  "evening": [
+   "evening"
+  ],
+  "organization": [
+   "organiz"
+  ],
+  "organizations": [
+   "organiz"
+  ],
+  "emergency": [
+   "emergenc"
+  ],
+  "news": [
+   "news"
+  ],
+  "studies": [
+   "studi"
+  ],
+  "universe": [
+   "univers"
+  ],
+  "running": [
+   "run"
+  ],
+  "ads": [
+   "ad"
+  ],
+  "ad": [
+   "ad"
+  ],
+  "add": [
+   "add"
+  ],
+  "better": [
+   "better"
+  ],
+  "was": [],
+  "is": [],
+  "as": [],
+  "us": [
+   "us"
+  ],
+  "technology": [
+   "technolog"
+  ],
+  "skies": [
+   "sky"
+  ],
+  "https": [
+   "https"
+  ],
+  "generously": [
+   "generous"
+  ],
+  "Kushner's": [
+   "kushner",
+   "s"
+  ],
+  "Kushner’s": [
+   "kushner",
+   "s"
+  ],
+  "U.S.": [
+   "u",
+   "s"
+  ],
+  "don't": [
+   "don",
+   "t"
+  ],
+  "it's": [
+   "s"
+  ],
+  "being": [],
+  "willing": [],
+  "theirs": [],
+  "ifs": [],
+  "used": [
+   "use"
+  ]
+ },
+ "pdb_index_check": {
+  "terms_checked": 33,
+  "mismatches": []
+ }
+}
