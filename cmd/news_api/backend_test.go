@@ -263,7 +263,7 @@ func fakeOllama(t *testing.T) (url string, models func() []string) {
 	var mu sync.Mutex
 	var asked []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var request embedding.OllamaRequest
+		var request embedding.Request
 		_ = json.NewDecoder(r.Body).Decode(&request)
 		mu.Lock()
 		asked = append(asked, request.Model)
