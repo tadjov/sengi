@@ -68,7 +68,7 @@ load, naming the query. `question` is a query phrased as a question and `descrip
 describes its topic without the words articles about it usually use; the semantic and hybrid tracks
 use them. `typo` has one word misspelt by one insertion, deletion or substitution, and `hard-typo`
 two misspelt words, two swapped letters or two edits in one word; the fuzzy track uses them. When a job's queries span more than one category, `bench run`
-prints the aggregated table per category alongside the overall one.
+prints the aggregated table per category alongside the overall one. Category tables are descriptive: no test runs per category, which holds too few queries for one.
 
 Result-list length is the reason. A strict phrase query legitimately matches two documents
 where a keyword query matches thousands, and AP, recall and the NDCG ideal all normalise
@@ -78,6 +78,33 @@ though it missed forty. One mean over both measures list length as much as ranki
 The tag also reaches the judge: `bench pool` copies it into `pool.yaml`, and `keyword`,
 `bm25` and the LLM judge check `phrase` and `boolean` in code, so an on-topic article that
 fails the constraint grades 0.
+
+### Cross-job comparisons
+
+`comparisons:` pairs cells of different jobs, such as one engine under two query constructions. Each side is `<job>/<engine>`, a declared job and one of its engines; an unknown job, an engine the job does not run or a cell compared with itself fails the spec load. `bench run` tests them as it tests a job's engine pairs, on the judged queries both cells answered ([Statistics](#statistics)).
+
+```yaml
+comparisons:
+  - {a: all-words/tiger, b: any-word/tiger}
+```
+
+### Duplicate groups
+
+`metrics.duplicate_groups` names a file of `id<TAB>group` lines, relative to the spec's folder, that `bench run` reads before measuring. With it every report scores a novelty nDCG beside the standard one; without it the report has no novelty column. An id the file leaves out is a group of its own. A malformed line, an id that is not a UUID, an empty group or an id listed twice fails the run. The report records the file under `analysis.duplicate_groups`.
+
+```yaml
+metrics:
+  k_values: [3, 5, 10]
+  relevance_threshold: 2
+  duplicate_groups: ../../../datasets/cc-news/syndication-groups.tsv
+```
+
+`scripts/cc_news_syndication_groups.sql` writes it for cc-news: articles sharing their whitespace-collapsed title and body, both non-empty, on two or more publisher domains; the group is its members' smallest id.
+
+```bash
+CANONICAL=datasets/cc-news/canonical/v1 OUTPUT=datasets/cc-news/syndication-groups.tsv \
+  duckdb -bail -f scripts/cc_news_syndication_groups.sql
+```
 
 ### Engine connection settings
 
@@ -196,9 +223,11 @@ a query may not set it in its own `params`.
 A bound value still reaches the engine's own query language wherever a function parses it as
 query syntax. `to_tsquery` rejects input its syntax doesn't allow, such as a stray double quote
 inside a phrase. ParadeDB's `field @@@ $1` and `paradedb.parse($1)` fail on an apostrophe, so
-ParadeDB templates take text through `paradedb.match('<field>', $1)`, which tokenizes it as
-plain text. A phrase wrapped in quotes for `paradedb.parse` takes an apostrophe but not a
-double quote.
+ParadeDB templates take text through its operators `&&&`, `|||` and `###`, which tokenize it as
+plain text. Cast every use of a ParadeDB parameter from text (`$1::text`,
+`$1::text::pdb.boost(3)`): a parameter takes the type of its first cast, and a `pdb.boost` read
+back as text no longer holds the words, so the clause matches far fewer documents and nothing
+errors.
 
 Binding changes how Postgres plans the query. Every query that uses a template shares one
 prepared statement per connection, and after five executions the planner may switch it to a
@@ -206,6 +235,99 @@ generic plan, so a query's latency would depend on where it sits in the suite. E
 engine therefore sets `plan_cache_mode: force_custom_plan` in its `connection_settings`, which
 plans each execution for its own values. Latency from before query text was bound is not
 comparable with latency after it.
+
+### Query behaviour
+
+What a cc-news query asks every engine is declared once, as data, per category in its
+generator (`scripts/cc_news_{fts,fuzzy,hybrid}_suite.py`), before any run, and each query
+records it under `behaviour:`:
+
+```yaml
+behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
+```
+
+- `match`: `all` words, `any` word, `phrase`, or `boolean`, the query's own AND, OR and NOT.
+- `scope: any-field`: each word may match in any of the fields, as in Postgres's one tsvector
+  over every field; not every word in one field.
+- `fields`: the fields searched and their boosts; `{title: 1}` searches the title alone.
+- `slop`: a phrase's slop. Only 0 is declared: Postgres's `<N>` is an exact distance, so no
+  other slop means the same on every engine.
+- `fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}`: Elasticsearch's fuzziness AUTO
+  (no edit up to 2 letters, one up to 5, two above), a swap of two neighbouring letters as one
+  edit, at most 50 words a query word expands to.
+
+The bench records the block and never reads it. On the three cc-news tracks, keyword,
+multi-field, typo and hard-typo queries declare `all` words, each in any field, and single-field
+queries all words in the title; phrase is slop 0 and boolean runs as written. Question and
+descriptive queries declare `any` word: the engines' stoplists differ, so requiring every word
+would turn a stoplist into a filter. A hybrid's keyword leg follows its keyword engine's
+behaviour per query. The fuzzy track's exact engines run the same behaviour without fuzziness.
+A behaviour the engines cannot implement alike (slop above 0, another field set, another
+fuzziness) fails the generator.
+
+Each query also carries its `narrative`, which the generator takes from
+`scripts/narratives/cc_news_{fts,fuzzy,hybrid}.yaml` and refuses to write without. The
+generators need PyYAML: `uv run --with pyyaml python scripts/cc_news_fts_suite.py`.
+
+#### Template library
+
+`scripts/query_adapters.py` holds one adapter per engine, the templates the generators write
+into the suites, each commented with the documentation or default it follows. A query whose
+words each have to match in any field is one clause per word on ParadeDB and on fuzzy
+Elasticsearch, so those blocks are written per query.
+
+| Behaviour | native (`pg-gin`) | tiger | ParadeDB 0.26 | Elasticsearch 9.5 |
+|---|---|---|---|---|
+| all words, any field | `plainto_tsquery` | the same `@@ plainto_tsquery` filter in a CTE, then `<@>` BM25 | one clause per word: `&&&` in each field with `pdb.boost` | `combined_fields`, `operator: and` |
+| any word | plainto's lexemes ORed | `ORDER BY <@> LIMIT`, the README's top-k | `\|\|\|` in each field | `combined_fields`, `operator: or` |
+| title, all words | `ts_filter(search_vector, '{a}')` | `title @@ plainto_tsquery`, title bm25 index | `title &&& $1` | `match` on title, `operator: and` |
+| phrase, slop 0 | `phraseto_tsquery` | the same filter, BM25 over the words | `###` in each field | `multi_match` type phrase |
+| boolean | `to_tsquery` | the same filter, BM25 over the positive words | `&&&` per word in each field, `NOT` | `bool` of a `multi_match` per word |
+| fuzzy, all words | `fuzzy_tsquery` | the same expansions as a post-filter on the ordered BM25 scan | `::pdb.fuzzy(n, f, t)` per word, `n` from the stem | `bool.must` of a fuzzy `multi_match` per word |
+| fuzzy, any word | every expansion ORed | `fuzzy_words` as one BM25 query | the same clauses ORed | `multi_match`, `fuzziness: AUTO` |
+
+Where the engines still differ, by their own design:
+
+- Boosts: ParadeDB and Elasticsearch apply title 3, description 2, content 1, and native passes
+  `ts_rank` the weights `{0.1, 0.2, 0.4, 0.6}` (D, C, B, A), the same 3:2:1. tiger indexes one
+  column of every field, so it has no field boosts. Boosts move ranking only, never the match
+  set. Elasticsearch scores any word and all words alike, BM25F through `combined_fields`, so the
+  match behaviour changes only its operator.
+- Analysis: each engine keeps its own tokenizer and stopwords (Postgres's 127, Lucene's 33 on
+  Elasticsearch and ParadeDB). An all-words query over words Postgres drops as stopwords and
+  the others keep (`why`, `did`, `us`) requires those words on Elasticsearch and ParadeDB.
+- Fuzzy budget: Elasticsearch and ParadeDB fuzz the analysed, stemmed term, so the budget comes
+  from the stem; native and tiger expand the word as typed against the corpus's words and stem
+  afterwards. ParadeDB has no expansion cap.
+- ParadeDB drops its stopwords from an all-words query before writing a clause per word: a
+  stopword's clause would match nothing. The generators read each word's tokens from
+  `scripts/paradedb_tokens.json`, and a word not in it from the live `pg-parade-news`.
+- tiger's bm25 index serves `@@` for at most 64 terms, which two expanded words can pass, so
+  its fuzzy all-words query post-filters the ordered BM25 scan instead (README, Pre-filtering
+  and Post-filtering).
+
+#### Conformance
+
+`bench validate <track> --match-counts` counts, after validating, every document each job
+engine's statement matches and prints a table per job: query, behaviour, a count per engine and
+whether they are equal. A Postgres statement runs as `SELECT count(*) FROM (…)` with its
+`limit` bound to NULL, which Postgres reads as no limit, so it needs a `limit` arg; an
+Elasticsearch block's rendered `query` goes to `_count`, which neither `size` nor
+`track_total_hits` caps. A vector or fusion engine ranks the whole corpus and is not counted.
+`--count-timeout` bounds one count (default the spec's `query_timeout`); tiger's fuzzy
+post-filter walks every candidate unbounded, about 90 s a query on cc-news.
+
+Engines that claim one behaviour with one analysis must count the same: native and tiger run
+the same tsquery over the same fields, and any gap between them is a bug. Elasticsearch and
+ParadeDB analyse differently, and each of their gaps is explained by its tokens. An any-word
+count is not comparable across stoplists: a word one engine stops and another keeps adds every
+article holding it.
+
+What counts cannot isolate is checked on test containers by
+`internal/bench/engine/conformance_test.go`: the committed suites run on a fixture corpus loaded
+through each engine's own loader, and every engine must match a word in any field, a
+single-field query only in the title, a phrase only adjacent and in order, and a fuzzy word one
+swap away within its budget but not one two edits away.
 
 ### Engine params and shared query blocks
 
@@ -378,8 +500,9 @@ bench judge <track> --strategy llm --provider claude-cli
   model the doc satisfies the constraint and asks how well it answers the query. The
   `keyword`, `bm25` and LLM judge blocks all record the gates' `gate_version`, so `--resume`
   refuses a file graded under other gates and a gate change needs one bump.
-- The prompt carries the query's `text` exactly as the pool stores it. `description` never
-  reaches the model.
+- The prompt carries the query's `text` exactly as the pool stores it, then its `narrative`
+  from the suite (see [judging.md](judging.md#narratives)); a suite with a query without one is
+  refused. `description` never reaches the model.
 - One doc per request, so what a request holds depends on the query and the doc alone,
   never on pool order or on which engine found the doc. On `claude-api` the request is
   byte-identical; `claude-cli` adds its own blocks, below.
@@ -391,7 +514,7 @@ bench judge <track> --strategy llm --provider claude-cli
   (`sonnet[1m]`, `opusplan`, `Claude-Sonnet-5-5`) are refused. `--effort` sets how much the model
   thinks before it grades (`low` by default). The judge block records the resolved model,
   the effort, the output budget (16,000 tokens a doc, room for thinking at any effort and
-  below the ~21,333 a request may ask for without streaming) and the prompt version (`v3`).
+  below the ~21,333 a request may ask for without streaming) and the prompt version (`v4`).
 - A reply without a grade, a null grade, a refused request, or a `claude-cli` answer whose
   `modelUsage` names any model but the pinned one leaves the doc unjudged for `--resume` to
   retry. It never grades 0.
@@ -422,14 +545,15 @@ bench judge <track> --strategy llm --provider claude-cli
 Every suite query carries `text`, the query as a user would type it (`climate change`,
 `climate AND NOT politics`, or the phrase itself). `keyword` and `bm25` tokenize it,
 `vector` and `hybrid` look its vector up by it, the same string the engines' query vector
-comes from, and the LLM judge shows it to the model. `description` only explains the query
-to a reader. `bench pool` copies `text`
+comes from, and the LLM judge shows it to the model. `narrative` says what an article must be
+about for each grade, for the llm and jev judges and `bench grade`. `description` only explains
+the query to a reader. `bench pool` copies `text`
 into each pool entry beside the description and refuses a query without one, and so does
 `bench judge` for every strategy except `manual`. A text made only of stopwords (`The Who`)
 has no term to grade: `keyword`, `bm25`, `hybrid` and the LLM judge leave that query
 unjudged and fail the run, so give each query's text at least one word outside
 `english.stop`. `bench grade` shows the text first, then the
-query's description and filters, with each article's publisher domain beside its name and
+query's narrative, description and filters, with each article's publisher domain beside its name and
 each filter bound in UTC, the instant the judges compare.
 
 `keyword` and `bm25` read query and document through one analysis chain: lowercase runs of
@@ -564,6 +688,8 @@ Scaffolds `tracks/<name>/` with `spec.yaml`, `suite.yaml`, `trec/`, `reports/`, 
 
 Dry-runs every query through every engine using the engine's native validation endpoint: PostgreSQL `EXPLAIN` with the ordered args, and for Elasticsearch `_validate/query` on the body, rendered first with `_render/template` when the query is a search template. Reports per-query pass/fail with colored status. No documents are written; the search templates are stored, as they are before `pool` and `run`.
 
+`--match-counts` then counts each job engine's whole match set per query; see [Conformance](#conformance).
+
 For `semantic`/`hybrid` kinds it first requires an embedder (fails fast if `EMBEDDING_BASE_URL` is unset) and embeds each query for real, so dimension mismatches surface here. It also warns when the declared `kind` and the queries' use of `query_vector` disagree.
 
 ### `bench pool [<name>] [--depth N] [--concurrency N]`
@@ -591,7 +717,7 @@ Key flags:
 
 - `bench` loads `cmd/bench/.env` at startup, a path relative to the working directory, so run it from the repo root or name the file in `ENV_PATHS` (copy `cmd/bench/.env.example`; a variable already set wins). Each vendor reads its own key from the environment, `TYPESAFE_API_KEY` for jev and `ANTHROPIC_API_KEY` for `claude-api`; without it the run fails before anything is graded. The file holds no `ANTHROPIC_API_KEY`: `claude -p` inherits the environment and would bill the API instead of the claude.ai login.
 - The model is pinned: `jev-1.14.0` unless `--model` names another `jev-<major>.<minor>.<patch>`. `jev-latest`, `jev-preview` and claude ids are refused. A reply naming any other model leaves the doc unjudged, since the judge block names the pin.
-- Jev sees what the LLM judge sees. The phrase, boolean and filter gates run first, and a doc they refuse grades 0 without a request. The request's `state` is the article as the LLM prompt shows it, content cut at `judging.content_runes`, and its one `score` question carries the query text, the constraint note and the four levels 0 to 3.
+- Jev sees what the LLM judge sees. The phrase, boolean and filter gates run first, and a doc they refuse grades 0 without a request. The request's `state` is the article as the LLM prompt shows it, content cut at `judging.content_runes`, and its one `score` question carries the query text, its narrative, the constraint note and the four levels 0 to 3.
 - The grade is the most probable level, a tie going to the lower grade, as the instructions ask; never the rounded `score`. Probabilities that are not one per level 0 to 3, each between 0 and 1 and summing to 1 within 0.05, leave the doc unjudged.
 - The judge block records `model`, `rubric_version` (the question's wording and the grade rule), `gate_version` and, in `invocation`, the endpoint and model.
 - A 408, 429 or 5xx, or a request that got no response, is retried through `pkg/resilience`: 5 attempts, waiting what `Retry-After` asks (seconds or an HTTP date), else 0.5 s doubling up to 5 s less up to 25% jitter. Each attempt times out after 30 s. Any other status fails the doc with its status, body and `x-typesafe-request-id`, and `--resume` retries it.
@@ -601,7 +727,7 @@ Key flags:
 
 Grades pool pairs by hand into `trec/annotations.manual.yaml`, sampled from the `--against` judge's grades. It creates or merges the manual file as `bench judge --strategy manual` does, so hand grades are kept per (query, doc) across re-pools, and it refuses an `--against` file graded against another pool.
 
-Each screen shows progress, the query from the pool, and the article's title, publisher, date, description and content up to `judging.content_runes` (whole when the spec sets none), cut where the judges cut it and shown on one line (from Postgres, `--pg` / `PG_CONNECTION_STRING`). The manual file records that cut as `content_runes`, and the command refuses an llm or jev `--against` judge, or hand grades already in the file, read at another cut. The judge's grade and the engines that retrieved the doc are not shown. Answer `0`–`3`, `s` to skip, `u` to undo the last grade, `q` to quit. Each grade is saved before the next pair shows, so rerunning the command resumes.
+Each screen shows progress, the query from the pool and its narrative from the suite, and the article's title, publisher, date, description and content up to `judging.content_runes` (whole when the spec sets none), cut where the judges cut it and shown on one line (from Postgres, `--pg` / `PG_CONNECTION_STRING`). The manual file records that cut as `content_runes`, and the command refuses an llm or jev `--against` judge, or hand grades already in the file, read at another cut. The judge's grade and the engines that retrieved the doc are not shown. Answer `0`–`3`, `s` to skip, `u` to undo the last grade, `q` to quit. Each grade is saved before the next pair shows, so rerunning the command resumes.
 
 - `--sample N` — walk N pairs drawn from the pairs the judge graded, an equal share per judge grade; a grade with fewer pairs than its share gives the shortfall to the others. Without it, every ungraded pool pair is walked
 - `--seed S` — fixes the sample and the order of docs within each query (default 1). The same pool, judge file and seed give the same walk every session; pairs already graded by hand are skipped
@@ -799,8 +925,9 @@ Metrics are computed per query, then averaged over the job's judged query set: e
 
 | Metric   | Description                                                                                  |
 |----------|----------------------------------------------------------------------------------------------|
-| `NDCG@k` | Normalized Discounted Cumulative Gain, gain `2^rel-1`, over grades at or above `relevance_threshold` |
-| `NDCG@k (gain rel)` | trec_eval's `ndcg_cut`: gain `rel`, every grade above 0, whatever `relevance_threshold` is |
+| `NDCG@k (gain rel)` | trec_eval's `ndcg_cut`: gain `rel`, every grade above 0, whatever `relevance_threshold` is. The main number |
+| `Novelty NDCG@10 (gain rel)` | `NDCG@10 (gain rel)` with each duplicate group counted once (Fröbe et al., ECIR 2020): only the first-ranked document of a group gains, whatever its grade, and the ideal ranking holds one document per group at the group's highest grade. Only with `metrics.duplicate_groups` |
+| `NDCG@k` | The bench's own Normalized Discounted Cumulative Gain, gain `2^rel-1`, over grades at or above `relevance_threshold` |
 | `P@k`    | Precision at k                                                                               |
 | `R@k`    | Recall at k                                                                                  |
 | `F1@k`   | Harmonic mean of P@k and R@k                                                                 |
@@ -809,10 +936,6 @@ Metrics are computed per query, then averaged over the job's judged query set: e
 | `Bpref`  | Binary preference, each relevant doc scoring `1 - min(nonrel above, R) / min(R, N)` as in trec_eval |
 
 `Coverage@K` is the share of each engine's retrieved docs within the largest K, over the judged queries, that carry a grade. A low value means the pool missed what the engine returns and its scores undercount.
-
-Significance is a two-tailed Wilcoxon signed-rank test per engine pair for NDCG@K, MAP and MRR over the judged query set. Differences are rounded to 1e-12 before zeros are dropped and ranks assigned. The p-value is exact for up to 50 untied pairs, otherwise the normal approximation with tie and continuity correction. They match `scipy.stats.wilcoxon(d, method="exact")` and `scipy.stats.wilcoxon(d, method="approx", correction=True)` respectively, on the rounded differences `d`; a plain `wilcoxon(d)` goes exact even with ties and skips the correction, so it differs. A pair with fewer than 4 non-zero differences is untestable: it stays in the table with `Untestable` set and `P` = 1, so it still counts in its metric's Holm family. p-values are Holm-adjusted across the job's engine pairs on each metric; reports keep the raw `P` next to `AdjustedP`, and `*` (p<0.05) / `**` (p<0.01) mark the adjusted value.
-
-Beside each test, `Δ A−B [low, high]` is the mean of the per-query differences A − B with its 95% percentile bootstrap interval: 10,000 resamples of the judged queries, percentiles interpolated as `numpy.percentile` does. It matches `scipy.stats.bootstrap((d,), np.mean, method="percentile", n_resamples=10000)` within resampling noise. The resampler is seeded from the engine pair and metric names, so regenerating a report gives the same interval. Untestable pairs get one too. The interval is unadjusted, one per comparison, while the stars come from the Holm-adjusted p, so an interval clear of zero can sit beside `ns`. Wilcoxon tests the pseudo-median, so a starred pair can disagree in sign with Δ.
 
 Latency (min/p50/p75/p90/p95/p99/max/mean/stddev) covers only the queries every engine in the job answered; `LatencyExcludedQueries` counts the rest. The server time covers the same queries.
 
@@ -825,6 +948,23 @@ trec_eval -c -l <relevance_threshold> -m map -m P.5,10 -m ndcg_cut.5,10 trec/qre
 ```
 
 The qrels must hold exactly the job's queries: `-c` averages over every qrels topic, so a topic the job never ran counts as a zero. Filter the qrels to the suite's query ids before running `trec_eval`. Engines return no scores, so run-file scores are derived from rank. `ndcg_cut` matches the `gain rel` column and ignores `-l`; the `2^rel-1` NDCG has no stock trec_eval measure.
+
+### Statistics
+
+The analysis plan was fixed before the runs it scores, so neither the tested metric nor the margin could be picked after seeing a result. Its constants are not settings; every report records them under `analysis`: `tested_metric`, `permutation_flips`, `permutation_seed`, `alpha`, `power`, `equivalence_margin` and `equivalence_confidence`.
+
+`NDCG@10 (gain rel)` is the only metric tested. The bench's own NDCG, MAP, MRR, P, R and Bpref are shown and never tested; MRR looks at the first relevant hit only, too coarse for these tests. Within a job every engine pair is tested on the per-query differences A − B over the judged queries, a failed or missing cell scoring 0:
+
+- **Paired permutation test**, the main test. Each of 100,000 draws flips every query's sign at random, and p is the share of draws, the observed assignment counted once, whose mean is at least as far from zero as the observed mean: `(b + 1) / (100,000 + 1)`, two-sided. The draws come from PCG seeded with `analysis.permutation_seed`, 20261122, restarted for each pair, so a pair's p depends on its differences alone and the same results give the same p. Differences are rounded to the 1e-12 grid first, so a draw that ties the observed gap is counted. The p matches exact enumeration of all 2ⁿ flips within the Monte Carlo error, about 0.0016 at p = 0.5.
+- **Wilcoxon signed-rank**, a second column on the same differences. Differences are rounded to 1e-12 before zeros are dropped and ranks assigned. The p-value is exact for up to 50 untied pairs, otherwise the normal approximation with tie and continuity correction. They match `scipy.stats.wilcoxon(d, method="exact")` and `scipy.stats.wilcoxon(d, method="approx", correction=True)` respectively, on the rounded differences `d`; a plain `wilcoxon(d)` goes exact even with ties and skips the correction, so it differs. A pair with fewer than 4 non-zero differences is untestable: it stays in the table with `Untestable` set and `P` = 1, so it still counts in its Holm family.
+- **Holm.** The permutation p-values and the Wilcoxon p-values are each Holm-adjusted across the job's engine pairs, as two families. Reports keep each raw p next to its adjusted one (`PermutationP` and `PermutationAdjustedP`, `P` and `AdjustedP`), and `*` (p<0.05) / `**` (p<0.01) mark the adjusted permutation p.
+- **Δ A−B [95% CI]** is the mean of the differences with its 95% percentile bootstrap interval: 10,000 resamples of the queries, percentiles interpolated as `numpy.percentile` does. It matches `scipy.stats.bootstrap((d,), np.mean, method="percentile", n_resamples=10000)` within resampling noise. The resampler is seeded from the two cells, so regenerating a report gives the same interval. The interval is unadjusted, while the stars come from the Holm-adjusted p, so an interval clear of zero can sit beside `ns`.
+- **Equivalence (TOST).** Not significant is not on par: with 30 queries a 0.03 gap usually reads `ns` because the test cannot tell. Two one-sided t-tests at α = 0.05 are read as the 90% Student t interval of the mean difference, `mean ± t(0.95, n−1) · sd / √n` (`EquivalenceInterval`). A pair is on par (`OnPar`) only when that interval lies inside ±0.05, the fixed margin; it is not on par whether the interval straddles the margin or lies beyond it.
+- **Sensitivity.** `MinimumDetectableGap` is the smallest true gap the pair's queries detect with a two-sided paired t-test at α = 0.05 and power 0.8: `(t(0.975, n−1) + t(0.8, n−1)) · sd / √n`. A job's `Sensitivity` is its least sensitive pair, the largest gap, printed under the tests: every pair detects a gap that large.
+
+A pair with fewer than two queries has no interval and no detectable gap. A job whose K values leave out 10 is not tested, and the report says so.
+
+Cross-job comparisons (`comparisons:` in the spec) are tested the same way on the judged queries both cells answered: a query either cell failed is left out, not scored 0, and `n` counts the queries kept. They are one Holm family of their own, apart from every job's, and print after the jobs. A comparison whose job did not run, as under `--jobs`, is skipped with a warning.
 
 ## Artifacts
 

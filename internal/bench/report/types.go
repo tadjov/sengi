@@ -17,8 +17,30 @@ type Report struct {
 	Provenance    meta.Meta      `json:"provenance"`
 	Environment   RunEnvironment `json:"environment"`
 	Jobs          []JobReport    `json:"jobs"`
-	Config        ReportConfig   `json:"config"`
-	Settings      RunSettings    `json:"settings"`
+	// Comparisons test the spec's declared cells of different jobs, Holm-adjusted
+	// as one family of their own.
+	Comparisons []PairwiseSignificance `json:"comparisons,omitempty"`
+	Config      ReportConfig           `json:"config"`
+	Settings    RunSettings            `json:"settings"`
+	// Analysis is nil in reports made before the plan was fixed.
+	Analysis *AnalysisPlan `json:"analysis,omitempty"`
+}
+
+// AnalysisPlan is how every test in the report was run, fixed before any run
+// it scores.
+type AnalysisPlan struct {
+	TestedMetric     string `json:"tested_metric"`
+	PermutationFlips int    `json:"permutation_flips"`
+	// PermutationSeed seeds every pair's sign flips; settings.seed is the engine order's.
+	PermutationSeed uint64  `json:"permutation_seed"`
+	Alpha           float64 `json:"alpha"`
+	Power           float64 `json:"power"`
+	// EquivalenceMargin is the ± bound the TOST interval must lie inside for a pair to be on par.
+	EquivalenceMargin     float64 `json:"equivalence_margin"`
+	EquivalenceConfidence float64 `json:"equivalence_confidence"`
+	// DuplicateGroups is the groups file novelty nDCG counted copies by, relative
+	// to the track; empty when the run scored no novelty nDCG.
+	DuplicateGroups string `json:"duplicate_groups,omitempty"`
 }
 
 // RunEnvironment is what a run ran against: engines, corpus and host.
@@ -61,10 +83,21 @@ func NewPlatformInfo() PlatformInfo {
 type JobReport struct {
 	JobName    string
 	Aggregated []AggregatedEntry
-	// Empty when the suite tags fewer than two categories.
+	// Empty when the suite tags fewer than two categories. Categories are
+	// described, never tested.
 	ByCategory   []CategoryReport
 	PerQuery     []Entry
 	Significance []PairwiseSignificance
+	// Sensitivity is nil when no pair has a detectable gap.
+	Sensitivity *Sensitivity `json:",omitempty"`
+}
+
+// Sensitivity is the job's least sensitive engine pair: every pair detects a
+// gap at least this large.
+type Sensitivity struct {
+	EngineA, EngineB     string
+	QueryCount           int
+	MinimumDetectableGap float64
 }
 
 type CategoryReport struct {
@@ -73,22 +106,40 @@ type CategoryReport struct {
 	Aggregated []AggregatedEntry
 }
 
-// PairwiseSignificance compares two engines on one metric across all judged
-// queries in this job: a Wilcoxon signed-rank test and the mean difference.
+// PairwiseSignificance compares two engines on the tested metric over the
+// queries they are paired on: within a job every judged query, a failed cell
+// scoring 0; across jobs the judged queries both cells answered.
 type PairwiseSignificance struct {
-	EngineA string  // reference engine (listed first in spec jobs[].engines)
-	EngineB string  // comparison engine
-	Metric  string  // e.g. "NDCG@10", "MAP", "MRR"
-	W       float64 // Wilcoxon W statistic
-	P       float64 // two-tailed p-value, unadjusted
-	// Untestable marks a pair with fewer than 4 non-zero differences. It keeps
-	// P = 1 so the metric's Holm family still counts it.
+	EngineA string // reference engine (listed first in spec jobs[].engines)
+	EngineB string // comparison engine
+	// JobA and JobB are set on a cross-job comparison only.
+	JobA       string `json:",omitempty"`
+	JobB       string `json:",omitempty"`
+	Metric     string // e.g. "NDCG@10 (gain rel)"
+	QueryCount int
+	// PermutationP is the paired permutation test's two-sided p, unadjusted, and
+	// PermutationAdjustedP its Holm correction; nil in reports that predate it.
+	PermutationP         *float64 `json:",omitempty"`
+	PermutationAdjustedP *float64 `json:",omitempty"`
+	W                    float64  // Wilcoxon W statistic
+	P                    float64  // Wilcoxon two-tailed p-value, unadjusted
+	// Untestable marks a pair with fewer than 4 non-zero differences, which
+	// Wilcoxon cannot test. It keeps P = 1 so the Holm family still counts it.
 	Untestable bool
-	// AdjustedP is Holm-corrected across the job's engine pairs on this metric.
+	// AdjustedP is the Wilcoxon p, Holm-corrected in its own family.
 	AdjustedP *float64
-	Stars     string // from AdjustedP: "**" p<0.01 | "*" p<0.05 | "" not significant
+	Stars     string // from PermutationAdjustedP: "**" p<0.01 | "*" p<0.05 | "" not significant
 	// MeanDifference is the mean of A − B with its 95% bootstrap interval.
 	MeanDifference *irmetrics.Interval
+	// EquivalenceInterval is the t interval of A − B that TOST reads, at
+	// AnalysisPlan.EquivalenceConfidence. It and the fields after it are nil
+	// with fewer than two paired queries.
+	EquivalenceInterval *irmetrics.Interval `json:",omitempty"`
+	// OnPar is true only when EquivalenceInterval lies inside ±EquivalenceMargin.
+	OnPar *bool `json:",omitempty"`
+	// MinimumDetectableGap is the smallest true gap these queries detect at the
+	// plan's alpha and power.
+	MinimumDetectableGap *float64 `json:",omitempty"`
 }
 
 type ReportConfig struct {
@@ -104,6 +155,7 @@ type Entry struct {
 	Judged        bool
 	NDCG          map[int]float64
 	NDCGLinear    map[int]float64 `json:",omitempty"`
+	NoveltyNDCG   map[int]float64 `json:",omitempty"`
 	Precision     map[int]float64
 	Recall        map[int]float64
 	F1            map[int]float64
@@ -133,12 +185,16 @@ type AggregatedEntry struct {
 	NDCG       map[int]float64
 	NDCGStddev map[int]float64 // sample stddev of per-query NDCG — measures consistency
 	NDCGLinear map[int]float64 `json:",omitempty"`
-	Precision  map[int]float64
-	Recall     map[int]float64
-	F1         map[int]float64
-	MAP        float64
-	MRR        float64
-	MBpref     float64
+	// NDCGLinearStddev is the sample stddev of per-query NDCGLinear.
+	NDCGLinearStddev map[int]float64 `json:",omitempty"`
+	// NoveltyNDCG is nil when the run had no duplicate groups.
+	NoveltyNDCG map[int]float64 `json:",omitempty"`
+	Precision   map[int]float64
+	Recall      map[int]float64
+	F1          map[int]float64
+	MAP         float64
+	MRR         float64
+	MBpref      float64
 	// Latency covers only the queries every engine in the job answered;
 	// LatencyExcludedQueries counts the rest.
 	Latency                LatencyStats

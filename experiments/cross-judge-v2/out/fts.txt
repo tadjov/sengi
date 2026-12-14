@@ -1,0 +1,74 @@
+
+Judgment sets
+
+Label   Judge                             Graded  Run ID                            Path
+---     ---                               ---     ---                               ---
+sonnet  llm/claude-cli claude-sonnet-5-5  3257    2026-11-28T06-57-25-judge-d90493  tracks/cc-news/fts/trec/annotations.claude-cli.yaml
+opus    llm/claude-cli claude-opus-5-5    430     2026-11-28T08-32-38-judge-87f0ed  tracks/cc-news/fts/trec/cross-judge/annotations.opus.yaml
+
+430 (query, doc) pairs graded 0 to 3 by every set; relevant means a grade of 2 or more (metrics.relevance_threshold)
+
+Agreement over all 430 common pairs, gated zeros included
+
+Set     Grade 0  Grade 1  Grade 2  Grade 3
+---     ---      ---      ---      ---
+sonnet  41       95       125      169
+opus    33       85       122      190
+
+Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---             ---  ---     ---       ---       ---                      ---
+sonnet vs opus  430  0.8535  1.0000    0.9302    0.9247 [0.8990, 0.9433]  0.8327 [0.7755, 0.8821]
+
+sonnet against opus (rows are opus's grades)
+sonnet graded 6 of opus's 118 irrelevant pairs relevant and 24 of its 312 relevant pairs irrelevant
+
+opus \ sonnet  0    1    2    3
+---            ---  ---  ---  ---
+0              33   0    0    0
+1              8    71   6    0
+2              0    24   96   2
+3              0    0    23   167
+
+Agreement by query category
+
+Category      Queries  Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---           ---      ---             ---  ---     ---       ---       ---                      ---
+boolean       5        sonnet vs opus  72   0.8194  1.0000    0.9167    0.9023 [0.7700, 0.9594]  0.7931 [0.5364, 0.9132]
+keyword       10       sonnet vs opus  142  0.8732  1.0000    0.9507    0.9216 [0.8651, 0.9508]  0.8575 [0.6910, 0.9631]
+multi-field   6        sonnet vs opus  87   0.8506  1.0000    0.9195    0.9271 [0.8994, 0.9395]  0.8187 [0.7161, 0.8649]
+phrase        5        sonnet vs opus  72   0.8472  1.0000    0.9306    0.9243 [0.8599, 0.9637]  0.8456 [0.7309, 0.9655]
+single-field  4        sonnet vs opus  57   0.8596  1.0000    0.9123    0.9380 [0.8535, 1.0000]  0.8165 [0.6489, 1.0000]
+
+The gate refused 0 of 430 common pairs on their phrase, boolean or filter: every gated judge graded those 0 without a model seeing them.
+
+Agreement over the 430 pairs the gate admits
+
+Set     Grade 0  Grade 1  Grade 2  Grade 3
+---     ---      ---      ---      ---
+sonnet  41       95       125      169
+opus    33       85       122      190
+
+Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---             ---  ---     ---       ---       ---                      ---
+sonnet vs opus  430  0.8535  1.0000    0.9302    0.9247 [0.8990, 0.9433]  0.8327 [0.7755, 0.8821]
+
+sonnet against opus (rows are opus's grades)
+sonnet graded 6 of opus's 118 irrelevant pairs relevant and 24 of its 312 relevant pairs irrelevant
+
+opus \ sonnet  0    1    2    3
+---            ---  ---  ---  ---
+0              33   0    0    0
+1              8    71   6    0
+2              0    24   96   2
+3              0    0    23   167
+
+Agreement by query category
+
+Category      Queries  Pair            n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---           ---      ---             ---  ---     ---       ---       ---                      ---
+boolean       5        sonnet vs opus  72   0.8194  1.0000    0.9167    0.9023 [0.7700, 0.9594]  0.7931 [0.5364, 0.9132]
+keyword       10       sonnet vs opus  142  0.8732  1.0000    0.9507    0.9216 [0.8651, 0.9508]  0.8575 [0.6910, 0.9631]
+multi-field   6        sonnet vs opus  87   0.8506  1.0000    0.9195    0.9271 [0.8994, 0.9395]  0.8187 [0.7161, 0.8649]
+phrase        5        sonnet vs opus  72   0.8472  1.0000    0.9306    0.9243 [0.8599, 0.9637]  0.8456 [0.7309, 0.9655]
+single-field  4        sonnet vs opus  57   0.8596  1.0000    0.9123    0.9380 [0.8535, 1.0000]  0.8165 [0.6489, 1.0000]
+✓ Wrote experiments/cross-judge-v2/out/fts.json

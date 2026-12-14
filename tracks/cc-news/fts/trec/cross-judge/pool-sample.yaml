@@ -1,0 +1,2467 @@
+schema_version: 1
+meta:
+  run_id: 2026-11-28T06-56-53-pool-45ad4c-xjudge-sample
+  tool: bench/1.0.0
+  generated_at: '2026-11-28T06:56:53.868364Z'
+  spec_id: cc_news_fts
+  pool_depth: 50
+  engines:
+  - pg-noindex
+  - pg-gin
+  - pg-gin-norm
+  - paradedb
+  - tiger
+  - elasticsearch
+  canonical:
+    name: cc-news-canonical
+    version: v1
+    resource_hash: sha256:671b29fdc8aa0f76fc20f858d1c6e3e321c94dac46ced44f66263c37e3176567
+suite_name: index-ab,all-engines,bm25-engines
+queries:
+- query_id: kw-net-neutrality
+  query_text: net neutrality
+  query_desc: Articles about net neutrality
+  category: keyword
+  docs:
+  - doc_id: 99236a08-33a5-52ac-9cd9-b73fa9608d8f
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 4120ef6d-64de-59d0-aba2-e6151e10d742
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 4dd9fba6-8340-5af7-b7aa-7544e4f76fa5
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: eba425d1-325c-5535-8bc2-6a6506452e25
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 4e5b09c9-9bea-5c00-9926-8a0871cf552a
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 83572b8e-1255-5f54-ac90-d4d5b3ca4809
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: f1a573da-412f-574e-b759-c1a369d195f5
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: 0cb99245-b598-525d-aa6b-0f5ec9e6095e
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 33cc349c-d34f-5173-ae53-3ab33b8ebacd
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 923163d1-3d7b-5a25-9aa1-98a00cf51b5c
+    sources:
+    - paradedb
+  - doc_id: 0b3a2531-13e1-5d56-8d8f-059619bf089e
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 8f9e0bf0-02d8-5b97-9a73-1bb2be82b515
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: a2c36705-fec8-5f24-8fb7-edd4c0f7729c
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: b6519ad9-3b58-5ad6-9af2-e815e00b4ebe
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 9155f561f11ed63493554f8648624db8cb2504493283ca4437d7307d71506db6
+    paradedb: dfbff41f8dd68fde099fa2c02c0db2fec5878e08d7c6ec920304c06b65ac0f43
+    pg-gin: 4c973f747858c6ce693c802766be20f5aa8d7a78d449037a083830828b9cb0d8
+    pg-gin-norm: e4ccb15aaf6d20d8979aee1669c5d2a1ee2d2adcf09179c57deade8fe1065135
+    pg-noindex: 4c973f747858c6ce693c802766be20f5aa8d7a78d449037a083830828b9cb0d8
+    tiger: 7b5b016634bc63e86d9c9e10b868e8385af49fd853bd01fb743568b72e98db77
+- query_id: kw-bitcoin-price
+  query_text: bitcoin price
+  query_desc: Articles about the price of bitcoin
+  category: keyword
+  docs:
+  - doc_id: aee40d65-9147-554a-b9ca-6ec80e261f23
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 0a193f49-d806-5532-b06e-924cf86b226d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 174328ee-0ebd-5378-aa51-5bcc66a4f398
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 0805e5ff-7841-59f1-83ec-818c4e597d6d
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 9ef10c2d-a4c2-5f89-92cd-53d56172ee38
+    sources:
+    - paradedb
+  - doc_id: bb741168-66be-597e-a3be-e56ac4b04314
+    sources:
+    - paradedb
+  - doc_id: 4d56b371-765b-5105-9a42-a9e6c3a798bd
+    sources:
+    - paradedb
+    - pg-gin-norm
+  - doc_id: a13fcd51-2ac1-515a-b884-2f7a279d4de1
+    sources:
+    - paradedb
+  - doc_id: 111aa102-0815-58b5-9162-95db9091034f
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: a1f930f7-568b-5459-86b5-6ca893ead3ce
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: ed20c766-890c-56b8-8d51-c5c190a95b3b
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: a89f9f38-6935-57a8-9283-6a338aef609b
+    sources:
+    - pg-gin-norm
+  - doc_id: a689cfa7-2a6a-53d8-b743-1f17add410ab
+    sources:
+    - pg-gin-norm
+  - doc_id: daf7497c-55dc-53fb-9315-7b1fc3574365
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: d19b682ba0920098a5526c5eb532ad7f2ecf8b66b99ac52bc544b214e6572ac5
+    paradedb: 3691ee279001707f070595dc38249f5300c7648942931e55bfaf6a3ecc069d82
+    pg-gin: ca331dacda801592a393c92f1363bbacfb1c4092d845058467d5915eee9a7e99
+    pg-gin-norm: fde1b4ac0a055ceee564b11b7ab07b77cfc1bd7bda08c7d084ffc76c10e61033
+    pg-noindex: ca331dacda801592a393c92f1363bbacfb1c4092d845058467d5915eee9a7e99
+    tiger: 743dc65d492d23747f2672cc465e503d1ab3d94f0dfeb275e98893d244d2543a
+- query_id: kw-climate-change
+  query_text: climate change
+  query_desc: Articles about climate change
+  category: keyword
+  docs:
+  - doc_id: 5f0e7580-e53f-5ba6-8488-adfa9263e2eb
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 135ba213-f17a-591d-88c0-8be1022b6bea
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 7795b64c-33e6-5bf6-8447-22163df590e4
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: a8ca8dc8-8ae7-51ef-9d61-5fdbb2353d3e
+    sources:
+    - paradedb
+  - doc_id: c9a20bba-f814-54ab-aae7-126832d18848
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 39f295bf-110d-5b71-a5dc-60677fd07c5c
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 077d6bb9-377c-5f3d-ab1f-6b00a0d5b58e
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 574062e7-26ff-5352-add3-c4e29bdcd54f
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 866ecb3e-1512-58ed-9df3-f2e46036c45d
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: e4c34f21-3d8e-540b-91e6-c23df82f3e1e
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: bc7b5c9a-1dd6-5bb7-a015-3a5b9b0d94b1
+    sources:
+    - pg-gin-norm
+  - doc_id: ba3e9b9b-aad5-535f-a424-ece66fe640ee
+    sources:
+    - pg-gin-norm
+  - doc_id: 8d71884c-1b66-5ef9-8fc5-524c1c3059b5
+    sources:
+    - pg-gin-norm
+  - doc_id: 8890cd9c-0839-54c6-946e-3199f26a7a28
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: a24fa2a942c88aba075aca41078631f9c57e8e8698f16fbfc9893fd571bdef51
+    paradedb: ca9fad2c327431fab768ce4f1591916c406cdf69f1d2e4dd8aab916ddffda1aa
+    pg-gin: 60c0823aa6be90aa49e1dd2b7ee29de054e8410e6b8dd30759d68885c5581acb
+    pg-gin-norm: acc27175ad3ed67d638cb063112daef84ac91a1e34d6c4f80086379289ba0b68
+    pg-noindex: 60c0823aa6be90aa49e1dd2b7ee29de054e8410e6b8dd30759d68885c5581acb
+    tiger: 76f9bc37060c4ddc5a5b27cf83ff45dc623c3dd346813636b2b1868bf7a6632f
+- query_id: kw-opioid-epidemic
+  query_text: opioid epidemic
+  query_desc: Articles about the opioid epidemic
+  category: keyword
+  docs:
+  - doc_id: 91f6595a-26b6-5699-a7a9-682db98f97a0
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: a7cd7e58-7ab1-5ccf-afd5-be5c8d1a208b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 3237c443-7c5f-5a26-8550-aaa5d532a5b7
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 8bc0d2bb-1beb-592d-b672-6007b9e7cb07
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 4a45a921-7fba-55a8-ae12-80b49730912f
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: f8c95372-0b25-5d9d-9ed1-75fa187c0ff6
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+  - doc_id: a0c3b041-7d0f-55d3-b920-bf1df29e183e
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 62c2beb2-8ef1-5da6-b165-ce6347bc0ded
+    sources:
+    - paradedb
+  - doc_id: 6611f9f8-a4e0-5f1a-b890-4d3d2194c0c3
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 5920176f-9077-51a8-9856-ea0722f327fb
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: eb251563-7118-5e53-afcb-25e8091038ee
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 4ec8ab3e-91cb-5ef8-9a73-d1d65f211d39
+    sources:
+    - pg-gin-norm
+  - doc_id: ea95649c-a2d4-54c7-8a19-767bc61c2b5d
+    sources:
+    - pg-gin-norm
+  - doc_id: a99c8331-ac9a-5496-92ca-fb1847d80f55
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: a743be1381736f071717040e2d1b2310770d7a3a28ea8dfb3a4d1bc7520988e4
+    paradedb: d169ddf5dce73ed6ea155d902120eea9f4fda21cfebda70c50e6bf78499aa00c
+    pg-gin: b3fff8fb7753269fa13926c1aae6acd2592532f3a7cf9514c1dc7f9e1603183d
+    pg-gin-norm: 3cd6ad4bf4485ad026fefa434bd035a95bb341cd403e74a34c7b3d1f705dd0ac
+    pg-noindex: b3fff8fb7753269fa13926c1aae6acd2592532f3a7cf9514c1dc7f9e1603183d
+    tiger: 3b90839f44b6aeae511d069c49baa85ebdd7f181d536ace65144001fdc0ca9ad
+- query_id: kw-equifax-breach
+  query_text: equifax breach
+  query_desc: Articles about the Equifax data breach
+  category: keyword
+  docs:
+  - doc_id: bb74a8f6-b3a6-5eca-ba40-0b89fc428a0e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 30c83ba1-5939-54e2-be2b-f5283ce229f6
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: b0e808d9-743c-5b5c-9e4f-90e1470def31
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: c4a8a6b5-298f-55b1-88f9-c7837bfe9c6e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 103f7044-734c-5e40-9cff-b1f1ee090505
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 3783252d-60bd-5f9a-88f0-aea7e5f9bf9f
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: 29e9b677-c2d2-5e17-a6d5-64a346c9dfc7
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 00bc8498-2762-5bae-be57-5387aef95874
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 21991086-d667-5772-b05e-24bdeba18918
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: cfd66ed8-c799-578b-827f-171e323e082b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 37f78ad0-64fb-574a-9cec-f48e37de78a4
+    sources:
+    - paradedb
+  - doc_id: 5dcb3a97-c1a8-5f93-b086-cffff092e787
+    sources:
+    - paradedb
+  - doc_id: 62866d97-9aba-52dc-a084-3230f211ccbf
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 09d35a71-2c45-55b7-8b71-d1cbf05a2fcb
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 83eebae0176799096e60c4a6e1e34898b2b7dc380a662f74d0d4734e4f974975
+    paradedb: 5768092e1c17574352dc642e468f28f691b698eedeefb217b6bb07d6c5876370
+    pg-gin: cf9360e5ae24eb98f25d0533bb2927ae4c5618af427fb3d11caf8e9a7b906907
+    pg-gin-norm: 9f713a1c5b7dd3c985635ac098a98826e548fdaf27caedc73ad033425efe18df
+    pg-noindex: cf9360e5ae24eb98f25d0533bb2927ae4c5618af427fb3d11caf8e9a7b906907
+    tiger: b9499ff6688114c2c17948eec6365530dea6d5d9764723a4eabbfad593e6635f
+- query_id: kw-north-korea-missile
+  query_text: north korea missile
+  query_desc: Articles about North Korea's missile programme and tests
+  category: keyword
+  docs:
+  - doc_id: 1fea4e5c-b1a5-5a69-bf24-9bf1cfafe381
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 8015658f-dfe7-52f6-8a99-4f9455773caf
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: f5004751-b185-5ba6-b5c0-67a0212a4e1f
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+  - doc_id: 6b1750e2-4f3f-5bc4-9b05-1810456db27d
+    sources:
+    - paradedb
+  - doc_id: 3e0f7407-729e-516d-bf55-a7de26b52184
+    sources:
+    - paradedb
+  - doc_id: 16b2cf32-4196-5369-8eb2-9e9c5f945b72
+    sources:
+    - paradedb
+  - doc_id: 42f55a53-d3b2-5772-a808-bcd65bc20308
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 4b629464-adcf-5f9e-a92a-1ca2281cfe15
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: e7d5d87a-5d08-5366-95b8-97a1cd1fffdd
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 4c8721cb-9bae-5f24-baf4-011a973b50ea
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: e4fc375f-0cbf-531f-a5a0-b1a43c6d17ed
+    sources:
+    - pg-gin-norm
+  - doc_id: 33a0e956-9038-5b87-b59f-613620085343
+    sources:
+    - pg-gin-norm
+  - doc_id: 8161f500-fa80-5610-b5bb-b374e05148fc
+    sources:
+    - pg-gin-norm
+  - doc_id: ed4456db-83c8-5466-9aca-c21734750417
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 8b0415a308619cdb2b8f4bcde76b346986a25ea0c26fb14475389c2ec93d3a92
+    paradedb: 3eece64678cd1472ab1f3ada130408428c3e721f6dcd5d96d201669d95dcd39c
+    pg-gin: ad983ce927676dd639e224ff3f736472514a57d596d18d0671f6bba064b3986c
+    pg-gin-norm: d13b5ce03e6152443a6f916f10967754d206089e77fb3e21f698907d20dd3609
+    pg-noindex: ad983ce927676dd639e224ff3f736472514a57d596d18d0671f6bba064b3986c
+    tiger: ae7b71f579964d32145e288b82ab3d56dc3d2eba1cd7870e7d0b978a199724cc
+- query_id: kw-cambridge-analytica
+  query_text: cambridge analytica
+  query_desc: Articles about Cambridge Analytica
+  category: keyword
+  docs:
+  - doc_id: d9009bdd-b9bd-521c-8476-206d710ba478
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: f7f45d92-d1bb-5803-8670-24f31c00f990
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 584b71c8-391d-520c-8bd4-93644077b7e1
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 556a5879-c948-5808-a65c-4e546f3200ea
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 8b5ef64c-fdcb-5025-8af6-3904b3f3d3ad
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: ed8cd954-4037-516d-82c5-f5cb0605069d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+  - doc_id: 29173b2b-1ef2-5f05-aa5d-1e6154aa7e70
+    sources:
+    - paradedb
+  - doc_id: b49ce274-78f1-58ed-9ebb-d76776be80ef
+    sources:
+    - paradedb
+  - doc_id: 0dfabd65-584e-55ee-8a9d-f76cc2aa577a
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 121ffc29-f956-501c-aee9-e692875bfcd0
+    sources:
+    - pg-gin-norm
+  - doc_id: d517a134-f40b-53b6-aa99-b35d11c68f1c
+    sources:
+    - pg-gin-norm
+  - doc_id: d977ca1c-0571-53cd-a880-a935abd1787e
+    sources:
+    - pg-gin-norm
+  - doc_id: 2d19448f-9cb4-5248-aeb4-b5c0b7715d00
+    sources:
+    - pg-gin-norm
+  - doc_id: 2d2a43f0-eafa-5363-acdf-801a297392b4
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 76bfb3e66823ea7d6b1a8d95ebd482d44211d674f0baedc0e29f024a6f59a3ca
+    paradedb: d378b21d53e2ad2d1a31fcfe4121bd0b8241712623163c4b7bbc9409726c7e7f
+    pg-gin: 231cc76bd917860df241734c3aafa67dfa26c4e3f797224601d4dc5c34d45e7d
+    pg-gin-norm: 83d433c52524423765e22931c6754d46fbe2180a669c99e4b661a9d0b6a1ebcb
+    pg-noindex: 231cc76bd917860df241734c3aafa67dfa26c4e3f797224601d4dc5c34d45e7d
+    tiger: 81b681e45269a5b5c44bb0710f2d99a9f3d4d2e343b85f4e872f7d9a42058401
+- query_id: kw-hurricane-harvey
+  query_text: hurricane harvey
+  query_desc: Articles about Hurricane Harvey
+  category: keyword
+  docs:
+  - doc_id: 7ca6018b-013b-517e-9a24-b7657c7107fd
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 7c05a2f7-e5dd-5a08-92b9-6c1b3b4ed43d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 4ba1be72-4368-5db6-9d64-5f7211575fcf
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 3eb7f33a-873d-59e9-a593-d7c8b7055a74
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: a04074b0-ef85-5658-955d-32fee55f8367
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: f29e4013-922d-5ece-b745-80ca5478d439
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 61a1840f-5fd0-5e35-9dd5-d066e805ca5f
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: dbff06d7-93fc-5b14-9de5-a5c9dc6b81ca
+    sources:
+    - paradedb
+  - doc_id: 581ed888-22f5-5829-aed0-19bc8d0e4ce3
+    sources:
+    - paradedb
+  - doc_id: 94a9cfee-9f34-524e-873b-a4bd7856ccf1
+    sources:
+    - paradedb
+  - doc_id: 92b61e73-8f7c-596b-92f9-61443b73a247
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 32fdfc83-7da6-5fe3-b163-c1b5d9de9394
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 6079b13c-49b4-50ba-b951-7b0d99265bde
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 9090ad7e-1edd-598f-a8f5-53039be3acb4
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 78db1c7d2f565980ad957faa402ff260b4f152d304f79fde7b0e709e5f0e7536
+    paradedb: 46907bdd7990c197294d59b9101870c596d70472c3b1c072cc5caf7c5643ffe6
+    pg-gin: 94bddd1a6056ebbebc743571da00fd8754fe6c9411f2c3e551cf14e4db6fc369
+    pg-gin-norm: dd0b785e23317635b8d2a89d498a9ba84696c737bb6d7fed717ae7c6607a6251
+    pg-noindex: 94bddd1a6056ebbebc743571da00fd8754fe6c9411f2c3e551cf14e4db6fc369
+    tiger: 053a4fb954f7dfdec7ab4ecafd899e0aaa94c4774cb95aa216cadccce03ba9e3
+- query_id: kw-grenfell-tower
+  query_text: grenfell tower
+  query_desc: Articles about the Grenfell Tower fire
+  category: keyword
+  docs:
+  - doc_id: da1ac3ce-920f-5f1e-8ee4-8eb918d615c0
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: e67126cd-7513-5809-b838-deca6af497f2
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+  - doc_id: a0dbde8d-9776-5327-a3c1-93c281a2556a
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: 10d02464-5f6b-5241-9ae4-315a02e89195
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 29f57aef-4cd6-53a9-82cd-6dba318e5b74
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: cab7666e-5829-5df5-9ca9-9d9e8f1c5abe
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 6e915d72-7b3c-50e0-b53e-9c8edc4bc2f1
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: f206baf8-c4c2-5b26-9218-78e258319b5a
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: e05155b7-70dd-5311-90a2-2d29f818718f
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 4ab557c8-3825-5b44-9cdf-1b42798a90b9
+    sources:
+    - paradedb
+  - doc_id: 485cb31d-7b2c-519b-8eef-1270b634688b
+    sources:
+    - paradedb
+  - doc_id: 4c02a83e-55ca-56b1-9f51-a4f582d89b0a
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 28852f7b-7505-5008-bcb7-92241ede8f75
+    sources:
+    - pg-gin-norm
+  - doc_id: 152b133a-aa15-5e67-874d-736c7ab46ea8
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 3d0d15f0a198941216f9024287974f4e792c00a85481008819cdc66e944e0285
+    paradedb: 9bddbfcbcdbb85bb62d0ec3f08b94d1e2b245a3a555f6897e2efc35534b8ccac
+    pg-gin: 25f639dffadde1d8305289386b9dfa12fd439326c8b5cd936b73f1079feda63b
+    pg-gin-norm: 8c1d111a4c29e35c06d7350b7ad74fab6ae00e6f7f121e6af6126c3db6ef0026
+    pg-noindex: 25f639dffadde1d8305289386b9dfa12fd439326c8b5cd936b73f1079feda63b
+    tiger: 619644aa0fb6a4d63b4d8cbf058855e13a2e454632f3497a5972a4a08d26b578
+- query_id: kw-fidget-spinner
+  query_text: fidget spinner
+  query_desc: Articles about fidget spinners
+  category: keyword
+  docs:
+  - doc_id: 38ee7759-70f8-5376-a586-52230b495752
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 5c8a3494-3e22-5406-9d9a-edc8b058d64e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: e193770d-219f-5cd9-a360-b32960b55802
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 132206ad-68e4-5fcc-94bb-f6a6b63a591a
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 73cbe7ec-1a0b-58f9-8542-6e5f336a7757
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 724b5349-dc0b-5d0c-8972-761605d4a21e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 755439b7-9320-5dba-b852-3bfac2ccde1c
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 4685007d-c000-51c5-9886-f650bc1c1bd7
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 3dbf49ad-1359-558d-8bde-e045f5945deb
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: ba14952d-9645-57d1-81a2-91dbf81729f2
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: fa8484f8-fd6b-5971-8c37-05d47590329d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 1ef1e059-e8e2-52bd-9559-2fcf6a268688
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 8801804c-a32c-519a-9448-76de953fb0de
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: b0b60e67-a500-50b5-9285-a0284a99ef00
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 2602c50f-cfee-5287-8109-9e1698dc2786
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 499d240d-bd38-564f-be3c-ed6f0fc20603
+    sources:
+    - pg-gin
+    - pg-noindex
+  request_digests:
+    elasticsearch: 3bad7cb1fe77600f7753290e9cbc1d5e08f189d6b85cf9382aea4cdfe46735d5
+    paradedb: 496e5ae56f19dc862f5f57044e1cc58ae794bd46c272d4f32063865f33dec919
+    pg-gin: 38ea73103cf3daba386e5079f071f0771808c21b49c259d54be51bc649d59d08
+    pg-gin-norm: 3b9cff27a278c223b04e7095e55f096754825198d228f76463b8e611996d41a8
+    pg-noindex: 38ea73103cf3daba386e5079f071f0771808c21b49c259d54be51bc649d59d08
+    tiger: 9fc9ffd47f7c906869581455f208ac2bfa9533171f78beb2f2b6ae2a9ab7a01c
+- query_id: ph-travel-ban
+  query_text: travel ban
+  query_desc: Articles about the US travel ban
+  category: phrase
+  docs:
+  - doc_id: ed690891-9f22-5355-a795-b4fec28f7dd5
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 50a169bc-6fc8-511e-a16c-0e5e3d56e1b3
+    sources:
+    - elasticsearch
+  - doc_id: ba0b888f-5100-5502-92fb-7e14dc7c7177
+    sources:
+    - elasticsearch
+  - doc_id: 08e7a0a8-5954-5d96-8978-ef1e7aab812e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: a7bdd5d9-6e8f-5094-8824-0d661b7b5596
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+  - doc_id: 1ab72e61-531d-5711-bcd7-f2c5b94fc4d4
+    sources:
+    - elasticsearch
+  - doc_id: 1c96deb4-6f9c-5560-88ff-98a387675fdb
+    sources:
+    - elasticsearch
+  - doc_id: 098e80e5-8b19-5a1b-be38-4b78aecbb8d7
+    sources:
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: b66e2d5d-1aee-5771-a3fd-72a04e7f38a2
+    sources:
+    - paradedb
+  - doc_id: d33c4ba5-d29c-58e8-bc96-f253e696f111
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: d9eee3a0-b4ff-5dd8-a22a-0a9d03d4a799
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 0b810a53-3c0c-590f-b604-83f74c60c798
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: af5f8f8f-d68c-5db6-a0ce-41f46cf47c71
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 0549fc40-697a-5c56-9107-f20a714bcdc4
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: abf16729b381e56c0399162c6e012bac37adf7922800d54333dcf703246dea2e
+    paradedb: c446e1cc6fed9c9f8a64c9be140dc4330b047fd2fe5fab3d2a261d30b5e8d3c2
+    pg-gin: 0365be4b360b98b498e4d7afda0fe0538bc9b5aa7c338b67ad9fddb4d22ad160
+    pg-gin-norm: 198d9e015892a9070b753509e6db5ea91907f0b5d63a6f19b62b17f760e976c6
+    pg-noindex: 0365be4b360b98b498e4d7afda0fe0538bc9b5aa7c338b67ad9fddb4d22ad160
+    tiger: e49d56a7aa734eeb213bdd4017d47e71deff2d41df68dfcc36a2dee3bb280e31
+- query_id: ph-paris-climate-agreement
+  query_text: paris climate agreement
+  query_desc: Articles about the Paris climate agreement
+  category: phrase
+  docs:
+  - doc_id: a24e2c1f-5883-5331-bb67-7248be86f76c
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: ad5e9595-f0e0-5f41-9343-388766bcdb97
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 4e05c14e-5509-5646-80f8-4908314760dd
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: c045cec7-092a-5e3e-830a-3f53b621b60a
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 7a30c9dc-37da-56e5-a214-c0cea59d8d03
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 9ccf3414-0e2e-5ba4-a7be-fbfabaa09922
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 5b21ea86-34fe-5653-8e09-cb013f32ff9f
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 8890cd9c-0839-54c6-946e-3199f26a7a28
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: d59ea6dc-7041-5734-9b8b-d3adfbf97f1b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 22136b78-f20b-5489-b2fc-f2e2b94b8bec
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: fd2991af-b6be-5f56-bfba-0ffce6f4bb7c
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 72e62f36-031f-5898-8bf3-c41dc91b5f31
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: bd348c9c-71d8-5a04-a2e7-78c3557e3fbc
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 67a946df-c617-5ac5-a47e-fb68aca804cd
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 2a3ed9178012a6e6027ded7f3f5b4a402f5b5b880b33e1ec1eb03f8b3610ae31
+    paradedb: 3d5a7db70e8eb2047f6cc54fbb2f3fb65e765afb132ca9a992ece25010781036
+    pg-gin: 8745a9f038888e3fb32b51ca8e76fe7d1e29c7f4996bc6e7300689d9c5bf3514
+    pg-gin-norm: f3d49789f5c4d4248bf1d5aa742817f79e1a8c47360ed2837f1699182b2d7137
+    pg-noindex: 8745a9f038888e3fb32b51ca8e76fe7d1e29c7f4996bc6e7300689d9c5bf3514
+    tiger: bc308ddf3c60e8f8922f4536ea52a07f141f91f1d13e39cbc13e5184ff528398
+- query_id: ph-supreme-court-nominee
+  query_text: supreme court nominee
+  query_desc: Articles about a Supreme Court nominee
+  category: phrase
+  docs:
+  - doc_id: f8368919-82cb-5f2e-805b-69c0c05bb793
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 87ca1f53-9d06-5e93-ac6e-cb3cd86f81cb
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 5b7fe8a1-16a9-5ca1-a080-4d312052a9d9
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: eae9055c-27bb-58f1-8bbc-d518d209ac2e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 5c3328df-ca63-5a2d-8e4e-04f222b79685
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: cb4b7f9e-6dc7-5a14-aff1-35a0f5131bf3
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 520eca36-0232-5f36-aeef-a44a4ab7d1e8
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 73a0c1d8-620e-5657-af36-cb3ef1278afb
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: a51bda4d-858e-567a-bda6-3c278d95f36e
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 2a4eb7e6-2d0f-5a70-be0a-640820f32323
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 2a103ddf-1a34-5e8e-a9e7-22feb87d786e
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: d8a08627-43d6-5f74-9c86-d41ca84b3e3c
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 4ec45ec6-a88d-5325-8ec9-f9d099a78506
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: c1f3c602-17e0-58af-862e-e711431089b8
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 8826c381c9771b05dbf022633b48dd0505d514e77134fbc45370b9a958388d69
+    paradedb: 13aa876feeb6a8ce3888c6d2e0d86be0bb9d765c3d57de90ebdaabc103d2287b
+    pg-gin: fb8c13b6c3d8a6c379a91f5e5b17d3cdde97cff66566eb0b350b93e7fc12b407
+    pg-gin-norm: 367a0440c9b7b514ec309299c47d00bb266e36859cea4eccb106ceeda129d42c
+    pg-noindex: fb8c13b6c3d8a6c379a91f5e5b17d3cdde97cff66566eb0b350b93e7fc12b407
+    tiger: 3cdd3eb39242a76c6af4cd0511753aa863ffa975ee005b0fae29ca0ccc310ad6
+- query_id: ph-las-vegas-shooting
+  query_text: las vegas shooting
+  query_desc: Articles about the Las Vegas shooting
+  category: phrase
+  docs:
+  - doc_id: 40259361-c87c-55fe-892e-a157b9c1e106
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 566de8bf-4979-5206-9166-d459702e6b67
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 8988287e-1ee5-527a-8c6b-48c4a602fed4
+    sources:
+    - elasticsearch
+  - doc_id: 1dc38de4-5c93-5615-9790-ab3cb888b7d4
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 638b7a34-cfa1-5ccd-94cd-c1d17af78731
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 4a4b2f80-44c8-58f2-b7d7-b25e55ae11d1
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: d95abaa0-1c1b-599d-a3ce-f2428488087b
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 2af22e2b-7a53-575a-9d80-6e555aa4bec8
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 20c75b6a-ec69-5720-a93d-35f47ac4e2f4
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 5779088c-bd50-5e48-81e4-3e4f2b9f0176
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: cf462754-b121-5ddf-bc1e-4db8db4cb9de
+    sources:
+    - pg-gin-norm
+  - doc_id: 4adcad73-fc03-5269-9b06-5e01b01a60bb
+    sources:
+    - pg-gin-norm
+  - doc_id: b7bf92df-8fec-54d7-990b-fe52b6a56954
+    sources:
+    - pg-gin-norm
+  - doc_id: f80dce9d-335e-5481-a904-828150031ae0
+    sources:
+    - pg-gin-norm
+    - tiger
+  - doc_id: fca241fc-87e5-59aa-bd96-019b8e8d4317
+    sources:
+    - tiger
+  - doc_id: 06ae348f-b00c-5697-9eeb-9697fce1cf00
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 93a0dd8cd0bb79a07aa4682d58768f58b04dab37f2b2f58fc9bc3ca933049a6e
+    paradedb: 346da974362b0263df86dc120753df0909c175a5c0a222ba657dda4a54b74b5f
+    pg-gin: 32a6447824cf8c73870a5420c1e5c5566f948fcf5ef829e96765cd9f9789edde
+    pg-gin-norm: 48d5a953d9672979c356490ddc9035bb6f3393be2c8342bafadfe0b4abd961fc
+    pg-noindex: 32a6447824cf8c73870a5420c1e5c5566f948fcf5ef829e96765cd9f9789edde
+    tiger: 13f350d510e0d8d2782952b8b5a8588745af616e1219189795f397617ba32853
+- query_id: ph-universal-basic-income
+  query_text: universal basic income
+  query_desc: Articles about universal basic income
+  category: phrase
+  docs:
+  - doc_id: 39237be9-1f1e-5e50-804b-a6d91c3757a3
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 3e6df610-d5dd-5a14-9105-1e91a89c1177
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 706a9a9a-99cd-58ee-af9f-3ba06c5365f1
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: b1d77897-cb01-5e19-964e-4370e135475b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: f694b9ff-07bb-5c48-bfae-386b51f3f668
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 09ec0bff-1f32-54cd-853e-f078bead8ed8
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 1cede197-74d6-5bd7-a1aa-9e9362a677bc
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 65babd1a-77cf-5586-ab8c-fc6f3b1c189d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: bc56e69c-d41c-5160-a849-7f09a58af9e6
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 960c74fe-981c-555c-bfd2-e3e640e840fa
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: d2ce4aed-ccad-5413-bb81-c7c09b1fec49
+    sources:
+    - elasticsearch
+  - doc_id: 3455524d-d70a-50eb-92bf-73d7267bbd3c
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: d2841f36-ad35-50cb-b97c-50656b5ca1f4
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 81e62be0-bcf2-5bd7-8c08-21bcc4dcbb41
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 839bebba45207977313fa25a7f152524922a7322076e9179872c1d0810e31962
+    paradedb: 9d0a27f743f069640bb4ef44b4b80e2b4fa988ea7a5de165e4806dd579e682f6
+    pg-gin: e9e2cbfa765d98ccbb4496f9839249484f3cbc063467af2630fe826054a6047f
+    pg-gin-norm: d297b8a335d9c1b855080fe547731816635f145503aae4c3bc5407ae6d4eaf05
+    pg-noindex: e9e2cbfa765d98ccbb4496f9839249484f3cbc063467af2630fe826054a6047f
+    tiger: f6b19fd25f69f3ade970f43c2dc4510a883704b22e92575514f518be0a476cbf
+- query_id: bool-tesla-musk-or-model
+  query_text: tesla AND (musk OR model)
+  query_desc: Articles about Tesla that mention Musk or a Tesla model
+  category: boolean
+  docs:
+  - doc_id: 69360a0f-f535-5957-95f2-64338c3739b8
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: a3d6722a-f70a-5fe6-9791-67323f4779c6
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 9a0bfefb-ace6-5f54-8499-1512abbc14de
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: f670fda4-0d3c-51b2-ad71-feb371b800f9
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: b1852d23-eda0-58a7-bc1b-3f6f402f7649
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 10dc07b5-6f9f-5cf5-9ec4-87d912dbffe7
+    sources:
+    - paradedb
+  - doc_id: 4c0d0668-e402-59e9-a7db-73273158af77
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 3014e9c4-83f5-5070-9b9e-cd4345bc21fa
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: de85722d-ae6e-58c1-b95f-bf3177ae7000
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: ba580417-2508-5d7b-a2bd-dd4eff1007f2
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 906db746-8318-5672-a473-d7223045815b
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: f3347143-c664-53f2-bd6e-746ce70bdac4
+    sources:
+    - pg-gin-norm
+  - doc_id: 4f437787-d5d7-5319-98d0-df99a1644165
+    sources:
+    - pg-gin-norm
+  - doc_id: 634abfb5-fde8-5ae0-a228-892325027a49
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 073f5cbb405a0c4348587d9d0e4454c77a79a634de040e1e8fa6c878bb5e3697
+    paradedb: 3955287f90f7f626e882709b9963b42042629c2c80cf006a7c17c91296bc9f5b
+    pg-gin: 34e57a6a88a4ec5dbb9c3979198262b9270d24a2e53366a39bab1893545486ba
+    pg-gin-norm: 4478fe8141d1067f71dbe9e85474f33ed666d2ab1dcba42551140c8538179df0
+    pg-noindex: 34e57a6a88a4ec5dbb9c3979198262b9270d24a2e53366a39bab1893545486ba
+    tiger: 4ada5ad46ccf414cb430356f753b8da5f6bb9305eacc12c894de04d5f7179f54
+- query_id: bool-facebook-privacy-not-instagram
+  query_text: facebook AND privacy AND NOT instagram
+  query_desc: Articles about Facebook and privacy that do not mention Instagram
+  category: boolean
+  docs:
+  - doc_id: 1399ecd1-f696-5c84-8ad9-d5d74bb84cc2
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 1f0a851e-d80b-5f28-ba63-37b6a7807f21
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 81eeb5eb-610d-5582-b9ec-bfcf82857524
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: ab079ace-8621-57a8-820e-44885012e8cf
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 87676177-f245-5fd2-ae20-5501a62902dc
+    sources:
+    - paradedb
+  - doc_id: 9a4d14c8-b0c9-5da0-ac33-7e0f467ac5bc
+    sources:
+    - paradedb
+  - doc_id: 7df16e78-1773-57e2-94a7-94c0cb71d70d
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 0ee98969-1cb8-5e9f-91cc-423efd580aa6
+    sources:
+    - paradedb
+    - tiger
+  - doc_id: b13e8b95-f08c-55da-adc1-fa3d2c6fe821
+    sources:
+    - paradedb
+    - tiger
+  - doc_id: d565e3f2-28eb-5b58-a2c6-13cb780f8093
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 6cddac4c-3e21-5b0f-8519-e5e36703d26d
+    sources:
+    - pg-gin-norm
+  - doc_id: c00a9e84-186e-579f-b29f-f7b080777765
+    sources:
+    - pg-gin-norm
+  - doc_id: cc01e2d0-9faf-58f6-8e2f-a3bb7e825398
+    sources:
+    - tiger
+  - doc_id: 5e88df51-f06a-5795-9e37-f57dcce52920
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: cb1e3687c80474e6ca7c1f20122afb49780c99eec11c7cc70c1762cf17075763
+    paradedb: 717885d6743aa81916499e9acc3edc8b321ffdbb1c9f531020a3301e974a0f3a
+    pg-gin: 51cc63a15b3982216b7ffc5cb72ce109085091189d0a85181440dfcc7ee330a8
+    pg-gin-norm: 41207f2966b2670c5675155d7d49c7ad508a1c43ef9e2462975130aade5221ab
+    pg-noindex: 51cc63a15b3982216b7ffc5cb72ce109085091189d0a85181440dfcc7ee330a8
+    tiger: f251f14c75f469ecb03d3b67c835c21f8132b6d7e31ce2c0b8b791e5a2445d0e
+- query_id: bool-storm-puerto-rico
+  query_text: (hurricane OR storm) AND puerto AND rico
+  query_desc: Articles about a hurricane or storm in Puerto Rico
+  category: boolean
+  docs:
+  - doc_id: 21a732b7-3481-53de-9ed1-1f22e9a19871
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 6cc4f70c-5b57-5528-b082-f6cdacd650fb
+    sources:
+    - elasticsearch
+  - doc_id: 2b589c81-b0f2-5257-8d45-1809909f4370
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 6bb00275-2f84-5753-ae1e-fb3329a47bd6
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 11c3ecbc-25eb-52bb-a7c2-061648508daf
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 61e9d940-8ecd-537b-8ceb-1606068310cf
+    sources:
+    - paradedb
+    - pg-gin-norm
+  - doc_id: d5f00b44-cd71-5d85-86f1-a52a7788cda4
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 7f6de439-52ef-5b60-8eb7-93e4980694b4
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 55573460-4ffc-5fba-b61b-4221367cb100
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 9eeaab62-59ce-503d-8230-fb3ba12ac3f0
+    sources:
+    - pg-gin-norm
+  - doc_id: 2b496275-4820-5ad5-aa1a-3175108eb826
+    sources:
+    - pg-gin-norm
+  - doc_id: 47463de3-b138-5c90-b4bc-605ef0230f21
+    sources:
+    - pg-gin-norm
+  - doc_id: 24825597-f950-5300-9a86-9be26116cef0
+    sources:
+    - pg-gin-norm
+  - doc_id: ce0c49d5-369f-5a4b-9321-ccdda37e0edc
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 98310ef70053fcd0e7ddc6f9eb3ac512b68e3a632b89eb0e39edcdbfe32d34f1
+    paradedb: 804e734e66da04d123613a79347f7ca12a0b349ab8135befe82361f03c887136
+    pg-gin: b208238a507b511b3c52fd73a26a93a73bd204438a3a03dc77fb2404f07dc1f7
+    pg-gin-norm: b8ca45b262b9188fc8b1bc9e73bc791f97abd41fb0b76f2e4365683e6085c48f
+    pg-noindex: b208238a507b511b3c52fd73a26a93a73bd204438a3a03dc77fb2404f07dc1f7
+    tiger: f3ccf69248306b33f3d7d54d5c44c17a5ce30c69067907121681717a6e182c4e
+- query_id: bool-uber-lyft-driver-not-taxi
+  query_text: (uber OR lyft) AND driver AND NOT taxi
+  query_desc: Articles about Uber or Lyft drivers that do not mention taxis
+  category: boolean
+  docs:
+  - doc_id: 5fa1ffad-542b-5d3a-aa37-0f09ba352887
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: faa6b19f-dce3-5800-b9b0-01ff4a5fc5e8
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: fa6aa7ca-6bf9-5f4a-9de9-77a9c5357fd9
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: f9220303-697b-5f66-a57c-47d5edaeef91
+    sources:
+    - elasticsearch
+  - doc_id: 0f7825c2-9f5d-53c5-93e0-9c9fb2c44883
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 617888d3-9332-5b07-b746-0b5532a38e43
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 6fa45fb7-e564-5960-abba-fcfc5a4786f7
+    sources:
+    - paradedb
+  - doc_id: 2abb062b-0ad4-5729-a0dc-79e1377607f1
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 0769a257-c8cf-577d-88fa-cf923fc3d7ac
+    sources:
+    - pg-gin-norm
+  - doc_id: b6d58081-2b09-58cc-af89-c486b85c05fd
+    sources:
+    - pg-gin-norm
+  - doc_id: 9c5bed4c-a710-5e39-85b1-f1a20fe0f7fa
+    sources:
+    - pg-gin-norm
+  - doc_id: 40950e5c-9230-549c-8f56-209e87d930b6
+    sources:
+    - tiger
+  - doc_id: a76a9b5d-4b83-50ec-b92f-676f50958de4
+    sources:
+    - tiger
+  - doc_id: 25a091c7-c899-51f7-b53d-1a097936e521
+    sources:
+    - tiger
+  - doc_id: 68c8f684-81c2-5275-99c8-ecdfc9307650
+    sources:
+    - tiger
+  - doc_id: 566a186d-6796-5b51-a931-54203a30541c
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 3ae3a2d67bb1eb77c186bffb48caad298469e5e1ed996d3f5ce770630340656d
+    paradedb: cffd3ee712c1038e47d35c4b1a54042b173321d3d36fb9979ad4a0825b2647cd
+    pg-gin: 9d080ff4ad815b10eebe01df2e95e835c3b11f260f19aa91ee705be6f758e3a4
+    pg-gin-norm: 00538395c7f029d2e8af75959a83d5f79b479f882087fff16c2a5d7cb77b70aa
+    pg-noindex: 9d080ff4ad815b10eebe01df2e95e835c3b11f260f19aa91ee705be6f758e3a4
+    tiger: 1627f243a728c6e249e5baad8551adab35f72594cde90cb3cba24ea5c36b603e
+- query_id: bool-flu-vaccine
+  query_text: (flu OR influenza) AND vaccine
+  query_desc: Articles about flu or influenza vaccines
+  category: boolean
+  docs:
+  - doc_id: 25ed7f5b-5d4c-5a19-901d-066e8fbae169
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 5a3d2d39-2e9e-5abd-87ab-ae1497d2cc87
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: f287a30d-379c-5f5d-91ca-a7cffb080909
+    sources:
+    - elasticsearch
+  - doc_id: 29a82449-458c-5501-b0b4-9e94a30add83
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 51cc2303-37dc-5781-8a93-6747c76adf11
+    sources:
+    - elasticsearch
+  - doc_id: fcd10fac-1334-5049-86ed-06f81970dc0a
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 62d8b97c-f49e-5f8e-9413-08024f18b716
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 2e32c448-6f75-5258-8381-562136834d46
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+  - doc_id: d7ca7db0-ffd9-57a9-a91e-b47f710eaf72
+    sources:
+    - paradedb
+  - doc_id: 97871ee2-d20a-5e07-bbf3-726342c9791a
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 05d49ddd-083e-5702-8178-3769d7b6d86f
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 246e1804-bfc7-5164-a350-253e51e168b8
+    sources:
+    - pg-gin-norm
+  - doc_id: 33a37ab6-015c-5ab7-8bf0-5b31de2dc552
+    sources:
+    - tiger
+  - doc_id: e80d3237-4965-5b3c-8826-cf13e122bdf4
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: b3954783f7a7ec8f6ced36c257574826caa4d0cb3970b955a3b48c83836ff56f
+    paradedb: a08347a520ee15aa7a2cf4887627a2cc6a1bf53cb3cd7afbe4ad1c55322dffae
+    pg-gin: b68bc7ecd2cc9410267ec6f551c3412a0556a6710be266028fb393e91d7fbd93
+    pg-gin-norm: d8d9b7e32c87a59b93f34278dcc6f7ead5fb1299445f44f382e2ae2bda1724d8
+    pg-noindex: b68bc7ecd2cc9410267ec6f551c3412a0556a6710be266028fb393e91d7fbd93
+    tiger: 27f07a75f22dccd1ba4b76f8805481ab074a28b5dfac5d35f562bcea122930ed
+- query_id: mf-solar-power-cost
+  query_text: solar power cost
+  query_desc: Articles about the cost of solar power
+  category: multi-field
+  docs:
+  - doc_id: c7c46a59-fb24-5654-866f-14f0f846f00a
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 17b2c3b0-e41c-5ccc-b5bf-b28211eec68b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 47d88be6-ecf8-5688-9a75-b4c77e3ccd77
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 3679801a-5120-51b9-818a-0fccac26dc2b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 3d3b083c-2a45-541d-9b5a-43eabb2c391e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: fd0a228f-6bdf-5741-b4b9-9b3ebb2a9f68
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 91cc39a3-908f-57ed-96c7-6e33bc42d997
+    sources:
+    - elasticsearch
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: f554e3f2-3c24-52cf-8e2c-b0430df94443
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: e4438bce-bbaf-5a87-9965-c63d51f258d9
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 23dec195-b611-5dcd-8dc0-f58b55ca7933
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: c9e74248-6822-5998-aece-da4b5d0e8aca
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 041e37ed-2c22-59c6-8ed6-6f3a6df43d6d
+    sources:
+    - paradedb
+  - doc_id: 15a72322-eef1-5471-9824-0e55b5a7e2b5
+    sources:
+    - paradedb
+  - doc_id: ddb52e19-4919-53f2-8afd-39bef3e50d93
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: c80973d3-50bf-554e-88dc-216964a4a9da
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  request_digests:
+    elasticsearch: f36610d78bbdf65248dea795ced51325dee6bfecd80747ad2c44a39d5c08a235
+    paradedb: c0015d6a3844f0fc9bacb533bb032dd13e3f793a2ef7278060e7f6e4485af191
+    pg-gin: 5d194f76d53cf719cd796150e2ffd553ba9dbc3f35e26574e06b7141862c7c7b
+    pg-gin-norm: 6c17ac667693a16848cf0b3ec3f567a7f6dc6e47542925359b2b4ca7ac9d27ab
+    pg-noindex: 5d194f76d53cf719cd796150e2ffd553ba9dbc3f35e26574e06b7141862c7c7b
+    tiger: c646613200b2e3f59323d117a870a5f379053909239e086aa661fdf16353bd9a
+- query_id: mf-ai-jobs
+  query_text: artificial intelligence jobs
+  query_desc: Articles about artificial intelligence and jobs
+  category: multi-field
+  docs:
+  - doc_id: 898439c8-a28a-5988-8d2d-a861aef79f6c
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 0dc701dd-11be-5eb3-9984-fb4ad7f616c9
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 8cd3c5bf-5117-59a6-9ed1-6fdc1a88ba77
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 25db7895-9ad5-53fc-8612-b79c48e8b66a
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 52539a1d-0968-50a7-8632-b6a9a2e0cac7
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 7947ba67-efb1-52c5-bfe2-108b4dc48b67
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: 206f2213-7a46-5505-a345-74e37b18e5e7
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 16b18e98-960c-5be1-934c-5c03355a14e1
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: e4ca0214-aaa4-5d0d-b626-baf8861824a5
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 04f4e9cb-27a5-5314-8bd9-365d3f873db0
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: bc19e6d8-914e-5671-8305-a1a312bf1c22
+    sources:
+    - paradedb
+  - doc_id: d85a23f7-3647-546f-9e27-48e853d54886
+    sources:
+    - paradedb
+  - doc_id: 8e0f4aee-3a00-5cd0-bab6-860f918ab410
+    sources:
+    - paradedb
+  - doc_id: 76681f15-3aea-5a52-85ef-32e992c43d69
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 75db1100-5f3f-5440-b0c8-396b8bff9ac4
+    sources:
+    - tiger
+  - doc_id: 5575d234-ffbb-58be-b1ce-b5759814cfb1
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 75eede891f28130f84d5d3b1e4476f83a75af281394e7a9cb929ba6befa0ec91
+    paradedb: 5998fb962063cd170452904838a70272e0ad149e424f516f53a14a4bc98881ae
+    pg-gin: 094c708112db4f617def6a6e2d20f5a8ec4a58b84c06ea570bafc20ac687a4fe
+    pg-gin-norm: ffe6ecd1467d19beaa916aaeb44f046f6139e96434344c4c4dbc762600b2a524
+    pg-noindex: 094c708112db4f617def6a6e2d20f5a8ec4a58b84c06ea570bafc20ac687a4fe
+    tiger: 54ab123f92f7014b4c50f747b114f646b6fa72310afa1c44afa27d6947b282f8
+- query_id: mf-student-loan-debt
+  query_text: student loan debt
+  query_desc: Articles about student loan debt
+  category: multi-field
+  docs:
+  - doc_id: 5d0d5d0d-f8fe-5e0e-9a63-ee79ba490c1c
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 0af6385a-f911-5b64-9fff-f73a6a142535
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 7f3027f0-232f-5c8e-b3c4-4d324d9e7993
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: ce2a5d9a-1693-5c9b-8f0f-9add2b94f12b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 2208fe71-b4d1-5a33-9303-88da19dfc5a0
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 9f0e2f12-8e3d-5ad8-bc45-ebada3d107f1
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 15b67887-1a58-50d1-b2a5-6a5526baa45b
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: dd3d2cf0-a539-5064-a7cb-68cb92b1c59c
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 88aaea15-7a45-5b2d-8e33-7d37a4f42053
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: ab36dcdf-8b99-5218-9c0b-4b2d57c0fceb
+    sources:
+    - paradedb
+  - doc_id: 9418ae72-68dc-502f-b9f7-f88e803c149e
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 1f8bdf69-7cab-5e1d-bddb-8edc3d09facc
+    sources:
+    - pg-gin-norm
+  - doc_id: 12a6bc5b-3dc4-5415-af6a-fe7b15318ad6
+    sources:
+    - pg-gin-norm
+  - doc_id: 0c5bc789-0c49-53c8-b2e2-6b4824789c1c
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 2404ac71130baeb2f38b92de936981dd915420a8323f3d1bf59b8509e58c6439
+    paradedb: 5e7e93da68c1ab6b3d6cad523b8980830c40ce230fe8719d68a81a5d8f6c11f6
+    pg-gin: f891cf7702a070ce76bee0890e97c15e70e4931268940303b0730cbab81bb09f
+    pg-gin-norm: 40dbed0700e7bd2da4d075102df49e91bce01f0fd06719efbfb8af0c4d82f346
+    pg-noindex: f891cf7702a070ce76bee0890e97c15e70e4931268940303b0730cbab81bb09f
+    tiger: 7a4f4287c25104a80aaf5f34a9e89ca2114274201f113a63cca9f38ce3a48b60
+- query_id: mf-minimum-wage-increase
+  query_text: minimum wage increase
+  query_desc: Articles about minimum wage increases
+  category: multi-field
+  docs:
+  - doc_id: 5c755ea9-98af-5a6d-ac2e-2a0239d70cf5
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 4cc34c53-9112-56d0-82f9-6906405c6be2
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 512f3779-6613-53a4-8726-b067c1e58eb7
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: ed91a632-8cea-5247-85e4-5a1c0cadc38e
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 854f31a3-4bc8-59df-93f0-a828f6bc3c16
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 7aeb96e4-1482-5b04-8fc9-118b7a4020f2
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: e8fd3387-d6da-59fd-a4e2-739d0da8c653
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 8b92d35c-f602-5ecd-8523-57ef7c15d29b
+    sources:
+    - paradedb
+  - doc_id: b6affe3b-38c1-57a4-a6d4-f1fd88491f5d
+    sources:
+    - paradedb
+  - doc_id: 2824c50a-b7f0-56f4-9841-e65fe0f68854
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 39d62583-0262-5cd4-9a33-add6f951eb08
+    sources:
+    - pg-gin-norm
+    - tiger
+  - doc_id: 76ea51d2-7ed2-5dba-bc31-6c538a163f2a
+    sources:
+    - pg-gin-norm
+  - doc_id: 04102a5a-7aa2-5fc4-a0f3-c51fa61006a9
+    sources:
+    - pg-gin-norm
+  - doc_id: 94b88e95-5393-513f-8969-282188e8c102
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: 90bef1bde585eefe9180ebb24da6189fa50b19dd423cff557d05c7524bd974ff
+    paradedb: 2c9daa99f82b3ac8f4c809b7d83854f9b07facfb5cb0aa078089f20163884d69
+    pg-gin: f41e7d10ae8150db8afbef71db1fac60ae82b0ce47e746f97b1526626417d0f9
+    pg-gin-norm: ac94bb11815c972a59c63a2a2d32683b0b922a9989a6c803e10b8a19d1bb8223
+    pg-noindex: f41e7d10ae8150db8afbef71db1fac60ae82b0ce47e746f97b1526626417d0f9
+    tiger: de97b156b238cea39a8a62ede0dba7380798d300f529c1b7a165a27c99b407d3
+- query_id: mf-iran-nuclear-deal
+  query_text: iran nuclear deal
+  query_desc: Articles about the Iran nuclear deal
+  category: multi-field
+  docs:
+  - doc_id: 2efb8f50-becd-5077-8461-ec1326fc7b3b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 23ba1bb2-2723-5a16-a28f-3f7f09e6704c
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 460a657c-b957-5bbf-ad0e-a0407f0b5d54
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+  - doc_id: 16ec3b82-2b43-5d9c-8bc6-3c474eeb4465
+    sources:
+    - paradedb
+  - doc_id: ce80a71c-4da1-5bd1-82d8-1f54f4d69479
+    sources:
+    - paradedb
+  - doc_id: 96a7ef96-49a3-57fa-889f-9db9f0dda9e5
+    sources:
+    - paradedb
+  - doc_id: 73fedf18-80ee-5155-b8cc-7d96083c524f
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 14f6e811-fa3a-516b-903c-f17ac170e8b3
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 76c5caa5-44c3-5dcf-a714-5cd4988b4934
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 6351831f-d4ba-5907-9f3e-80c116045888
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 8a1b0b36-7733-5568-a23d-2eebfcb3c917
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 7bcf4388-01c3-5c95-bc9d-4a5ca769d64f
+    sources:
+    - pg-gin-norm
+  - doc_id: 915e6c66-1ebb-5e70-bf77-ea9f22f446ca
+    sources:
+    - pg-gin-norm
+  - doc_id: c5d30516-bac2-522a-8909-a5c4d3dc9b6a
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: a3979779285844a5798561a89481854c87b30efacfc8d93e8221823d2c00d6f0
+    paradedb: d48d994d25d466b98729550527962d8a859be1ed5647e2596dded9d07039cc51
+    pg-gin: f7cfe061703599fc1d3391c3cfd53d95bd11b9d264470328ae71623f971ce6de
+    pg-gin-norm: 44166f3994538145672d49dc926188bc8aa861feca127ff2991e79d4bd407f13
+    pg-noindex: f7cfe061703599fc1d3391c3cfd53d95bd11b9d264470328ae71623f971ce6de
+    tiger: 76c27634a864742732eaa33ef9e9ca4e19a2b5f2979b61fe16b39f932b5e0a18
+- query_id: mf-housing-market-prices
+  query_text: housing market prices
+  query_desc: Articles about housing market prices
+  category: multi-field
+  docs:
+  - doc_id: f420fd07-a050-54b4-9868-8bc963dddbed
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: f4b3d6a0-8ca4-5f6f-b3b8-85cccb0e7f70
+    sources:
+    - elasticsearch
+    - pg-gin-norm
+    - tiger
+  - doc_id: ec3973eb-696d-5787-bfa6-443f1fe3e50d
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 8e6a4096-0f43-5b3f-a8c3-e14e0f3d6e42
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 87f9ec37-24d6-5809-adce-8b4de9c779c4
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: f006c565-ff5a-5c70-bd70-f9f1ad25aa5e
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: 07cb97bb-8a32-5a22-b9e4-0a8cb84e635b
+    sources:
+    - paradedb
+  - doc_id: faab87ad-ded4-5c98-ba36-5ddfcaff15a1
+    sources:
+    - paradedb
+  - doc_id: 43e9c7cd-7099-5429-8213-3787c3b95cfb
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 5e7a80ff-970f-5576-a8f7-5d758199137e
+    sources:
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+  - doc_id: fed31689-16ae-57ce-a51f-2056bda80809
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 87cc5e9a-f75f-5810-8a3f-c8d8743be21d
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 52245403-1f95-5245-9fb4-d43b734675d7
+    sources:
+    - pg-gin-norm
+  - doc_id: 213ba011-0c97-5b5a-87ef-481e7c07faa4
+    sources:
+    - pg-gin-norm
+    - tiger
+  request_digests:
+    elasticsearch: 7cd0baf697c86a25577925439c06e3b0a9055bc45606460ffa0fe757dbc0dd57
+    paradedb: c7179b13fb8dd0ebfbaf964de41de0249cf37fc71b4259223d335c0b90524e80
+    pg-gin: 38251b068e5fa33f2e0656e545ac21cd4bd44cf1bed36970defd0f57ea36b7df
+    pg-gin-norm: 9deb139710e04ccd84610197038f56b4b36411852d8f56ba2e4463fb87641374
+    pg-noindex: 38251b068e5fa33f2e0656e545ac21cd4bd44cf1bed36970defd0f57ea36b7df
+    tiger: fa6f702956d883015f30d73bfcedacad30562e6620eed56f0cc55458803e127a
+- query_id: title-self-driving
+  query_text: self-driving
+  query_desc: Articles whose title is about self-driving vehicles
+  category: single-field
+  docs:
+  - doc_id: 00895fa2-5262-51ec-a813-783245ad8b4a
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 06429e34-e537-5eaa-879a-7c65f4f8e106
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 31f2eee6-a75d-572a-84eb-c4157dea04fe
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 60a73a7a-c6e2-5c7f-965c-f3e0ebc7b9c6
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 888f2c06-bd22-57dd-8d64-b25bfa374bcb
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: a8baa809-c7b0-5a6e-a18a-719aa061df15
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 13a95dbc-5e16-589d-84cb-83d8e7c8d284
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 14b081b9-d3fb-5cee-814d-3832ef8e5f45
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 2fbd7c93-2cca-588b-9763-7be2a380942e
+    sources:
+    - paradedb
+  - doc_id: 02cba933-b00c-5420-a7c6-f769cb5ca5c0
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 037ec0eb-ac04-5c70-beec-cc2ff38004ac
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 07b1c456-ca8a-50f5-95f8-76337ea8f46d
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 0f583c04-8272-5d47-9ae4-e691605f4f29
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 1129d744-3bfa-5ba7-9ab0-70692ba0e777
+    sources:
+    - pg-gin
+    - pg-noindex
+  request_digests:
+    elasticsearch: d75c8644bfe0a73795d9c7aa1d5e9d85d6b6a9483257c3e8805e5b87d1059bc0
+    paradedb: ac037649a08553c3bde207d3d07c8411cd696ef51e0eb469ed39b30332b56a18
+    pg-gin: c20df149b7b339219b794e8d3d635b3709b34bea7a39738f69000d57682b16ba
+    pg-gin-norm: c7f60da85c9abbe04c1f8a61ca4d4edccf5aea9507369897b3929ea46a8ade27
+    pg-noindex: c20df149b7b339219b794e8d3d635b3709b34bea7a39738f69000d57682b16ba
+    tiger: 51e37fc6e4c0a2a0ff5be8cd12dd5a98911536339c8acd0c1ecb8077fe979303
+- query_id: title-premier-league
+  query_text: premier league
+  query_desc: Articles whose title is about the Premier League
+  category: single-field
+  docs:
+  - doc_id: 0f0a383a-2bc8-5c59-b3d5-5aa696bd7c6d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 2fd71017-e3a7-547d-9669-3d292f529561
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 38942ed4-86f4-5844-880a-c49ff8858f6f
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: d94b0b4b-5672-5013-be8f-9650c299919b
+    sources:
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 33d16e47-8923-5475-a273-0ad9e9d34fda
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 686fd443-f115-59c2-9aeb-a3c0f309be20
+    sources:
+    - pg-gin
+    - pg-noindex
+    - tiger
+  - doc_id: 2e0b5a03-9ccb-5d4e-8515-aaa609d5731a
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: fbec468b-021b-50e6-9a5f-9cad3d6dc7ef
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 9f4fe4d7-1fae-50c6-be9e-12090596d72b
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 646bc032-638b-525c-8dca-292612fc240c
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 03f48980-047b-555a-bbab-aab56b48680c
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 058fca26-4c7e-5440-8ffd-9708a173e727
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 07cb0a84-8761-559c-b059-94a80077b384
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 08439cd7-caa1-534c-8a3e-cc9c5ae2097a
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 459cd4ce-abc2-561d-9716-47581320035e
+    sources:
+    - pg-gin-norm
+    - tiger
+  request_digests:
+    elasticsearch: d3ad85a164e647c449b51c40da4cb0d662f19ba791f452447796dcddc4543ce1
+    paradedb: 8756472f5ab68cd1c0368695938487e255b71e636c7b1fd941403a88ea40b6c5
+    pg-gin: 1973fdd0a9f92b79dbd57788eb11744f5cb139ba92e3c7e7fe953a50b0abc71e
+    pg-gin-norm: 67d412e7c5fd5682abdfc5ae8e714f999e6aeb8eabaeaf1b00c70148ba8df2bd
+    pg-noindex: 1973fdd0a9f92b79dbd57788eb11744f5cb139ba92e3c7e7fe953a50b0abc71e
+    tiger: e922931622dc3e2e214c8ec622fb0f32cecda30f96d2372d923867a39b2310e5
+- query_id: title-super-bowl
+  query_text: super bowl
+  query_desc: Articles whose title is about the Super Bowl
+  category: single-field
+  docs:
+  - doc_id: 70f10f66-7a81-55d9-a6eb-f39d378bec67
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-norm
+    - pg-noindex
+    - tiger
+  - doc_id: 6005617a-a400-566f-9801-2225a2e44574
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 67c861c9-1372-599d-9876-85e49d935b9e
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: 6855b9e9-58e4-560b-8807-f848fcef87d0
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 8d87d210-2596-5026-8a2f-18247e67b870
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 9c9dd4c6-c886-50ce-b128-9b3d5a85642c
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 841d878f-a38c-5945-838e-7618556bf807
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-noindex
+  - doc_id: 14ac6818-e4a2-5276-9181-68fcde2d1eae
+    sources:
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 21171d94-8ef0-5442-90a9-5a51826114ed
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 4128ffc0-d5ca-5c5c-a097-d73e6711653f
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 75d10aca-7f43-52a9-9233-ae724bde3fb2
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 0aa85573-c623-538e-81f5-1f4400f70ce2
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 00b061ba-644c-5735-beee-73310b071543
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: cc7a00ad-b63f-5e39-ba6f-62e951787136
+    sources:
+    - pg-gin-norm
+  request_digests:
+    elasticsearch: a135ec35555e2d2f1379ce68699039cb36f641756a42e323b0a2e5385aafa36e
+    paradedb: 20a7375de2259841de189202bd3b1103e7e413d599da02cb9f0a97bacbf7cff4
+    pg-gin: c04e0c3310cf613396b012528e92c7ecd0fb7a74854b1aad64c3ac5c46b7f3cf
+    pg-gin-norm: 52f25e4c7f178d48a0c1fd2c0233719f513b5402d76e42281d33c573f76c5e22
+    pg-noindex: c04e0c3310cf613396b012528e92c7ecd0fb7a74854b1aad64c3ac5c46b7f3cf
+    tiger: 85ace5cb588b672e775d37eaff3a238817ea5ad0a751669936a0ef3c2da8eec3
+- query_id: title-wildfire
+  query_text: wildfire
+  query_desc: Articles whose title is about a wildfire
+  category: single-field
+  docs:
+  - doc_id: b6467eb8-a168-5b96-b9c3-4b086fd5287b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 16cbc374-9fdc-5c09-a8da-9d7201433fee
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: f01d9d3a-c7b2-5df1-bd4a-95ae23c3bc97
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 24071d95-5d8a-5b82-9d94-5feae02fc762
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: b43dc785-3a34-5822-a261-455ad1a9642d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: cc92e131-281d-580b-86a6-5a2e723c193d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin-norm
+    - tiger
+  - doc_id: 004e67e1-e72f-5253-8961-cb94007234ea
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 04058790-e8d7-5117-b431-f83552a14bf2
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 04711198-7bd1-5711-827d-69c47078b291
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 04f7ebdb-efc8-5a69-b982-110b585a2abf
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 09fc00ce-d1c5-550f-a459-eecdcac0fec5
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 0acb37de-27c7-57b4-a392-31b2b026bd4c
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 0ce77611-a0fa-526e-aca1-6a1e8138e89a
+    sources:
+    - pg-gin
+    - pg-noindex
+  - doc_id: 15bd9306-9e8e-501d-9ec4-18d104f8c13e
+    sources:
+    - pg-gin
+    - pg-noindex
+  request_digests:
+    elasticsearch: bee7c2515dabdb81ddc14342645e591206446c31e04f187d001702632573add4
+    paradedb: 6e2fa3a378528822e438e32d913db1e6a0871a4548758b068eb4a9d22c4484b0
+    pg-gin: 0c4dc81c0738540bf4014fc6ac74a8340fe182ef4b108a8492f5c7dccf4e2146
+    pg-gin-norm: 22884e85b99814449a0f0ec54b5619815c2f86aa8e48a59e51a412fdc17cc6ed
+    pg-noindex: 0c4dc81c0738540bf4014fc6ac74a8340fe182ef4b108a8492f5c7dccf4e2146
+    tiger: 8d3a64159f25a904b7352db8746de1f306795c9062964546c6dda51252dc9506

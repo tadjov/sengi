@@ -1,0 +1,26 @@
+{
+  "bench_commit": "87a51001c92d442dc91119ad6cc4a01eac2fcf83",
+  "kappa_bootstrap_seed": 1,
+  "inputs": {
+    "tracks/cc-news/fts/trec/annotations.claude-cli.yaml": "sha256:21e201107033cc7e392b784f09cd2d5a1fea364aa647d0f23f824fd1188fdd90",
+    "tracks/cc-news/fts/trec/cross-judge/pool-sample.yaml": "sha256:8781465c6df15065e46c99e06cc71a53c8dfd216bbad5140e14f92560712e8b0",
+    "tracks/cc-news/fts/trec/cross-judge/annotations.sonnet-cli-repeat.yaml": "sha256:5fddb610d40d531803a20f7888a6d213bfc5c4363ccb4f8ea04db1dbbef0e107",
+    "tracks/cc-news/fts/trec/cross-judge/annotations.sonnet-api.yaml": "sha256:82bd2b707e08fa3385096a741755556d945443fe24c7a473de982daec8b28fac",
+    "tracks/cc-news/semantic-hybrid/trec/annotations.claude-cli.yaml": "sha256:c0d6d2e372390616ccfe224b14f7001246ebbc9d820b2b27ee9dc7ec7a00b2f7",
+    "tracks/cc-news/semantic-hybrid/trec/cross-judge/pool-sample.yaml": "sha256:3924e4095ae7d2bf97c37241a97db501172a3d9d0d2058d860229db54f819e02",
+    "tracks/cc-news/semantic-hybrid/trec/cross-judge/annotations.sonnet-cli-repeat.yaml": "sha256:8a993a4fcc8b26363125a460093eada65556de752ba488899addec9009986e79",
+    "tracks/cc-news/semantic-hybrid/trec/cross-judge/annotations.sonnet-api.yaml": "sha256:2eae75e5091182d873e66558e8ad116d0452b5f348543834a683ef3c05b73f5b",
+    "tracks/cc-news/fuzzy/trec/annotations.claude-cli.yaml": "sha256:6d1438d99668360455e8511f5e33ff9cb4572015b89ef5ca6b059ebabc0985e6",
+    "tracks/cc-news/fuzzy/trec/cross-judge/pool-sample.yaml": "sha256:c0f31458df4fc19416686a05ab2bbc62c595d3d6a539a5387b3b28b79bf8ea7c",
+    "tracks/cc-news/fuzzy/trec/cross-judge/annotations.sonnet-cli-repeat.yaml": "sha256:cfed9e6f2eb42ee6b8c5f4f864443fe8754db7e236664ff831d5f128a9390060",
+    "tracks/cc-news/fuzzy/trec/cross-judge/annotations.sonnet-api.yaml": "sha256:f57462328418343479110c2e57b1a2a8e5096bd07c188b85ea5bbfda9c5c03d9"
+  },
+  "outputs": {
+    "experiments/judge-route/out/fts.json": "sha256:f28f62a3a9b9794d76b588d70c9e04f8655e836adf41cfe059e1f28969aa8356",
+    "experiments/judge-route/out/fts.txt": "sha256:4f24cb0268b39a179f2d047f5e2d4a073b89e31be5b7ee16a768e638c01c6757",
+    "experiments/judge-route/out/fuzzy.json": "sha256:979363df7c8f4c7432994ab7b2ba9430147243c3e45da34cb384130a5b85d2e2",
+    "experiments/judge-route/out/fuzzy.txt": "sha256:b8bd8f7f75a99fa522f60f2c19f22017db08d5e62832825f2746bc851e7b1f6b",
+    "experiments/judge-route/out/semantic-hybrid.json": "sha256:ad508f7bf2b3344cc3faa1f859a67a20e8b802e0ed77799b69134c949688ea62",
+    "experiments/judge-route/out/semantic-hybrid.txt": "sha256:11da21cde18f96d65abff93467f05e2e8d1eed3ab688864e8fe229812481c761"
+  }
+}

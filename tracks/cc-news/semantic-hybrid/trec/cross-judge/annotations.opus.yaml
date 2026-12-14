@@ -1,0 +1,987 @@
+schema_version: 1
+meta:
+    run_id: 2026-11-28T08-40-56-judge-95d507
+    tool: bench/1.0.0
+    generated_at: 2026-11-28T08:40:56.34144Z
+    judge:
+        strategy: llm
+        provider: claude-cli
+        model: claude-opus-5-5
+        prompt_version: v4
+        effort: low
+        max_output_tokens: 16000
+        invocation: claude --version 2.1.332 (Claude Code); CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1 CLAUDE_CODE_MAX_OUTPUT_TOKENS=<max-output-tokens> claude -p --safe-mode --setting-sources "" --strict-mcp-config --tools "" --disable-slash-commands --no-session-persistence --output-format json --model claude-opus-5-5 --effort low --system-prompt <system-prompt>
+        gate_version: v1
+        content_runes: 12000
+    pool_ref: trec/cross-judge/pool-sample.yaml
+    pool_run_id: 2026-11-28T07-02-03-pool-17ff2f-xjudge-sample
+    graded_count: 451
+    unjudged_count: 0
+    relevance_scale:
+        - 0
+        - 1
+        - 2
+        - 3
+queries:
+    - query_id: kw-catalonia-referendum
+      docs:
+        - doc_id: 4b331f14-4d87-58d8-8aa5-e2143eaaa7cd
+          grade: 2
+        - doc_id: cfd57a89-cc0a-5c70-ba42-89b503a49d3b
+          grade: 2
+        - doc_id: f862bd64-8659-5302-83db-28ede5ff7f39
+          grade: 3
+        - doc_id: 24c53c5c-5a2e-5cc5-84a6-f397a39b897c
+          grade: 3
+        - doc_id: b46ab7c1-a33f-50a4-a351-d41800d482e1
+          grade: 2
+        - doc_id: 5514373a-445d-5688-80f5-4edea9a4a3f3
+          grade: 3
+        - doc_id: 99bcb976-d952-5dd7-8007-9edd23f3484d
+          grade: 2
+        - doc_id: 16c6ff68-f68a-5453-a344-621ad3bb7d84
+          grade: 3
+        - doc_id: efa03faf-d2d1-5b8f-aec6-02bfc2f01c03
+          grade: 2
+        - doc_id: f00a5f6d-d40e-5deb-9820-83879e1b536b
+          grade: 2
+        - doc_id: 8494b91a-b968-5cb2-874a-46fca4dfd29e
+          grade: 3
+        - doc_id: 47318bfa-9dd1-56ef-a68b-69d5a41f2745
+          grade: 1
+        - doc_id: c7c4534f-41ff-58e0-9338-a4396d7a1fd4
+          grade: 3
+        - doc_id: 3e1eb51d-6997-5893-ad48-bcca2d3643ac
+          grade: 2
+    - query_id: kw-rohingya-refugees
+      docs:
+        - doc_id: 68542644-a043-5d2f-99ca-7b43806074bd
+          grade: 3
+        - doc_id: ed338159-5011-57f8-9496-7da3d8d376cd
+          grade: 3
+        - doc_id: 0c7a40ce-25b9-5100-a186-d47dacedb994
+          grade: 3
+        - doc_id: f5a73744-39db-5178-a563-52ce0c6fc02d
+          grade: 3
+        - doc_id: e41c05db-6ae7-5f61-a4aa-9ee265915219
+          grade: 3
+        - doc_id: 1499c786-a1bc-5e5f-a130-0200911aaa19
+          grade: 3
+        - doc_id: e0172a98-187f-59f4-a9bc-46f8e9d6fd6a
+          grade: 3
+        - doc_id: 3796377d-b726-585f-bd75-7f4241f496a4
+          grade: 1
+        - doc_id: d59115a5-5c61-53e5-a652-77ca484f3d9a
+          grade: 2
+        - doc_id: a49dd7aa-32a2-5540-94fc-6698a6070811
+          grade: 3
+        - doc_id: 8263f09d-2b18-518d-9fa0-c0ea4609688b
+          grade: 0
+        - doc_id: af20e3af-031a-5839-80f0-265da55d9695
+          grade: 1
+        - doc_id: b0b77c94-abfa-5f6a-943a-db2b42c7fc85
+          grade: 3
+        - doc_id: 924e23d6-596c-51d8-8678-ac4628e74832
+          grade: 2
+    - query_id: kw-tax-reform-bill
+      docs:
+        - doc_id: d833be48-50a7-5fb1-b7e5-de47c4b00553
+          grade: 3
+        - doc_id: d73a41ec-79f0-5e2d-821a-64f93749f9f1
+          grade: 3
+        - doc_id: dad42700-3317-5f2b-bf47-c89a3f81b8dd
+          grade: 0
+        - doc_id: 895648ad-1842-5c3b-a021-85edbdbabbe3
+          grade: 3
+        - doc_id: 1f4ff25d-6caf-5844-b380-960e278a6f66
+          grade: 1
+        - doc_id: 3b8c336e-149b-5ec0-9d73-a7e12c0830b1
+          grade: 2
+        - doc_id: 729231c2-3212-5686-b86d-e3de806a079c
+          grade: 0
+        - doc_id: e5d1f15f-ff99-5c26-9881-8c1b1bb3fbfa
+          grade: 3
+        - doc_id: 877013c5-f6b0-519b-bdee-c617ecd5d3e6
+          grade: 2
+        - doc_id: 46a6b8c7-aacc-586c-9711-9283f0e56761
+          grade: 2
+        - doc_id: 568ab6e2-ca04-5efe-9424-baf75ece121f
+          grade: 2
+        - doc_id: ad858d42-b2b8-526c-a1ab-5fb5f9d27717
+          grade: 2
+        - doc_id: 9074f82d-eb59-5aea-8225-6e27ccca6179
+          grade: 0
+        - doc_id: d98f3f84-a0f7-5e5f-a37d-35f109b54c6a
+          grade: 2
+        - doc_id: e920f3af-4388-5c5b-b988-b7ab5019f401
+          grade: 0
+        - doc_id: 382d3636-8464-5b28-8442-4bcc7b21a757
+          grade: 3
+    - query_id: kw-parkland-shooting
+      docs:
+        - doc_id: 27cda165-fabd-5d8d-aa3c-981ba1c51296
+          grade: 2
+        - doc_id: 941264cb-a6e1-51a8-b4c5-b56f336c95a7
+          grade: 3
+        - doc_id: 923877d6-2ce4-5b42-9163-96720961a627
+          grade: 3
+        - doc_id: b33432ee-8218-5786-b899-87fc5822a0b9
+          grade: 2
+        - doc_id: af4ba08d-00b7-59dd-8d6e-7b630d95cffd
+          grade: 2
+        - doc_id: 24816241-5090-5929-975f-8f6f67951f40
+          grade: 3
+        - doc_id: 578c2dc2-d6c3-5d70-b1ec-76bad479be9d
+          grade: 3
+        - doc_id: c6a46875-a1ed-5232-ae34-e5344093fafb
+          grade: 1
+        - doc_id: b3e6198d-b203-5e7b-80ee-7a50f03c27da
+          grade: 3
+        - doc_id: fcac1ce6-b14b-5b0e-bf98-89f8ab5df2c4
+          grade: 2
+        - doc_id: 423a53e4-d100-5634-b5fd-fe0a6b9dd6a5
+          grade: 2
+        - doc_id: 4d65b2fc-424b-50a1-beee-3523a1677db1
+          grade: 1
+        - doc_id: 04ab8349-3ef9-5fe7-9467-a57780428451
+          grade: 2
+        - doc_id: 73f80797-fcb7-5a9c-81ec-e899b82ea8c6
+          grade: 2
+    - query_id: kw-royal-wedding
+      docs:
+        - doc_id: 22af3ab5-f267-5b1b-93a8-afa7be12908b
+          grade: 2
+        - doc_id: 0bea82fa-b197-51f4-b954-168fe9ced733
+          grade: 0
+        - doc_id: d7640fbc-1f25-5b63-bf89-a0c0ba74f72e
+          grade: 2
+        - doc_id: 48b2efc3-32b6-5796-bcd3-f389616a0974
+          grade: 0
+        - doc_id: eb9c9c74-e898-5a4b-9a74-f243e4719cb8
+          grade: 1
+        - doc_id: cf144292-d76f-5688-812d-e25e6292b667
+          grade: 3
+        - doc_id: aeaf6739-931c-5f76-b780-e2d825cc5ecf
+          grade: 2
+        - doc_id: ecac3482-c71d-521c-a33a-e2edb0befcfc
+          grade: 1
+        - doc_id: 9f56636e-b433-5fef-889d-27cafc360d2c
+          grade: 1
+        - doc_id: 3838c56e-858b-5fa8-b30b-f6959769faf6
+          grade: 2
+        - doc_id: 1c2fc3e6-38fa-5f55-8419-42851db96fc6
+          grade: 3
+        - doc_id: 14e6a3c2-8ff6-51bb-819c-1efa518c54ab
+          grade: 1
+        - doc_id: beb2a2d3-ac1f-5ab6-998d-a790129af57f
+          grade: 1
+        - doc_id: a071f607-3683-5145-b1c2-f245ae281ecc
+          grade: 3
+        - doc_id: de9c9026-dc12-565d-8952-f53eadcfb2c8
+          grade: 3
+        - doc_id: 8a1bea2f-d03d-5e8b-b66f-6fc23efd700d
+          grade: 1
+    - query_id: kw-world-cup-russia
+      docs:
+        - doc_id: 35eb650e-17a5-5662-b1e1-6061dff2a26a
+          grade: 0
+        - doc_id: 8f3e6900-6864-5a7d-a863-f396e6338d31
+          grade: 2
+        - doc_id: a261ae1b-2020-524b-a1f5-93f259d4adfb
+          grade: 3
+        - doc_id: 27c0c68e-7866-5e79-b8c3-ed8673852c4e
+          grade: 3
+        - doc_id: 0c6cb1bd-8357-518d-9a07-329e1b8865a9
+          grade: 2
+        - doc_id: d57504ec-c792-5b33-a40c-34cedd129c51
+          grade: 1
+        - doc_id: 1508fdf3-10a9-59a5-9a8d-f03d00555c56
+          grade: 3
+        - doc_id: 847b9390-b3b4-5258-b480-9ddc2270836a
+          grade: 1
+        - doc_id: ba4c0783-99ea-5e21-a24e-d21a0bd2d652
+          grade: 1
+        - doc_id: af100a98-68ba-597c-90e6-9f0a0e14cf99
+          grade: 3
+        - doc_id: 88b37044-9a41-5916-9b96-a722880bbad8
+          grade: 1
+        - doc_id: 5fdf9d0a-f06b-559e-9b23-a71b82ff438c
+          grade: 3
+        - doc_id: 1a7321ff-4cd0-5344-9d00-27f4d6f6f188
+          grade: 2
+        - doc_id: cb86e47e-1a5c-566e-bf65-41bf27fd9bba
+          grade: 2
+    - query_id: kw-trump-kim-summit
+      docs:
+        - doc_id: 3687b211-c740-53fb-81b8-be8f53f64d0e
+          grade: 2
+        - doc_id: b809fa6d-9add-5118-b08f-ea1825d1432b
+          grade: 3
+        - doc_id: aa239edf-3f82-5b7e-b7dd-cdaf0323772a
+          grade: 2
+        - doc_id: 6f33d2c9-30f6-5846-acb7-bc9909751a6c
+          grade: 0
+        - doc_id: 8d401b96-ade1-57af-9b3f-dce883b66080
+          grade: 1
+        - doc_id: 90e5623e-266d-56fb-9159-51cc2d825310
+          grade: 1
+        - doc_id: ab473f4c-5e3e-5586-abd2-62861761eed8
+          grade: 1
+        - doc_id: 1f193a3d-2658-526f-93dd-0109f6425567
+          grade: 1
+        - doc_id: f23a17a4-168c-5d0b-95e9-125724177786
+          grade: 0
+        - doc_id: 3e084693-62fb-53e4-b324-a22a85449dd9
+          grade: 3
+        - doc_id: bf146470-9326-5e16-b004-e598893bab8d
+          grade: 2
+        - doc_id: f668e759-3711-5515-83b6-77f0d078d4e9
+          grade: 2
+        - doc_id: 8faef488-2f35-5377-8d7b-2f9cc6eabd84
+          grade: 3
+        - doc_id: 8a165ef7-06c0-5520-99c7-a6efa68d90c1
+          grade: 3
+    - query_id: kw-amazon-hq2
+      docs:
+        - doc_id: 1a0dff75-2d3f-5d53-970b-cb18bd824aa4
+          grade: 2
+        - doc_id: 70245d93-3afa-5236-ae40-4c59a4bfd75e
+          grade: 3
+        - doc_id: 486d7624-827e-52a7-bb58-638680e9b096
+          grade: 3
+        - doc_id: 6e47aa21-c465-53c1-9a69-a38fdd7b00dd
+          grade: 2
+        - doc_id: aa46c8e5-bc94-5c14-a022-c2b5da36adb1
+          grade: 2
+        - doc_id: 6bbb0826-399e-516f-accf-2b33175f7fb8
+          grade: 1
+        - doc_id: ec918966-147b-59af-8ff8-db3f2cfb2c63
+          grade: 1
+        - doc_id: 09ded91c-5e4f-5a80-a228-25cd398d3af1
+          grade: 0
+        - doc_id: bb3dec59-3bb5-5b36-a715-1bac7eaab837
+          grade: 3
+        - doc_id: aa421cde-3ced-5bcd-b557-6dfddc5b24dc
+          grade: 2
+        - doc_id: c49f2149-6f9c-56b6-880f-5688ca083c67
+          grade: 1
+        - doc_id: 40d80d01-ac9f-5d1c-b83a-c2fc8689fb59
+          grade: 0
+        - doc_id: c62c08bb-d079-5006-8b20-4919ec3c3325
+          grade: 0
+        - doc_id: 49be6270-c148-580f-86aa-9bdf999cae1e
+          grade: 2
+        - doc_id: bca900df-5041-55e5-beed-bfc27b5d15a3
+          grade: 0
+        - doc_id: 812c84bf-6c80-588c-b8d6-e1498c5a2c21
+          grade: 2
+    - query_id: kw-hawaii-missile-alert
+      docs:
+        - doc_id: 9baeb7d7-5876-59a4-9bc8-8c30c40add87
+          grade: 3
+        - doc_id: 0b3cd4ab-9db9-557a-821d-30110f4f1474
+          grade: 3
+        - doc_id: 6ec0f570-827f-5e74-b281-ae0fe09ff0ae
+          grade: 3
+        - doc_id: a61564a0-232b-5930-912d-65ec8b11f69d
+          grade: 3
+        - doc_id: 2ce9dbdf-e8e9-5d35-822d-24647acdd153
+          grade: 3
+        - doc_id: 43dc2ed8-2f6d-5b28-bc09-a75f04b408f1
+          grade: 3
+        - doc_id: 0c10d340-8d96-5502-803a-7bcad88276d5
+          grade: 3
+        - doc_id: 54761184-7940-542e-b8fd-32c2a9bbe845
+          grade: 3
+        - doc_id: 55b99e61-f1d4-562b-a9ca-52f7e2972e5d
+          grade: 3
+        - doc_id: 5d13d117-6bdc-5b2a-b72c-f52664deea07
+          grade: 3
+        - doc_id: 9f1b1e33-b856-5d24-a4b0-74c1c4b8afef
+          grade: 3
+        - doc_id: 412920fe-ba22-53ec-b9e7-52d51d658d18
+          grade: 3
+        - doc_id: 985ca669-c18d-590c-b2f9-f363496f7b56
+          grade: 3
+        - doc_id: 9c60eb50-a542-5144-a2f4-5aa7d1a10db1
+          grade: 3
+    - query_id: kw-weinstein-allegations
+      docs:
+        - doc_id: 7503dcf9-790a-59ce-8e54-661725040b9e
+          grade: 3
+        - doc_id: 0c271e76-b748-558e-8989-c24618015e8f
+          grade: 3
+        - doc_id: 86ba3c06-9403-5db2-8f57-9c85792878e3
+          grade: 3
+        - doc_id: 0f3d6d06-c4e4-5dad-8e45-b1da54066d58
+          grade: 3
+        - doc_id: 82b58d95-1f83-5193-a3df-924b9422471f
+          grade: 2
+        - doc_id: 8b771148-e467-5ecf-9ef1-f83c96e61431
+          grade: 2
+        - doc_id: 0b337952-3020-535a-aba1-08af1b0ce847
+          grade: 3
+        - doc_id: fc1b6baa-600b-59f1-b089-92af33db6d9f
+          grade: 2
+        - doc_id: 8ac7f54b-dc0f-54d8-b1c5-e421391eca12
+          grade: 3
+        - doc_id: 1124150a-90b3-50bc-83ff-7956e256f6fd
+          grade: 3
+        - doc_id: a9c73992-0b7f-507d-905d-f38b825306e7
+          grade: 3
+        - doc_id: 0b1bcd9d-1bba-55de-a91a-7e8a5b037637
+          grade: 3
+        - doc_id: 76d1a59c-d0e1-55b7-82e8-93ce7d135965
+          grade: 3
+        - doc_id: 7babe850-a8a5-5e41-8711-3491c9636d1c
+          grade: 3
+    - query_id: q-thai-cave-boys
+      docs:
+        - doc_id: 99c408a1-5645-5c13-a2d0-1c76dfc4b700
+          grade: 3
+        - doc_id: 27d225d5-a5f9-527d-a962-e05224e706fe
+          grade: 3
+        - doc_id: cbbea057-d68f-5bea-a255-fecda03b333c
+          grade: 2
+        - doc_id: 51c1705a-2b2c-505e-8df9-77a9aebc6e71
+          grade: 1
+        - doc_id: 0e2b6a8b-b458-53fc-93f2-7b6779297d0d
+          grade: 1
+        - doc_id: 1df8d6c2-ea61-5d03-b551-72a4fd330325
+          grade: 1
+        - doc_id: 7ebac314-71fa-51e1-a5ea-bf57d26e5fbd
+          grade: 1
+        - doc_id: f7c06f83-69ec-5b89-9f33-a9e92c27525e
+          grade: 3
+        - doc_id: 89e2859f-5834-5b22-a9f0-a362c169b630
+          grade: 3
+        - doc_id: 7cb21b18-79af-5387-a148-95410daca3b4
+          grade: 2
+        - doc_id: 7ebcf6ad-8acd-5522-8e98-0b8f0719fcb5
+          grade: 3
+        - doc_id: ab8cd39d-de91-574b-9380-a15f00320929
+          grade: 2
+        - doc_id: daed2797-864b-5334-b3fd-a072a52ac3de
+          grade: 3
+        - doc_id: b3252a0e-dbc3-5151-a1c4-fd64462606cb
+          grade: 3
+    - query_id: q-bees-dying
+      docs:
+        - doc_id: 06285174-5234-54c0-bf5b-ae3cdfad0aee
+          grade: 1
+        - doc_id: 37004709-762d-56a6-8ecb-3c8c4509d560
+          grade: 1
+        - doc_id: 4767c67e-a48a-5460-b319-b1b0f8284b74
+          grade: 1
+        - doc_id: b77dfd5e-0b26-52ca-9102-cadcf6d993a5
+          grade: 1
+        - doc_id: c6b113f5-bdad-55e4-8ee0-e3602060209d
+          grade: 1
+        - doc_id: 54a02116-cca0-5477-8b31-fa89977b4215
+          grade: 3
+        - doc_id: f414fb15-9d44-52f5-bd39-616dc29eeff0
+          grade: 3
+        - doc_id: db485126-797d-5d03-a315-13489809b511
+          grade: 3
+        - doc_id: 4b83fbf1-b364-5dc5-8e49-56b115c29f28
+          grade: 2
+        - doc_id: 90c2ecb3-bbdc-58a5-af05-db701ae6161c
+          grade: 3
+        - doc_id: 19b6edcf-2132-58d8-bd7a-033cbeb06ff7
+          grade: 3
+        - doc_id: 08a1fbed-9fe5-5eae-9905-c2fdbaf25964
+          grade: 2
+        - doc_id: 2be1de6e-4cc2-51c4-b71b-a02d4238526a
+          grade: 0
+        - doc_id: 413dbefb-0012-5a18-9857-255950e88cdc
+          grade: 0
+        - doc_id: 692a70ce-3548-5b5d-8874-29c0d874da58
+          grade: 0
+    - query_id: q-tariffs-farmers
+      docs:
+        - doc_id: e67f7722-a091-5b94-8a2a-226f06a01046
+          grade: 2
+        - doc_id: 4c3a7e2d-4374-53f9-b2d1-5bda39a9cccf
+          grade: 2
+        - doc_id: 7a4ecaf6-e864-5536-a322-d19971596f2d
+          grade: 1
+        - doc_id: 7766ac0b-bf03-551e-8a3a-75b45a7da931
+          grade: 2
+        - doc_id: 87a6b0e1-7eba-5432-858c-e9721e8b0b4f
+          grade: 3
+        - doc_id: 4a522ff2-6407-5bab-aa7f-e0041d39d3e3
+          grade: 1
+        - doc_id: 59a25566-abe6-581a-91b2-902d1967b0ad
+          grade: 0
+        - doc_id: 3515f5f6-0749-5050-b84f-c542e8419463
+          grade: 3
+        - doc_id: 04c5bff1-b3cf-5b37-b9cc-32e071a4d76f
+          grade: 2
+        - doc_id: 99d655a3-3669-507c-a8cd-20fa3c401e2c
+          grade: 0
+        - doc_id: 685936ac-26ca-5921-9103-f7d2e0b47728
+          grade: 0
+        - doc_id: 7dca5eb4-b78b-5ac1-a972-7c1e69237a7f
+          grade: 0
+        - doc_id: b0db8c81-805c-5420-8b55-d8a65a7d8e23
+          grade: 2
+        - doc_id: 7035aec2-b84d-535d-8900-5d1c7042e9b1
+          grade: 1
+    - query_id: q-government-shutdown
+      docs:
+        - doc_id: 6521066d-9f1d-5e0a-bcb1-5b5377314a08
+          grade: 3
+        - doc_id: d8f8d4f9-9423-5f0c-8619-5cc731678502
+          grade: 1
+        - doc_id: cf8602f1-e02d-5c7e-b716-3b04c7625912
+          grade: 0
+        - doc_id: 06aef6d5-6849-572a-9587-c6fade6e3605
+          grade: 0
+        - doc_id: 6c3e4a8d-e268-535e-bc4b-49e09f1280cd
+          grade: 2
+        - doc_id: 0eedf0f1-affd-5406-b837-c7d8c598d1c2
+          grade: 2
+        - doc_id: ca67ed1e-5313-5e15-9057-c0f03ae2605b
+          grade: 2
+        - doc_id: 5539530e-3a6f-52de-ab67-4b4917af9c46
+          grade: 2
+        - doc_id: 57b16eca-3a8a-5149-9bce-1b0b03287a57
+          grade: 0
+        - doc_id: 10dca20c-f287-5937-8a3c-046c94acf13d
+          grade: 2
+        - doc_id: 9c21f969-2d0c-5c14-a89a-6ccff93aaa5a
+          grade: 2
+        - doc_id: 26862be0-1258-51f0-ad84-f3c7baa309be
+          grade: 1
+        - doc_id: c4cecf3b-d472-5cc3-90bd-a410aab36bd7
+          grade: 0
+        - doc_id: 874c4257-94e0-5c2f-81de-67336722ee99
+          grade: 0
+    - query_id: q-vaping-teens
+      docs:
+        - doc_id: ddb62f16-cd5f-5891-8ce1-6601f0acd3d0
+          grade: 0
+        - doc_id: f5596e32-67aa-585c-afb8-59ceb5816c60
+          grade: 3
+        - doc_id: b443f2c1-43de-57db-9150-b787f7910971
+          grade: 1
+        - doc_id: 27d7fe01-4013-59a3-83c9-e4bda077f399
+          grade: 3
+        - doc_id: 1fb1bbab-7f98-5194-9d18-98ec558d798e
+          grade: 1
+        - doc_id: fb6e4936-3d61-5dd9-955d-fa6dc4f233d6
+          grade: 2
+        - doc_id: 9973c8d8-6513-5c58-b5aa-593d5838a67c
+          grade: 2
+        - doc_id: efd1538c-adee-5d36-98ca-00e06508d519
+          grade: 3
+        - doc_id: 661f4e5b-d21c-513b-9b26-796bee83472a
+          grade: 2
+        - doc_id: b7d9d167-7e72-50e2-a21b-026a9316b3ad
+          grade: 3
+        - doc_id: 4ae93f01-b17a-58ff-9e77-efafe6339dac
+          grade: 2
+        - doc_id: aaaefb68-5ef4-5c6d-8f75-189836d69185
+          grade: 0
+        - doc_id: 27f218b7-a23f-59dc-ab1c-04124840e0b9
+          grade: 0
+        - doc_id: 48f66732-d845-504b-ab78-e5525d3c6eb3
+          grade: 0
+    - query_id: q-venezuela-economy
+      docs:
+        - doc_id: f6286953-10e0-5d01-859a-f7e053ad1708
+          grade: 1
+        - doc_id: eb19a0b3-7f94-5bed-8a3d-5675f73ad340
+          grade: 3
+        - doc_id: 102fd284-71c7-5e32-b633-aa81ad7a9768
+          grade: 1
+        - doc_id: b102a7a5-9427-539e-b8b5-3ee4e0745f6d
+          grade: 1
+        - doc_id: 73b88e0d-82cb-547c-b0fd-376627d79efd
+          grade: 2
+        - doc_id: fd770146-e5e9-50cb-bc30-38524decd999
+          grade: 2
+        - doc_id: a4f850e3-a791-5987-b1f1-93a6e62ad583
+          grade: 3
+        - doc_id: cb18edd4-b9d5-51b3-8752-a38f045ae8a2
+          grade: 0
+        - doc_id: ed24b24b-cb10-5f9a-8a0c-baba6067257c
+          grade: 2
+        - doc_id: feb21f98-b1d4-586d-8e75-76748115711e
+          grade: 0
+        - doc_id: acac5007-9369-531d-8f48-a57f981ce40d
+          grade: 0
+        - doc_id: aee46e73-3f00-5e44-8c74-5923c84b51df
+          grade: 1
+        - doc_id: 71887407-f33e-501c-b33c-d8704bb3f7b0
+          grade: 0
+        - doc_id: 67e499f8-e6a1-5dee-984f-2add806f41e2
+          grade: 2
+        - doc_id: 98a851dc-bea7-5cd4-8d06-0b04d3abe358
+          grade: 2
+    - query_id: q-electric-cars
+      docs:
+        - doc_id: 7ae190ef-b01f-550a-bf3e-0158461fe5dc
+          grade: 2
+        - doc_id: 22120586-7b5c-5d98-8f43-2a6384197777
+          grade: 1
+        - doc_id: e1b85595-3a93-5e15-b11a-e070ff3070ec
+          grade: 3
+        - doc_id: bd1fec07-f0cc-5fc5-a40b-eba4b3938cf1
+          grade: 3
+        - doc_id: a41f87a9-ef95-5cf4-ae44-3626ce8a3651
+          grade: 2
+        - doc_id: 7a4e6933-5ded-57ea-a6f5-614976c823b2
+          grade: 0
+        - doc_id: a9b405e5-2616-5f30-8407-bba05ee20e8d
+          grade: 1
+        - doc_id: 7d98666e-b577-5bb2-a9a5-186090d0b86a
+          grade: 3
+        - doc_id: 09f0d70b-7c73-53bb-a2a7-1559873f92bb
+          grade: 1
+        - doc_id: 54c3d688-6e8c-56c7-b923-ea6a4ae27b0b
+          grade: 0
+        - doc_id: 49f0cc15-c5b4-58da-ad9f-f76481c9a50d
+          grade: 0
+        - doc_id: 91132167-9dec-5dc0-a77b-a021d2aa4947
+          grade: 2
+        - doc_id: 2be0cf77-bc02-5551-b2de-d472b46f85e5
+          grade: 3
+        - doc_id: ab7c6abb-0e50-5f0d-869e-58df187494d2
+          grade: 2
+        - doc_id: c31ad1c2-bfb3-556a-b9c9-1123474670a1
+          grade: 0
+        - doc_id: b34d4f0c-d523-50c9-811b-61635964746d
+          grade: 2
+    - query_id: q-toys-r-us
+      docs:
+        - doc_id: a43d67aa-224d-568a-9a09-e258f29e8122
+          grade: 3
+        - doc_id: ceb6b6c2-1c26-5e90-9f9a-21c0ac8949d2
+          grade: 2
+        - doc_id: cfab2b89-461f-5ea9-8e60-3a70bdff15f8
+          grade: 1
+        - doc_id: b98728d3-582e-51a4-907f-06e19c807d85
+          grade: 1
+        - doc_id: 0e4a93ce-b951-5157-bccc-e4f83c49371c
+          grade: 0
+        - doc_id: 3546e103-ebf1-5d73-bf91-522c46fd78fc
+          grade: 3
+        - doc_id: 2fb62fed-d60d-52bf-8d33-8415445a8a77
+          grade: 2
+        - doc_id: cb574b60-e401-5d7a-bd73-9e7353d4a1ff
+          grade: 1
+        - doc_id: 952ee331-3892-5f34-92fd-d54f26cd77ce
+          grade: 1
+        - doc_id: 1e2906fe-c4e4-516c-b6d2-dd04e33cbaa5
+          grade: 2
+        - doc_id: 9f608328-34b6-5e6e-aed6-e3fffce6521c
+          grade: 3
+        - doc_id: 33f44eb3-f3f9-57ac-a11d-7f45a6a5d68e
+          grade: 1
+        - doc_id: af4c5d66-4e8d-51b7-ae91-e1df55115e5d
+          grade: 3
+        - doc_id: 059c23ba-db74-5c26-9a6f-13499850564b
+          grade: 1
+        - doc_id: 7a1e8eb2-b8d0-5347-9226-9c669debc7e7
+          grade: 0
+    - query_id: q-irish-border
+      docs:
+        - doc_id: b2f98c33-f886-520a-b3be-1a012db31812
+          grade: 1
+        - doc_id: 5ca47b0c-fe36-59ae-b69d-8298f10ca542
+          grade: 3
+        - doc_id: bda6a274-26c9-5d26-b467-da319548916f
+          grade: 2
+        - doc_id: f6ba7252-316b-5f4e-9297-d15666509a4e
+          grade: 2
+        - doc_id: f4a16d0c-e320-5652-a740-fc659ef60967
+          grade: 3
+        - doc_id: 00e4a6b2-7c19-598b-8929-559d4543d37a
+          grade: 1
+        - doc_id: 80fdde28-6612-59c5-97dd-6e9a90240f3a
+          grade: 2
+        - doc_id: 63e9ba55-a6c9-5795-8770-1a7b830b33bd
+          grade: 3
+        - doc_id: bb90e015-c2b5-5f13-b7f8-0e8a825d8c2b
+          grade: 0
+        - doc_id: 18aa8b45-2f83-5668-b2be-ac4dcd6ef561
+          grade: 0
+        - doc_id: 4f121fa6-14be-5ab6-ae86-4986dda11585
+          grade: 3
+        - doc_id: 96b07d38-d4b9-527b-aebb-2b4313ccbd1b
+          grade: 1
+        - doc_id: 9d75f4c4-2d7a-5bf9-a45a-f6162efb824e
+          grade: 2
+        - doc_id: cc117bf7-e249-5f2b-b311-b36ab0f8b539
+          grade: 0
+        - doc_id: 2bf7e818-7da1-5ab8-8b35-75e211ddee4b
+          grade: 1
+        - doc_id: 6d66ac08-ee87-5cb2-bb4c-7f943c599c28
+          grade: 1
+    - query_id: q-crispr-embryos
+      docs:
+        - doc_id: 549e3539-4d8b-5d6e-822d-f037e56e98aa
+          grade: 3
+        - doc_id: 276316dc-fce4-50d8-a780-55240a5764b4
+          grade: 2
+        - doc_id: 7bc1941b-be7a-5390-96c9-f41d6cc2dc4f
+          grade: 1
+        - doc_id: 066ad938-f130-5d46-9408-eab15fcfc75a
+          grade: 3
+        - doc_id: e4a3b452-7c8d-5995-8d98-ffd2d2e5e9f0
+          grade: 3
+        - doc_id: 3db931e1-7106-5b1b-9d28-601bc7b64ac3
+          grade: 3
+        - doc_id: 1abbaa93-2980-5e55-a3e5-7d24c13739e3
+          grade: 3
+        - doc_id: 7785fdfd-596e-5b60-8b78-eb6235fd34b1
+          grade: 0
+        - doc_id: 72f20d4c-e34d-5ada-9594-3c786f81b58a
+          grade: 0
+        - doc_id: 2b075b9d-80f2-5a5d-b332-b2d47dbe8184
+          grade: 2
+        - doc_id: 1d058ba8-a6d7-5831-bfbd-43cdeb7a7d67
+          grade: 1
+        - doc_id: d0f225d7-f01b-5756-afce-1c750838c559
+          grade: 2
+        - doc_id: 5da9bf9b-8572-5901-8964-c64b68de831b
+          grade: 1
+        - doc_id: b72dd357-4f33-58bd-befb-e98fffe77912
+          grade: 0
+        - doc_id: 80b8263a-041c-57d2-877c-339ffff4e902
+          grade: 1
+        - doc_id: 09b969c2-0211-5683-b887-94743f1e180a
+          grade: 0
+    - query_id: desc-automation
+      docs:
+        - doc_id: 9ea441bc-c7f0-51e4-9d56-6632711aa92a
+          grade: 3
+        - doc_id: 7a40f4aa-bc9d-54ea-ac0c-ea883119521b
+          grade: 0
+        - doc_id: 19fbbec1-938e-5bbb-861c-75863fe56e12
+          grade: 0
+        - doc_id: b05f088e-ccf1-5433-879d-2807c3295dff
+          grade: 0
+        - doc_id: 52539a1d-0968-50a7-8632-b6a9a2e0cac7
+          grade: 3
+        - doc_id: 2f190ea0-3a7b-5a97-9127-2eb56e630f36
+          grade: 3
+        - doc_id: c2ff69c4-e389-5803-8e80-fd0fa691d8de
+          grade: 2
+        - doc_id: 5f12b359-9def-5768-8089-4bdc5c85a3fa
+          grade: 2
+        - doc_id: 048425e1-16c8-5eaa-bbe1-ab6ca3775652
+          grade: 2
+        - doc_id: eaaa224e-c93b-5a01-ae1d-de1a66577457
+          grade: 2
+        - doc_id: 3e6df610-d5dd-5a14-9105-1e91a89c1177
+          grade: 3
+        - doc_id: 4577494f-9907-5ae5-a4f7-be4ab1789f4c
+          grade: 1
+        - doc_id: 0df6353c-5ceb-5a83-b50c-c7bc97798363
+          grade: 0
+        - doc_id: 521bdfe2-6bd7-5679-83e7-61af7fe35067
+          grade: 1
+        - doc_id: f8a7b296-8f99-55f6-800a-e49a647ddeef
+          grade: 1
+        - doc_id: 9d5ce0e8-9358-5f63-aea9-1decbba269b8
+          grade: 1
+    - query_id: desc-cord-cutting
+      docs:
+        - doc_id: 7c70f89f-2b94-5e49-8a46-e271b8bc1250
+          grade: 3
+        - doc_id: 348cc6e4-dee7-5bb8-bd67-04ce58cf79f0
+          grade: 1
+        - doc_id: 85e55f39-3ae0-5ec0-addd-fb974df70033
+          grade: 1
+        - doc_id: 37820813-ebaf-5137-ba53-c2d2ce8be4d7
+          grade: 1
+        - doc_id: 350be845-5f69-5bb9-b065-49708b568a14
+          grade: 1
+        - doc_id: 4415c09f-6eae-5a7c-83c4-b00f27129b82
+          grade: 1
+        - doc_id: e52b0d23-b12d-5279-9d28-b6f8f2e88e05
+          grade: 3
+        - doc_id: ad8eefca-2fe3-520e-a429-82c9dde4d22e
+          grade: 3
+        - doc_id: ba0ae539-def1-51ba-8a52-9dc5151cc059
+          grade: 3
+        - doc_id: 29f73bb9-0d8f-55ca-9e1f-07fe7b1b60fd
+          grade: 2
+        - doc_id: 0f98011e-3fb2-5c08-b961-3b12cbb0e084
+          grade: 3
+        - doc_id: 4d8e176b-124d-58ae-8af8-0a24be21b0ed
+          grade: 2
+        - doc_id: 77fbe381-bcb0-5b31-8be6-8851f078d03c
+          grade: 1
+        - doc_id: 3e615e5f-f66f-5937-9cde-d0fb1b28296c
+          grade: 0
+        - doc_id: 86e76972-46c3-5ba1-8e95-8d55aa7e0f8f
+          grade: 0
+        - doc_id: f231d840-cd2e-5a1e-95a6-d2f3735f1323
+          grade: 2
+    - query_id: desc-flint-water
+      docs:
+        - doc_id: 90528312-c1de-56b8-bbb5-93dc862f815d
+          grade: 1
+        - doc_id: 11069645-6f36-529c-8144-d3b76b5c1c75
+          grade: 3
+        - doc_id: d8448bc7-6178-506d-8707-17bfffbbe93f
+          grade: 2
+        - doc_id: a096ed47-ac4b-5f42-9879-4061e2d9494a
+          grade: 1
+        - doc_id: 50e59c59-0b4c-5521-83cc-f1057f3c4428
+          grade: 1
+        - doc_id: c48df93a-a765-57b9-9079-1613bf3a3d2b
+          grade: 2
+        - doc_id: 1a83bc1b-398d-596d-b4e9-2fadaf3cce52
+          grade: 0
+        - doc_id: a7874ede-8319-57e8-8445-1b306163175d
+          grade: 2
+        - doc_id: 51fa5e53-1f0f-5e5a-90b1-8da699b01cd4
+          grade: 2
+        - doc_id: 255804e6-0a4d-513d-b011-610df6854154
+          grade: 0
+        - doc_id: cf6f6ecb-eacb-5330-ae2b-338df0af0273
+          grade: 0
+        - doc_id: 807fd0df-4394-562f-80ac-59b4eaaf0eaf
+          grade: 3
+        - doc_id: a8b956a1-ba55-5d99-aab3-2938cbe666da
+          grade: 3
+        - doc_id: b2a16efb-0607-5501-aba8-01708f1f0159
+          grade: 0
+        - doc_id: 5787527b-449d-5f71-aa94-1e516cbc3447
+          grade: 2
+        - doc_id: 58f44a23-b547-502c-a5f1-1d08aae9ac90
+          grade: 1
+    - query_id: desc-tech-taxes-europe
+      docs:
+        - doc_id: afcbff9c-5be0-57f7-b360-0b9550129f8d
+          grade: 3
+        - doc_id: 3c50140d-b8f7-552c-b6cb-3f043360bcd9
+          grade: 1
+        - doc_id: 1080316a-6338-5c31-8133-bf649fe47620
+          grade: 1
+        - doc_id: 56d0a7a2-0d83-5f43-94d2-318ea2bf9a74
+          grade: 0
+        - doc_id: ac17e874-a4e8-51b5-81d7-7093598c23fe
+          grade: 2
+        - doc_id: c8748eb3-52c1-5286-b2ae-b7dab92d5dfd
+          grade: 2
+        - doc_id: 169d5a4e-11a0-5d97-aa86-bddc3b67e6da
+          grade: 3
+        - doc_id: 7d85e8f5-f00e-5364-9eca-1548b8a601a3
+          grade: 0
+        - doc_id: 7e92ee45-65d6-5153-8e0f-287cd766c18c
+          grade: 3
+        - doc_id: 3e267958-04ff-53c2-a017-953963ab834f
+          grade: 3
+        - doc_id: ab271da3-c4d2-5b7c-85dd-1764e074bd91
+          grade: 3
+        - doc_id: a0183e64-c308-59c8-8e93-376a1bd83c87
+          grade: 0
+        - doc_id: db37c6c4-3ae4-5234-874d-d10f1b577b31
+          grade: 0
+        - doc_id: fb6703b9-28b1-5f93-921e-3796d8da7569
+          grade: 0
+    - query_id: desc-plastic-oceans
+      docs:
+        - doc_id: 3fd3767e-958e-539d-a78b-a1ab2adfdd35
+          grade: 3
+        - doc_id: 18114da6-64ab-51d8-82e9-dc3e27bcdf52
+          grade: 1
+        - doc_id: 48007861-44b1-5cf5-94e0-703d85d45006
+          grade: 3
+        - doc_id: fc5480d4-8084-5edb-9586-7399b9db8c91
+          grade: 1
+        - doc_id: ec9debce-c2e4-531f-a780-403dcf664941
+          grade: 2
+        - doc_id: c18e0ba7-450d-51aa-aa10-b0710f277bd8
+          grade: 1
+        - doc_id: 1d7579d8-7bc0-5ef5-b723-799933dfda9f
+          grade: 3
+        - doc_id: d2bdbe77-028c-5979-96c1-f37b1d2f1569
+          grade: 3
+        - doc_id: ea12ff4f-629b-5c80-9880-003821f1f169
+          grade: 1
+        - doc_id: 664ca3c3-c96e-5a3a-aa47-b3bce2fd7e6f
+          grade: 2
+        - doc_id: 63070c81-842e-51fa-997a-122ecd4076bc
+          grade: 2
+        - doc_id: d843554a-5332-5f57-abc1-44cef1701fcd
+          grade: 0
+        - doc_id: 05026112-e43f-5d2d-b855-1ab92135151f
+          grade: 0
+        - doc_id: a7826ebc-b27d-5adc-bb99-2dc2223112d1
+          grade: 0
+        - doc_id: 9b4f6ba9-aeff-5c5d-ad1d-6a105a081cea
+          grade: 2
+        - doc_id: 4acf8be7-8411-5cfb-8fcd-5712184dba6f
+          grade: 0
+    - query_id: desc-arctic-ice
+      docs:
+        - doc_id: a0bd993d-dfc0-5d50-acdc-49d8d381836b
+          grade: 3
+        - doc_id: a30e78e8-4227-5053-a36f-326659e2131c
+          grade: 1
+        - doc_id: 1e81d95e-a6d5-5c8d-a923-f739b8809817
+          grade: 1
+        - doc_id: 1dc421cf-8bec-5703-9651-98d4d6698b5d
+          grade: 3
+        - doc_id: 1f99e9b4-9075-50db-b9de-0305dcbb9c76
+          grade: 3
+        - doc_id: 03dff4ed-e56f-5f01-911b-1d99704c8e58
+          grade: 0
+        - doc_id: aa59eeaf-fb45-59d9-a29f-5577daeb58c2
+          grade: 3
+        - doc_id: 3b40a765-db4e-5e9e-b994-53b972606cbf
+          grade: 1
+        - doc_id: 09a429a1-35a5-568c-8a60-a940f9b9105d
+          grade: 0
+        - doc_id: 0284f229-b94f-508c-8f9e-ace7cff7af29
+          grade: 2
+        - doc_id: 891420a3-39f5-5335-bbbe-5eae6104d21e
+          grade: 0
+        - doc_id: 991dbe7d-bf76-524c-9c47-578f77c21b86
+          grade: 3
+        - doc_id: 3af588b8-ea2e-5b57-8edd-e40e1aa2a526
+          grade: 2
+        - doc_id: 58e5ba0c-d5e9-5ed6-a664-eb3aa781a555
+          grade: 2
+        - doc_id: d3c88fa8-1502-58ca-a5a2-75339d87541a
+          grade: 1
+        - doc_id: 6080ce70-0ba7-5e90-b541-4f59e51da98e
+          grade: 2
+    - query_id: desc-fake-news
+      docs:
+        - doc_id: 140d24d5-0811-50b5-8f0e-65d2d6a7b745
+          grade: 3
+        - doc_id: ddfc2873-7158-56ae-8d59-7c62a55f3dc7
+          grade: 3
+        - doc_id: 0ce04f0d-d46f-55e2-abfd-44fbc683ceef
+          grade: 2
+        - doc_id: 8cdf1541-3031-52f4-9b36-4facac8fa03e
+          grade: 3
+        - doc_id: aa67a82f-8cda-5630-9db7-d1d4aed64223
+          grade: 2
+        - doc_id: 23f6b80e-fc81-55f7-b1a5-4907736dc5b0
+          grade: 2
+        - doc_id: f9d3ca08-728d-565e-a4d8-ceb0255a7204
+          grade: 1
+        - doc_id: 395bfed7-eb8c-52a7-ab42-8558e2d92b64
+          grade: 0
+        - doc_id: 0cdc3df1-09b0-5a09-8552-2c57db3ea7f2
+          grade: 1
+        - doc_id: 862bddf5-fe1f-5968-8700-b5d9ccfb7efd
+          grade: 1
+        - doc_id: 8888e198-6507-56fa-8bdb-1d20ce1b3398
+          grade: 0
+        - doc_id: b7e9eb9d-f809-5cbd-a40e-326512e864d9
+          grade: 0
+        - doc_id: c63c6e2f-1192-5708-83f0-39764ac1e42e
+          grade: 2
+        - doc_id: 14e6267d-b2a2-509e-81c9-2ff2ab902d15
+          grade: 1
+        - doc_id: 73b18ef9-8ae3-5a14-9f13-b6adb0231c9b
+          grade: 3
+        - doc_id: 7bb7b629-3bf5-587d-9eb0-c9687475b10a
+          grade: 2
+    - query_id: desc-gig-economy
+      docs:
+        - doc_id: b79a79cb-bb1f-5086-9e56-4031cc38ea84
+          grade: 2
+        - doc_id: e555effd-2dfd-57e9-94be-8df9f58a5b84
+          grade: 3
+        - doc_id: 4fe20ce9-d291-532e-bce8-8d9313621b0a
+          grade: 0
+        - doc_id: c1c7a13e-6c40-5402-bb9d-1f5cbdca4928
+          grade: 0
+        - doc_id: c05a23e7-5189-5953-b253-7223ea2945d5
+          grade: 0
+        - doc_id: 3e6df610-d5dd-5a14-9105-1e91a89c1177
+          grade: 1
+        - doc_id: 706a9a9a-99cd-58ee-af9f-3ba06c5365f1
+          grade: 1
+        - doc_id: e3df6b96-5a23-58db-9a5e-b0b49066635c
+          grade: 1
+        - doc_id: 583da752-332c-509a-944c-43bf6d9d42bd
+          grade: 0
+        - doc_id: 142573d1-a69a-597c-83af-1f0740e796d8
+          grade: 3
+        - doc_id: 11f87f85-5e38-553a-927a-636f4ef1a38a
+          grade: 3
+        - doc_id: 0ab08b96-7d73-5fec-b159-72085c88649b
+          grade: 3
+        - doc_id: 79d785e2-8aec-5d4c-a87f-f3de8e38e6ad
+          grade: 1
+        - doc_id: 0f4b723b-1487-5f99-b73c-45bae6f607f1
+          grade: 3
+    - query_id: desc-superbugs
+      docs:
+        - doc_id: e616f045-af81-52c0-a36e-60d57d83f319
+          grade: 2
+        - doc_id: 4370d66d-2bf6-5553-a9c5-29431e64e983
+          grade: 1
+        - doc_id: a0959986-72d0-5370-9e5d-487e7e9fdbf1
+          grade: 0
+        - doc_id: db06dd8f-c3fb-5aed-81c9-b76644b9934e
+          grade: 2
+        - doc_id: 7711d320-f716-5925-99ad-3390d4d56b17
+          grade: 3
+        - doc_id: aa821762-103e-5310-b3fa-d2a8771e0886
+          grade: 2
+        - doc_id: 2b95230d-af37-507a-9dfa-288ff4a90dc9
+          grade: 3
+        - doc_id: f328ba1d-6824-59dc-9242-01ff5e81ed3b
+          grade: 2
+        - doc_id: cae76348-f448-51b9-acfd-52cf050b8300
+          grade: 2
+        - doc_id: 6122b4b1-081b-5dad-a5ff-e8740bbb1658
+          grade: 3
+        - doc_id: 4788aa85-0d75-587c-af34-cf04fd1a55fe
+          grade: 3
+        - doc_id: 8596f9c0-6840-5840-8b03-9f2204e8fcfb
+          grade: 2
+        - doc_id: e470e1d7-573f-5d4c-97d6-10dcec07947c
+          grade: 0
+        - doc_id: eadc7668-9ef5-595c-9942-a27ef8b93e2c
+          grade: 0
+        - doc_id: 4c2a5146-3b55-5b0a-b31e-ffabe46720ed
+          grade: 1
+        - doc_id: efcdc065-4e31-5a48-89ed-43ab1f979af5
+          grade: 0
+    - query_id: desc-wildfire-evacuations
+      docs:
+        - doc_id: ca1d268d-4ee4-5a92-b4d4-3260dde4f529
+          grade: 3
+        - doc_id: 9d55905c-a979-55d5-9e85-29859b1d1402
+          grade: 1
+        - doc_id: a7f999fe-d824-5faa-9a23-0ac79d6bb302
+          grade: 2
+        - doc_id: c311647d-179c-51c3-9ee1-6ca6bc563487
+          grade: 3
+        - doc_id: ec954abc-b58e-58ec-931c-f2b8d7b0e6f8
+          grade: 2
+        - doc_id: 319b59eb-8662-518f-be46-221485922434
+          grade: 3
+        - doc_id: 36cd000e-2023-5fba-ba4e-4832d4330cc8
+          grade: 3
+        - doc_id: 6c33a0f7-a4be-54c3-8030-d369b95159ca
+          grade: 2
+        - doc_id: 1bc852dc-4134-526d-8f73-cf2bf2c63b0f
+          grade: 2
+        - doc_id: cb40a093-378f-51d0-b759-1c0acd59f04a
+          grade: 0
+        - doc_id: 3519f0a6-4fc6-523c-be8c-ca224ba78dff
+          grade: 1
+        - doc_id: 51842af5-1280-53db-80f5-99ce7aa45530
+          grade: 1
+        - doc_id: 62e712f7-1f79-59c0-b1ac-ae574bbc5a61
+          grade: 0
+        - doc_id: e83173fa-ebfe-5473-b1a7-9ebf6eff1fe3
+          grade: 1
+        - doc_id: 479d6ed9-0c16-56d8-b7eb-5c56cd96a654
+          grade: 0
+        - doc_id: 4a3191f1-e191-53b9-aba4-d59cb7f0abae
+          grade: 2

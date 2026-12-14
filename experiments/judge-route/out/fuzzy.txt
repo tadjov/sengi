@@ -1,0 +1,109 @@
+
+Judgment sets
+
+Label     Judge                             Graded  Run ID                            Path
+---       ---                               ---     ---                               ---
+cli-1128  llm/claude-cli claude-sonnet-5-5  4260    2026-11-28T07-58-18-judge-0a7bb7  tracks/cc-news/fuzzy/trec/annotations.claude-cli.yaml
+cli-1206  llm/claude-cli claude-sonnet-5-5  457     2026-12-06T04-30-59-judge-8ba28e  tracks/cc-news/fuzzy/trec/cross-judge/annotations.sonnet-cli-repeat.yaml
+api-1206  llm/claude-api claude-sonnet-5-5  457     2026-12-06T04-25-24-judge-50247c  tracks/cc-news/fuzzy/trec/cross-judge/annotations.sonnet-api.yaml
+
+457 (query, doc) pairs graded 0 to 3 by every set; relevant means a grade of 2 or more (metrics.relevance_threshold)
+
+Agreement over all 457 common pairs, gated zeros included
+
+Set       Grade 0  Grade 1  Grade 2  Grade 3
+---       ---      ---      ---      ---
+cli-1128  90       114      121      132
+cli-1206  76       108      141      132
+api-1206  79       109      134      135
+
+Pair                  n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---                   ---  ---     ---       ---       ---                      ---
+cli-1128 vs cli-1206  457  0.8600  0.9956    0.9387    0.9339 [0.9120, 0.9515]  0.8748 [0.8197, 0.9246]
+cli-1128 vs api-1206  457  0.8665  0.9978    0.9519    0.9403 [0.9231, 0.9548]  0.9019 [0.8628, 0.9373]
+cli-1206 vs api-1206  457  0.9125  1.0000    0.9606    0.9612 [0.9490, 0.9722]  0.9184 [0.8777, 0.9513]
+
+cli-1128 against api-1206 (rows are api-1206's grades)
+cli-1128 graded 3 of api-1206's 188 irrelevant pairs relevant and 19 of its 269 relevant pairs irrelevant
+
+api-1206 \ cli-1128  0    1    2    3
+---                  ---  ---  ---  ---
+0                    76   3    0    0
+1                    13   93   3    0
+2                    1    18   105  10
+3                    0    0    13   122
+
+cli-1206 against api-1206 (rows are api-1206's grades)
+cli-1206 graded 11 of api-1206's 188 irrelevant pairs relevant and 7 of its 269 relevant pairs irrelevant
+
+api-1206 \ cli-1206  0    1    2    3
+---                  ---  ---  ---  ---
+0                    76   3    0    0
+1                    0    98   11   0
+2                    0    7    119  8
+3                    0    0    11   124
+
+Agreement by query category
+
+Category   Queries  Pair                  n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---        ---      ---                   ---  ---     ---       ---       ---                      ---
+hard-typo  10       cli-1128 vs cli-1206  155  0.8323  0.9871    0.9290    0.9108 [0.8584, 0.9561]  0.8549 [0.7425, 0.9492]
+hard-typo  10       cli-1128 vs api-1206  155  0.8516  0.9935    0.9548    0.9284 [0.9000, 0.9545]  0.9079 [0.8588, 0.9574]
+hard-typo  10       cli-1206 vs api-1206  155  0.8839  1.0000    0.9355    0.9480 [0.9247, 0.9649]  0.8663 [0.7789, 0.9473]
+keyword    10       cli-1128 vs cli-1206  151  0.8742  1.0000    0.9536    0.9477 [0.9260, 0.9662]  0.9057 [0.8503, 0.9590]
+keyword    10       cli-1128 vs api-1206  151  0.8874  1.0000    0.9470    0.9543 [0.9258, 0.9766]  0.8920 [0.8267, 0.9451]
+keyword    10       cli-1206 vs api-1206  151  0.9205  1.0000    0.9801    0.9666 [0.9487, 0.9807]  0.9592 [0.9167, 0.9877]
+typo       10       cli-1128 vs cli-1206  151  0.8742  1.0000    0.9338    0.9437 [0.9034, 0.9706]  0.8644 [0.7547, 0.9579]
+typo       10       cli-1128 vs api-1206  151  0.8609  1.0000    0.9536    0.9378 [0.9018, 0.9677]  0.9055 [0.8143, 0.9854]
+typo       10       cli-1206 vs api-1206  151  0.9338  1.0000    0.9669    0.9692 [0.9465, 0.9868]  0.9307 [0.8863, 0.9726]
+
+The gate refused 0 of 457 common pairs on their phrase, boolean or filter: every gated judge graded those 0 without a model seeing them.
+
+Agreement over the 457 pairs the gate admits
+
+Set       Grade 0  Grade 1  Grade 2  Grade 3
+---       ---      ---      ---      ---
+cli-1128  90       114      121      132
+cli-1206  76       108      141      132
+api-1206  79       109      134      135
+
+Pair                  n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---                   ---  ---     ---       ---       ---                      ---
+cli-1128 vs cli-1206  457  0.8600  0.9956    0.9387    0.9339 [0.9120, 0.9515]  0.8748 [0.8197, 0.9246]
+cli-1128 vs api-1206  457  0.8665  0.9978    0.9519    0.9403 [0.9231, 0.9548]  0.9019 [0.8628, 0.9373]
+cli-1206 vs api-1206  457  0.9125  1.0000    0.9606    0.9612 [0.9490, 0.9722]  0.9184 [0.8777, 0.9513]
+
+cli-1128 against api-1206 (rows are api-1206's grades)
+cli-1128 graded 3 of api-1206's 188 irrelevant pairs relevant and 19 of its 269 relevant pairs irrelevant
+
+api-1206 \ cli-1128  0    1    2    3
+---                  ---  ---  ---  ---
+0                    76   3    0    0
+1                    13   93   3    0
+2                    1    18   105  10
+3                    0    0    13   122
+
+cli-1206 against api-1206 (rows are api-1206's grades)
+cli-1206 graded 11 of api-1206's 188 irrelevant pairs relevant and 7 of its 269 relevant pairs irrelevant
+
+api-1206 \ cli-1206  0    1    2    3
+---                  ---  ---  ---  ---
+0                    76   3    0    0
+1                    0    98   11   0
+2                    0    7    119  8
+3                    0    0    11   124
+
+Agreement by query category
+
+Category   Queries  Pair                  n    Exact   Within 1  Relevant  Quadratic κ [95% CI]     Binary κ [95% CI]
+---        ---      ---                   ---  ---     ---       ---       ---                      ---
+hard-typo  10       cli-1128 vs cli-1206  155  0.8323  0.9871    0.9290    0.9108 [0.8584, 0.9561]  0.8549 [0.7425, 0.9492]
+hard-typo  10       cli-1128 vs api-1206  155  0.8516  0.9935    0.9548    0.9284 [0.9000, 0.9545]  0.9079 [0.8588, 0.9574]
+hard-typo  10       cli-1206 vs api-1206  155  0.8839  1.0000    0.9355    0.9480 [0.9247, 0.9649]  0.8663 [0.7789, 0.9473]
+keyword    10       cli-1128 vs cli-1206  151  0.8742  1.0000    0.9536    0.9477 [0.9260, 0.9662]  0.9057 [0.8503, 0.9590]
+keyword    10       cli-1128 vs api-1206  151  0.8874  1.0000    0.9470    0.9543 [0.9258, 0.9766]  0.8920 [0.8267, 0.9451]
+keyword    10       cli-1206 vs api-1206  151  0.9205  1.0000    0.9801    0.9666 [0.9487, 0.9807]  0.9592 [0.9167, 0.9877]
+typo       10       cli-1128 vs cli-1206  151  0.8742  1.0000    0.9338    0.9437 [0.9034, 0.9706]  0.8644 [0.7547, 0.9579]
+typo       10       cli-1128 vs api-1206  151  0.8609  1.0000    0.9536    0.9378 [0.9018, 0.9677]  0.9055 [0.8143, 0.9854]
+typo       10       cli-1206 vs api-1206  151  0.9338  1.0000    0.9669    0.9692 [0.9465, 0.9868]  0.9307 [0.8863, 0.9726]
+✓ Wrote experiments/judge-route/out/fuzzy.json

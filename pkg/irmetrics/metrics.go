@@ -13,12 +13,14 @@ type ScoreSet struct {
 	Judged     bool            // false when no relevance judgments available
 	NDCG       map[int]float64 // K -> NDCG@K, gain 2^rel-1
 	NDCGLinear map[int]float64 // K -> trec_eval ndcg_cut@K, gain rel
-	Precision  map[int]float64 // K -> P@K
-	Recall     map[int]float64 // K -> R@K
-	F1         map[int]float64 // K -> F1@K
-	AP         float64         // Average Precision
-	RR         float64         // Reciprocal Rank
-	Bpref      float64         // Binary Preference (robust to incomplete judgment sets)
+	// NoveltyNDCG is K -> DuplicateGroups.NoveltyNDCGAtK; nil when no groups were given.
+	NoveltyNDCG map[int]float64
+	Precision   map[int]float64 // K -> P@K
+	Recall      map[int]float64 // K -> R@K
+	F1          map[int]float64 // K -> F1@K
+	AP          float64         // Average Precision
+	RR          float64         // Reciprocal Rank
+	Bpref       float64         // Binary Preference (robust to incomplete judgment sets)
 }
 
 func ComputeAll(ranked []uuid.UUID, judgments map[uuid.UUID]int, kValues []int, relevanceThreshold int) ScoreSet {

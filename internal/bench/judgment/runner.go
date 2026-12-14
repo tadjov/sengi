@@ -38,6 +38,9 @@ type RunnerConfig struct {
 	Concurrency int
 	// Existing holds prior grades; a doc it grades is not graded again.
 	Existing *File
+	// Narratives hold each suite query's narrative by query id, for the
+	// judges that grade against it.
+	Narratives map[string]string
 	// Sink receives each query's entry as it finishes, so the caller can
 	// persist incrementally.
 	Sink func(Entry) error
@@ -166,7 +169,9 @@ func (r *Runner) gradeQuery(ctx context.Context, entry pool.PoolEntry, prior map
 	}
 	r.progress.Add(int64(len(todo) - len(docs)))
 
-	grades, err := r.grade(ctx, NewGradingQuery(entry), docs)
+	q := NewGradingQuery(entry)
+	q.Narrative = r.cfg.Narratives[entry.QueryID]
+	grades, err := r.grade(ctx, q, docs)
 	if err != nil && !FailsWholeQuery(err) {
 		return ge, prog, err
 	}

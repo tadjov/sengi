@@ -131,16 +131,12 @@ func TestGenerate_SignificancePairsFailedQueriesAsZero(t *testing.T) {
 		}
 	}
 
-	var mapTest *PairwiseSignificance
-	for _, s := range Generate(br, nil).Jobs[0].Significance {
-		if s.Metric == "MAP" {
-			mapTest = &s
-		}
-	}
+	significance := Generate(br, nil).Jobs[0].Significance
 
-	// Six differences of |0.5|, one of them negative: each ranks 3.5, so W- = 3.5.
-	require.NotNil(t, mapTest)
-	assert.InDelta(t, 3.5, mapTest.W, 1e-9)
+	// Six differences of |0.25|, one of them negative: each ranks 3.5, so W- = 3.5.
+	require.Len(t, significance, 1)
+	assert.InDelta(t, 3.5, significance[0].W, 1e-9)
+	assert.Equal(t, 6, significance[0].QueryCount)
 }
 
 func TestGenerate_JudgedCoverageIsTheGradedShareOfRetrievedTopK(t *testing.T) {
@@ -228,15 +224,11 @@ func TestGenerate_SignificanceIsHolmAdjustedAcrossEnginePairs(t *testing.T) {
 		}
 	}
 
-	byPair := make(map[string]PairwiseSignificance)
-	for _, s := range Generate(br, nil).Jobs[0].Significance {
-		if s.Metric == "MAP" {
-			byPair[s.EngineA+"-"+s.EngineB] = s
-		}
-	}
+	byPair := byEnginePair(Generate(br, nil).Jobs[0].Significance)
 
 	// Raw p from scipy.stats.wilcoxon (exact); adjusted from statsmodels
-	// multipletests(method="holm") over the three pairs.
+	// multipletests(method="holm") over the three pairs. The stars mark the
+	// permutation p, which Holm puts on the same side of 0.05 here.
 	tests := []struct {
 		pair          string
 		raw, adjusted float64
@@ -318,14 +310,15 @@ func TestWriters_NameTheNDCGGainInEveryNDCGHeader(t *testing.T) {
 	}
 }
 
-func TestWriters_ShowLinearNDCGNextToExponential(t *testing.T) {
+func TestWriters_ShowStandardNDCGBeforeOurs(t *testing.T) {
 	tests := []struct {
 		name       string
 		linear     map[int]float64
 		wantCell   string
 		wantTermRe string
 	}{
-		{name: "recorded", linear: map[int]float64{10: 0.3}, wantCell: "0.3000", wantTermRe: `0\.5000\s+│\s+0\.3000\s+│`},
+		{name: "recorded", linear: map[int]float64{10: 0.3}, wantCell: "0.3000", wantTermRe: `0\.3000\s+│\s+0\.5000\s+│`},
+		{name: "predates it", linear: nil, wantCell: "—", wantTermRe: `—\s+│\s+0\.5000\s+│`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -346,8 +339,8 @@ func TestWriters_ShowLinearNDCGNextToExponential(t *testing.T) {
 			require.NoError(t, err)
 
 			assert.Regexp(t, tc.wantTermRe, terminal.String())
-			assert.Contains(t, markdown.String(), "| 0.5000 | "+tc.wantCell+" |")
-			assert.Regexp(t, `0\.5000</span></td>\s*<td class="val-main">`+regexp.QuoteMeta(tc.wantCell)+`</td>`, string(html))
+			assert.Contains(t, markdown.String(), "| "+tc.wantCell+" | 0.5000 |")
+			assert.Regexp(t, regexp.QuoteMeta(tc.wantCell)+`</span></td>\s*<td><span class="val-main">0\.5000</span>`, string(html))
 		})
 	}
 }
@@ -566,12 +559,7 @@ func TestGenerate_UntestablePairStaysInTheHolmFamilyAtPOne(t *testing.T) {
 		"twin": {0.7, 0.8, 0.75, 0.5, 0.55, 0.4, 0.35},
 	})
 
-	byPair := make(map[string]PairwiseSignificance)
-	for _, s := range Generate(br, nil).Jobs[0].Significance {
-		if s.Metric == "MAP" {
-			byPair[s.EngineA+"-"+s.EngineB] = s
-		}
-	}
+	byPair := byEnginePair(Generate(br, nil).Jobs[0].Significance)
 
 	// Raw p from scipy.stats.wilcoxon (exact), the untestable pair at 1.0;
 	// adjusted from statsmodels multipletests(method="holm") over all six.
@@ -600,7 +588,7 @@ func TestGenerate_UntestablePairStaysInTheHolmFamilyAtPOne(t *testing.T) {
 
 	untestable := byPair["a-twin"]
 	require.NotNil(t, untestable.MeanDifference)
-	assert.InDelta(t, 0.3/7, untestable.MeanDifference.Mean, 1e-12, "(0.9-0.7 + 0.6-0.5) over seven queries")
+	assert.InDelta(t, 0.15/7, untestable.MeanDifference.Mean, 1e-12, "(0.9-0.7 + 0.6-0.5)/2 over seven queries")
 	assert.Empty(t, untestable.Stars)
 }
 
@@ -617,7 +605,7 @@ func TestGenerate_MeanDifferenceIsAMinusBAndReproducible(t *testing.T) {
 	require.NotEmpty(t, first)
 	for _, s := range first {
 		require.NotNil(t, s.MeanDifference, s.Metric)
-		assert.InDelta(t, 1.93/7, s.MeanDifference.Mean, 1e-12, s.Metric)
+		assert.InDelta(t, 1.93/14, s.MeanDifference.Mean, 1e-12, s.Metric)
 		assert.LessOrEqual(t, s.MeanDifference.Low, s.MeanDifference.Mean, s.Metric)
 		assert.GreaterOrEqual(t, s.MeanDifference.High, s.MeanDifference.Mean, s.Metric)
 	}
@@ -722,7 +710,11 @@ func TestWriteHTML_GlossaryDefinesEveryReportedColumn(t *testing.T) {
 	for _, term := range terms {
 		defined = append(defined, term[1])
 	}
-	for _, column := range []string{"MAP", "MRR", "Bpref", "P@K", "Coverage@K", "Δ A−B [95% CI]", "p (Holm)"} {
+	for _, column := range []string{
+		"MAP", "MRR", "Bpref", "P@K", "Coverage@K", "Novelty NDCG@10 (gain rel)",
+		"n", "Δ A−B [95% CI]", "p perm", "p perm (Holm)", "Sig", "W", "p Wilcoxon", "p Wilcoxon (Holm)",
+		"Δ A−B [90% CI]", "On par", "Detectable gap",
+	} {
 		assert.Contains(t, defined, column)
 	}
 }

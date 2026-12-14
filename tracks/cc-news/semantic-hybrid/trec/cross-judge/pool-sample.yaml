@@ -1,0 +1,4222 @@
+schema_version: 1
+meta:
+  run_id: 2026-11-28T07-02-03-pool-17ff2f-xjudge-sample
+  tool: bench/1.0.0
+  generated_at: '2026-11-28T07:02:03.190927Z'
+  spec_id: cc_news_semantic_hybrid
+  pool_depth: 50
+  engines:
+  - pg-gin
+  - paradedb
+  - tiger
+  - elasticsearch
+  - pg-hnsw
+  - pg-exact
+  - paradedb-hnsw
+  - tiger-hnsw
+  - es-knn
+  - pg-rrf
+  - paradedb-rrf
+  - tiger-rrf
+  - es-rrf
+  - es-linear
+  - pg-rrf-client
+  canonical:
+    name: cc-news-canonical
+    version: v1
+    resource_hash: sha256:671b29fdc8aa0f76fc20f858d1c6e3e321c94dac46ced44f66263c37e3176567
+suite_name: keyword-engines,vector-engines,hybrid-engines,rrf-sql-vs-client
+queries:
+- query_id: kw-catalonia-referendum
+  query_text: catalonia independence referendum
+  query_desc: Articles about the Catalan independence referendum
+  category: keyword
+  docs:
+  - doc_id: 4b331f14-4d87-58d8-8aa5-e2143eaaa7cd
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: cfd57a89-cc0a-5c70-ba42-89b503a49d3b
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: f862bd64-8659-5302-83db-28ede5ff7f39
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 24c53c5c-5a2e-5cc5-84a6-f397a39b897c
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: b46ab7c1-a33f-50a4-a351-d41800d482e1
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - pg-gin
+    - tiger
+  - doc_id: 5514373a-445d-5688-80f5-4edea9a4a3f3
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+  - doc_id: 99bcb976-d952-5dd7-8007-9edd23f3484d
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 16c6ff68-f68a-5453-a344-621ad3bb7d84
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: efa03faf-d2d1-5b8f-aec6-02bfc2f01c03
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: f00a5f6d-d40e-5deb-9820-83879e1b536b
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 8494b91a-b968-5cb2-874a-46fca4dfd29e
+    sources:
+    - paradedb
+  - doc_id: 47318bfa-9dd1-56ef-a68b-69d5a41f2745
+    sources:
+    - paradedb
+    - pg-gin
+  - doc_id: c7c4534f-41ff-58e0-9338-a4396d7a1fd4
+    sources:
+    - pg-gin
+  - doc_id: 3e1eb51d-6997-5893-ad48-bcca2d3643ac
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: 63af71bcc2d73eae9060c8125f58590940b981cef45b4effaf2e98161af27755
+    es-knn: 5bc82dd87b8241febf209bc82cd01f3b9bfe0227aa4064c75546b865d1dd921b
+    es-linear: 751656c1b1b2e1fdffd7fb4c1f3bbe3a220b9d2696bc6c26d6487466cc08732b
+    es-rrf: b0f3f7bcf03b70c5e56cba0183d873a6224da858270d5a2fc191f7b34587b0e3
+    paradedb: d9165ec5f412ce7744c994df4f9e676b61a878249950bdd63681e786dd3daa86
+    paradedb-hnsw: 86547db739f73241a04dd6a51e37b546c097d272dbfd41592c412396709bdefe
+    paradedb-rrf: be59175dc552ffe8249bc17442968147a7163b59afcd350ae14fd404fd6bb3d8
+    pg-exact: 86547db739f73241a04dd6a51e37b546c097d272dbfd41592c412396709bdefe
+    pg-gin: e2beda2f45cfb5a4ce69ed62e1f134a21517b15a048c175e25a25b54f6960dff
+    pg-hnsw: 86547db739f73241a04dd6a51e37b546c097d272dbfd41592c412396709bdefe
+    pg-rrf: ae10a51d58e0beb9138e0700e4d7811a3ca177d7cc2270e4718e9648ed3a38ef
+    pg-rrf-client: aaaf4d9ed18ca948c0d75c811d7c4a0e6531581bd2eaa326303857c8f87278e3
+    tiger: 381f8e978ca319a0c735bb793016cc21f9056bee7e334820272358334723e46a
+    tiger-hnsw: 86547db739f73241a04dd6a51e37b546c097d272dbfd41592c412396709bdefe
+    tiger-rrf: 21f41d44b8509f0e5641616ebef1ea441f986a0dfa967f45fa10c573ccb2baa2
+- query_id: kw-rohingya-refugees
+  query_text: rohingya refugees
+  query_desc: Articles about Rohingya refugees
+  category: keyword
+  docs:
+  - doc_id: 68542644-a043-5d2f-99ca-7b43806074bd
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ed338159-5011-57f8-9496-7da3d8d376cd
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - pg-gin
+    - tiger
+  - doc_id: 0c7a40ce-25b9-5100-a186-d47dacedb994
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: f5a73744-39db-5178-a563-52ce0c6fc02d
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: e41c05db-6ae7-5f61-a4aa-9ee265915219
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 1499c786-a1bc-5e5f-a130-0200911aaa19
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: e0172a98-187f-59f4-a9bc-46f8e9d6fd6a
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 3796377d-b726-585f-bd75-7f4241f496a4
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: d59115a5-5c61-53e5-a652-77ca484f3d9a
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: a49dd7aa-32a2-5540-94fc-6698a6070811
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 8263f09d-2b18-518d-9fa0-c0ea4609688b
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: af20e3af-031a-5839-80f0-265da55d9695
+    sources:
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: b0b77c94-abfa-5f6a-943a-db2b42c7fc85
+    sources:
+    - paradedb
+    - pg-gin
+  - doc_id: 924e23d6-596c-51d8-8678-ac4628e74832
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 57fedbfdf66d9c97b7c59e8f4d486db2a29c02227945f979a418a7f940638176
+    es-knn: e624a10b26a4403cecf4a2400e90a0fb1b1f8e6846d4f4ff975cfc3b32c7e7b0
+    es-linear: ae7390bc41ef935e6e9fc695be26e66e5194c4d49d2d9cee235a1f1f83c4c62b
+    es-rrf: 4bf6052e2bc3c1187ba166c08f3790d842eab40b21ea510f990093714939e780
+    paradedb: 08646342990904e3c38ac4a3355c4dd72a46d1219ea40c12dcbec6c0016e9798
+    paradedb-hnsw: 23140cc2169c606e8edff12244885b0e8eff15092ef6677ca0b5f5e03f250323
+    paradedb-rrf: 20effb5c2f8286513d426ebbcce24f207f0dd1bf4d30b0dfc01868ace4f6d717
+    pg-exact: 23140cc2169c606e8edff12244885b0e8eff15092ef6677ca0b5f5e03f250323
+    pg-gin: 2cc603d0a79af5c56566d4a8fa9dc13e77ff6a7f09e290494820174e1bbc4219
+    pg-hnsw: 23140cc2169c606e8edff12244885b0e8eff15092ef6677ca0b5f5e03f250323
+    pg-rrf: 3f792b81eaaa3597971290c422fdbc82f877ff76dd5aa1d2ed71a9032a9d93ed
+    pg-rrf-client: 272fe26ed81ce74b8b8b097b1fb91c0e04c8298d987953882c567740263188d0
+    tiger: 35eba4682254855176decaac73753a782769b6f4a23a892d70c3868e1f8d7259
+    tiger-hnsw: 23140cc2169c606e8edff12244885b0e8eff15092ef6677ca0b5f5e03f250323
+    tiger-rrf: adce7912ac1929457bb28472cfb058b9f597dfe6225176f9f537dc140f9da766
+- query_id: kw-tax-reform-bill
+  query_text: republican tax bill
+  query_desc: Articles about the Republican tax bill
+  category: keyword
+  docs:
+  - doc_id: d833be48-50a7-5fb1-b7e5-de47c4b00553
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: d73a41ec-79f0-5e2d-821a-64f93749f9f1
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: dad42700-3317-5f2b-bf47-c89a3f81b8dd
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 895648ad-1842-5c3b-a021-85edbdbabbe3
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb-rrf
+    - tiger-rrf
+  - doc_id: 1f4ff25d-6caf-5844-b380-960e278a6f66
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 3b8c336e-149b-5ec0-9d73-a7e12c0830b1
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 729231c2-3212-5686-b86d-e3de806a079c
+    sources:
+    - es-knn
+  - doc_id: e5d1f15f-ff99-5c26-9881-8c1b1bb3fbfa
+    sources:
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+  - doc_id: 877013c5-f6b0-519b-bdee-c617ecd5d3e6
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 46a6b8c7-aacc-586c-9711-9283f0e56761
+    sources:
+    - paradedb
+  - doc_id: 568ab6e2-ca04-5efe-9424-baf75ece121f
+    sources:
+    - paradedb
+  - doc_id: ad858d42-b2b8-526c-a1ab-5fb5f9d27717
+    sources:
+    - paradedb
+  - doc_id: 9074f82d-eb59-5aea-8225-6e27ccca6179
+    sources:
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: d98f3f84-a0f7-5e5f-a37d-35f109b54c6a
+    sources:
+    - paradedb-rrf
+  - doc_id: e920f3af-4388-5c5b-b988-b7ab5019f401
+    sources:
+    - pg-gin
+    - tiger
+  - doc_id: 382d3636-8464-5b28-8442-4bcc7b21a757
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: c5e78238febf8c12d7a9edce26e376e12823345a99886080d1bb8cf0f805228f
+    es-knn: d35ba8f1ff97952e08f9a44586d2003b649b805dc5f81ec766afa33f1ee3b42f
+    es-linear: 9e9684bb185f6e808fe006efa40ce7b8780d5d58b0999317b68c7aa9807d576a
+    es-rrf: 379a76e1c17840509bb6a71c11da1bd4d222ec4f6b956a4d76f81812bda87cbd
+    paradedb: f1f1a943da0254692e2fb4026e7d240f0a5dcdb55d627c575424b1f7a757b747
+    paradedb-hnsw: 81142aebbfb233c488a0a8fd5544d0048a0b4062e00443831eca14dab09000f1
+    paradedb-rrf: b8735214c7ea52ca6376412d2bb0641ee08392300aa9d7eb2938f0a798622200
+    pg-exact: 81142aebbfb233c488a0a8fd5544d0048a0b4062e00443831eca14dab09000f1
+    pg-gin: ce2ffa6db794917c98adfb09e799b4b36556e95d399fd228974833f2f2e56479
+    pg-hnsw: 81142aebbfb233c488a0a8fd5544d0048a0b4062e00443831eca14dab09000f1
+    pg-rrf: 7d136d1d526386fae08d6c29274e1865b785acbb537ae6eb71da75d583f21f15
+    pg-rrf-client: 8af80ed6ec37e9e14393cd95e130859b8b2390a2e49931b7686cf3cd230d1bc8
+    tiger: 1ff4726b8f70230bca4d0e2303d5f0e74756d2efb8978bced75c8758b5bc7080
+    tiger-hnsw: 81142aebbfb233c488a0a8fd5544d0048a0b4062e00443831eca14dab09000f1
+    tiger-rrf: 990ea432a90a36644f1cd8c4e0d60ca670f76273da35d584651091bac6069e09
+- query_id: kw-parkland-shooting
+  query_text: parkland school shooting
+  query_desc: Articles about the Parkland school shooting
+  category: keyword
+  docs:
+  - doc_id: 27cda165-fabd-5d8d-aa3c-981ba1c51296
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb-rrf
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 941264cb-a6e1-51a8-b4c5-b56f336c95a7
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - tiger
+    - tiger-rrf
+  - doc_id: 923877d6-2ce4-5b42-9163-96720961a627
+    sources:
+    - elasticsearch
+    - es-linear
+  - doc_id: b33432ee-8218-5786-b899-87fc5822a0b9
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: af4ba08d-00b7-59dd-8d6e-7b630d95cffd
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 24816241-5090-5929-975f-8f6f67951f40
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 578c2dc2-d6c3-5d70-b1ec-76bad479be9d
+    sources:
+    - paradedb
+    - paradedb-rrf
+  - doc_id: c6a46875-a1ed-5232-ae34-e5344093fafb
+    sources:
+    - paradedb
+  - doc_id: b3e6198d-b203-5e7b-80ee-7a50f03c27da
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: fcac1ce6-b14b-5b0e-bf98-89f8ab5df2c4
+    sources:
+    - pg-gin
+    - tiger
+  - doc_id: 423a53e4-d100-5634-b5fd-fe0a6b9dd6a5
+    sources:
+    - pg-gin
+  - doc_id: 4d65b2fc-424b-50a1-beee-3523a1677db1
+    sources:
+    - pg-gin
+  - doc_id: 04ab8349-3ef9-5fe7-9467-a57780428451
+    sources:
+    - pg-gin
+  - doc_id: 73f80797-fcb7-5a9c-81ec-e899b82ea8c6
+    sources:
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: 976ccc1fec172ef99d2f78f72961a3ad6090ef358a37067640cf826a0e345a00
+    es-knn: 341314f87dd683d2d2d15aa4c63c042ffd78552e6b292e7d288b33491cecea4d
+    es-linear: 58b8520d72fb2e9db3617dc61a0414cea8d58ed1d8e12a35fbc88ef2cf28b499
+    es-rrf: c320c7a3432f18ad7c8a915dbfad6748a162d2db18ec0a70657e414c5b3427f3
+    paradedb: 57f7f33b220f3d345b1cc76e3e8e10b0a8a9b26b1fd8ea9f546881ab8682cd08
+    paradedb-hnsw: ae62dbe2e872943ecdfcb3290396a76ac992a5c2a3dcbfa80775aeeaf846d77f
+    paradedb-rrf: d8cae58de9e764350c84d86b8c50d2967948a65803354e352cc723104ef27a71
+    pg-exact: ae62dbe2e872943ecdfcb3290396a76ac992a5c2a3dcbfa80775aeeaf846d77f
+    pg-gin: 93579f74cfabd304ff9a4cafb4451bc76ce19091675e17572cf2ec182f59f5c6
+    pg-hnsw: ae62dbe2e872943ecdfcb3290396a76ac992a5c2a3dcbfa80775aeeaf846d77f
+    pg-rrf: 4b86e26cd517454aba19cf228c4b5fae8d3e86a32f3b4adcdb505428bf4f5ff5
+    pg-rrf-client: 9aa9153d391191d11bc152c2cb5901b9ba1d90f6ec2562d70643862ef4883029
+    tiger: c8e33f377419dd4e7ae715642b1f0d8927ff1dcb23c4e494a793cf265d9121f4
+    tiger-hnsw: ae62dbe2e872943ecdfcb3290396a76ac992a5c2a3dcbfa80775aeeaf846d77f
+    tiger-rrf: 00fd98651b5114ba4f76814a94842ef36d14054940f600c466c7057ac424301f
+- query_id: kw-royal-wedding
+  query_text: royal wedding
+  query_desc: Articles about the royal wedding of Prince Harry and Meghan Markle
+  category: keyword
+  docs:
+  - doc_id: 22af3ab5-f267-5b1b-93a8-afa7be12908b
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 0bea82fa-b197-51f4-b954-168fe9ced733
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+  - doc_id: d7640fbc-1f25-5b63-bf89-a0c0ba74f72e
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 48b2efc3-32b6-5796-bcd3-f389616a0974
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-rrf
+  - doc_id: eb9c9c74-e898-5a4b-9a74-f243e4719cb8
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: cf144292-d76f-5688-812d-e25e6292b667
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: aeaf6739-931c-5f76-b780-e2d825cc5ecf
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: ecac3482-c71d-521c-a33a-e2edb0befcfc
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 9f56636e-b433-5fef-889d-27cafc360d2c
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 3838c56e-858b-5fa8-b30b-f6959769faf6
+    sources:
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 1c2fc3e6-38fa-5f55-8419-42851db96fc6
+    sources:
+    - paradedb
+    - pg-gin
+  - doc_id: 14e6a3c2-8ff6-51bb-819c-1efa518c54ab
+    sources:
+    - paradedb
+    - pg-gin
+  - doc_id: beb2a2d3-ac1f-5ab6-998d-a790129af57f
+    sources:
+    - paradedb
+    - pg-gin
+  - doc_id: a071f607-3683-5145-b1c2-f245ae281ecc
+    sources:
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-rrf
+  - doc_id: de9c9026-dc12-565d-8952-f53eadcfb2c8
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 8a1bea2f-d03d-5e8b-b66f-6fc23efd700d
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: e69da95587ce49134d60810f8b3dce65c5a13d9ddcba7406a20c38f52dee39b5
+    es-knn: 20d6ae1f4c7442d05822ebef757d22679d580fad036204a7cf471e68829b8bd4
+    es-linear: aca7f9726b6d3ae1766f22c5fba1e7cbb73c38b5648c1320de2d90e7634c9075
+    es-rrf: 8dc2c3e0a3af582688bc4ab151ee26ae4ae5c6350cbb61f37318067d7060e74b
+    paradedb: b254cd1590fb28263569aa51967cf1f0b15fe682263ebc5bba80f2028c99423e
+    paradedb-hnsw: 960af89b2dd52303cb2d0ed22d7b6c12e874c0587ff93dcbcdef90a80aba6d18
+    paradedb-rrf: 8193fd8f7b1730d401d19e076f8cfdc6f7e42b7200261ea8c18432bee520f122
+    pg-exact: 960af89b2dd52303cb2d0ed22d7b6c12e874c0587ff93dcbcdef90a80aba6d18
+    pg-gin: cee3098fcd56c210b97b2be703b45320b9d0463ea086bcdd720b0a161355d3c4
+    pg-hnsw: 960af89b2dd52303cb2d0ed22d7b6c12e874c0587ff93dcbcdef90a80aba6d18
+    pg-rrf: 80e8604905317078574d82a64eac2f70541b86a0d7a2228d1507638ed32df0c3
+    pg-rrf-client: 11fdfdf56317884d62799d2b89498421101de9b75b202c8233511bab8efbaa4e
+    tiger: 6a56e2bf8a67f5d5c086a7812c183b62b4d2169bbacf02a7f1d4cf65940ffbb3
+    tiger-hnsw: 960af89b2dd52303cb2d0ed22d7b6c12e874c0587ff93dcbcdef90a80aba6d18
+    tiger-rrf: 17e99439d7c93dd5b549b8cf76ea451f46648db125223b2ff35ff1ee3d4d87a6
+- query_id: kw-world-cup-russia
+  query_text: world cup russia
+  query_desc: Articles about the 2018 World Cup in Russia
+  category: keyword
+  docs:
+  - doc_id: 35eb650e-17a5-5662-b1e1-6061dff2a26a
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 8f3e6900-6864-5a7d-a863-f396e6338d31
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: a261ae1b-2020-524b-a1f5-93f259d4adfb
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 27c0c68e-7866-5e79-b8c3-ed8673852c4e
+    sources:
+    - es-knn
+    - es-linear
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 0c6cb1bd-8357-518d-9a07-329e1b8865a9
+    sources:
+    - es-linear
+    - tiger
+    - tiger-rrf
+  - doc_id: d57504ec-c792-5b33-a40c-34cedd129c51
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 1508fdf3-10a9-59a5-9a8d-f03d00555c56
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 847b9390-b3b4-5258-b480-9ddc2270836a
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: ba4c0783-99ea-5e21-a24e-d21a0bd2d652
+    sources:
+    - pg-gin
+  - doc_id: af100a98-68ba-597c-90e6-9f0a0e14cf99
+    sources:
+    - pg-gin
+  - doc_id: 88b37044-9a41-5916-9b96-a722880bbad8
+    sources:
+    - pg-gin
+  - doc_id: 5fdf9d0a-f06b-559e-9b23-a71b82ff438c
+    sources:
+    - pg-gin
+  - doc_id: 1a7321ff-4cd0-5344-9d00-27f4d6f6f188
+    sources:
+    - pg-gin
+  - doc_id: cb86e47e-1a5c-566e-bf65-41bf27fd9bba
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: fcd6a90bbe8e980a2c4f0a4aeea39f2a225004b04a9e1448e54219fcc868874a
+    es-knn: 88bb05860ebf0fde9e0dea3a922dd5af3ab44da6e06fd85917418e5688dd799a
+    es-linear: c9ffb8b315efa77f1552d8534f1467c54e826d1a8da844dc392185121c51f143
+    es-rrf: a740982376ca2173f1a9c91d83f6b5d0821f57ba9891f9cd4de213fd7f85424d
+    paradedb: a4c7c3c3b2f66882b788eb51279c47c205532f2fcd3591f0e8e9d2830c9dda01
+    paradedb-hnsw: f112fac8f32c1790bada70057dc689938204fbf7e2fc773c58f8a0a03e7c0c58
+    paradedb-rrf: 0ce12c53aeed637b46a7e56e9f06372884cfa71f552f28cc29750ca74ae15ef0
+    pg-exact: f112fac8f32c1790bada70057dc689938204fbf7e2fc773c58f8a0a03e7c0c58
+    pg-gin: 0991805bcdcc7c51f4ca76b20a565418320e7e796cf4f7b2cf74eb0f2c7188e2
+    pg-hnsw: f112fac8f32c1790bada70057dc689938204fbf7e2fc773c58f8a0a03e7c0c58
+    pg-rrf: 4b5e4c024c8af17953cfd99c8f8b1e0da446db10d6bb7f36e97f75bc125b6b23
+    pg-rrf-client: b374d755d53862cd389b1ce6846c5bf8b3ff5f5331c5b33851a3c43d6049ee5a
+    tiger: 41a84af9918d3663a8c05b6ae271cd62f06490a7c55bcbcb500b8c5affe85281
+    tiger-hnsw: f112fac8f32c1790bada70057dc689938204fbf7e2fc773c58f8a0a03e7c0c58
+    tiger-rrf: 67d1115d46455347508cd961c625eff8a8245eeedff85ed3e81f91a449840b84
+- query_id: kw-trump-kim-summit
+  query_text: trump kim summit
+  query_desc: Articles about the summit between Donald Trump and Kim Jong Un
+  category: keyword
+  docs:
+  - doc_id: 3687b211-c740-53fb-81b8-be8f53f64d0e
+    sources:
+    - elasticsearch
+    - es-rrf
+    - paradedb
+    - pg-gin
+    - tiger
+    - tiger-rrf
+  - doc_id: b809fa6d-9add-5118-b08f-ea1825d1432b
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: aa239edf-3f82-5b7e-b7dd-cdaf0323772a
+    sources:
+    - elasticsearch
+    - paradedb
+  - doc_id: 6f33d2c9-30f6-5846-acb7-bc9909751a6c
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 8d401b96-ade1-57af-9b3f-dce883b66080
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 90e5623e-266d-56fb-9159-51cc2d825310
+    sources:
+    - es-knn
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: ab473f4c-5e3e-5586-abd2-62861761eed8
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 1f193a3d-2658-526f-93dd-0109f6425567
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: f23a17a4-168c-5d0b-95e9-125724177786
+    sources:
+    - es-knn
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 3e084693-62fb-53e4-b324-a22a85449dd9
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: bf146470-9326-5e16-b004-e598893bab8d
+    sources:
+    - pg-gin
+  - doc_id: f668e759-3711-5515-83b6-77f0d078d4e9
+    sources:
+    - pg-gin
+  - doc_id: 8faef488-2f35-5377-8d7b-2f9cc6eabd84
+    sources:
+    - tiger
+    - tiger-rrf
+  - doc_id: 8a165ef7-06c0-5520-99c7-a6efa68d90c1
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: c9f4d5db8fa9adbd7ceee81f936baec4e32c2176b975fb79ccb1775dd8e312f4
+    es-knn: 7f60d1f2003a85b5c997d35919b964c43746bcedcdbe8bc50441c60a74cced69
+    es-linear: b7576a72f2ad59606887ae6cdbea4d97daa5c90033ee0b1c6047af42adb1ba00
+    es-rrf: 911e19909c02a23c3074bb022cfd6089d4eac1f3f3b4a003c6f21cc4865b67e4
+    paradedb: 2fd87d4915c469b5ddfc4348d0b300ab152d1aa49916d32c3b98216f7659bfe0
+    paradedb-hnsw: 44d460fa2dbed8103d71015730c46f95629ce26baaa02299edc2df7c357d861e
+    paradedb-rrf: 28390fd3332fde20333931fdc061a6e74fd8c6156e081c753ce413c9b9e76e57
+    pg-exact: 44d460fa2dbed8103d71015730c46f95629ce26baaa02299edc2df7c357d861e
+    pg-gin: 56c5e2267dcc63c7d0e5939d7ddc36baf461c691fd399226b7690e4a70f62660
+    pg-hnsw: 44d460fa2dbed8103d71015730c46f95629ce26baaa02299edc2df7c357d861e
+    pg-rrf: 3272466ee01d20706a314ec47d478b5f8585a0346408c00ce9cb37e7ce8a8471
+    pg-rrf-client: 7ae56de6aebc5e874ddc4b94870f6e558bea1fbb407f17b0e489fd86a031e682
+    tiger: 64f6e6fd9598f6d9a2bee69719c9c16c69b5ecd25cd8b76e11b9aef301b4d152
+    tiger-hnsw: 44d460fa2dbed8103d71015730c46f95629ce26baaa02299edc2df7c357d861e
+    tiger-rrf: 4508ab4948cde5e5ad8c8f3ce5df690f7d9b271452d739f2eae1505b621bdf66
+- query_id: kw-amazon-hq2
+  query_text: amazon second headquarters
+  query_desc: Articles about Amazon's search for a second headquarters
+  category: keyword
+  docs:
+  - doc_id: 1a0dff75-2d3f-5d53-970b-cb18bd824aa4
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 70245d93-3afa-5236-ae40-4c59a4bfd75e
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 486d7624-827e-52a7-bb58-638680e9b096
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 6e47aa21-c465-53c1-9a69-a38fdd7b00dd
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: aa46c8e5-bc94-5c14-a022-c2b5da36adb1
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 6bbb0826-399e-516f-accf-2b33175f7fb8
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - pg-gin
+    - tiger
+  - doc_id: ec918966-147b-59af-8ff8-db3f2cfb2c63
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - tiger
+  - doc_id: 09ded91c-5e4f-5a80-a228-25cd398d3af1
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+  - doc_id: bb3dec59-3bb5-5b36-a715-1bac7eaab837
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: aa421cde-3ced-5bcd-b557-6dfddc5b24dc
+    sources:
+    - elasticsearch
+    - pg-gin
+  - doc_id: c49f2149-6f9c-56b6-880f-5688ca083c67
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 40d80d01-ac9f-5d1c-b83a-c2fc8689fb59
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: c62c08bb-d079-5006-8b20-4919ec3c3325
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 49be6270-c148-580f-86aa-9bdf999cae1e
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: bca900df-5041-55e5-beed-bfc27b5d15a3
+    sources:
+    - paradedb
+  - doc_id: 812c84bf-6c80-588c-b8d6-e1498c5a2c21
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: 503126e7bbbaa9cdea334117b9471cb874e5f15556a1373f37959be2d23aa822
+    es-knn: e4901811d888a036b82e2d1f4fbe5b1c35ba3990c034f2fb57456fad21148763
+    es-linear: 24629de4146c14625de7aa55a9ad4ffd52ff12ee2160ce6198bf43ec5b69ca4e
+    es-rrf: d80552bce524018bc44613ff8dfd0059e8d24e475e5b2ceabd84c056de281a56
+    paradedb: 1f68803153990661cbdb809f81651d39a2f105a91b397c95547efc1f34559118
+    paradedb-hnsw: 1069491196fcc526e7d58ef2d0cb7da7fc62c86345cef205673d00862eebb7f6
+    paradedb-rrf: d9bfcf3067f6287225f498c7b047a28e99ca99f2f64ae26aadbd20f1d2d34d4b
+    pg-exact: 1069491196fcc526e7d58ef2d0cb7da7fc62c86345cef205673d00862eebb7f6
+    pg-gin: 5fac5767f9b090774fa8dd96452494841bff798df8877321ce1b56bcbb2fbb10
+    pg-hnsw: 1069491196fcc526e7d58ef2d0cb7da7fc62c86345cef205673d00862eebb7f6
+    pg-rrf: b2e4fe38be6a8c98e0c4727657934a3b481f7a09658a1f2ac6342e569b6d4ecc
+    pg-rrf-client: d2bf0f759c47b55c3fcbce99795a72fe87a8913bacd8a2f751f89f238b423834
+    tiger: a7ca44add78ee0cf63e0b3a526596449b4b6b36acfb09463068b607df11aa8df
+    tiger-hnsw: 1069491196fcc526e7d58ef2d0cb7da7fc62c86345cef205673d00862eebb7f6
+    tiger-rrf: eb149a7d0102cd9f2635f0043aba9f864889c1ca48cb57b74be3f13d2087dec5
+- query_id: kw-hawaii-missile-alert
+  query_text: hawaii missile alert
+  query_desc: Articles about the false missile alert in Hawaii
+  category: keyword
+  docs:
+  - doc_id: 9baeb7d7-5876-59a4-9bc8-8c30c40add87
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 0b3cd4ab-9db9-557a-821d-30110f4f1474
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 6ec0f570-827f-5e74-b281-ae0fe09ff0ae
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: a61564a0-232b-5930-912d-65ec8b11f69d
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+    - tiger
+  - doc_id: 2ce9dbdf-e8e9-5d35-822d-24647acdd153
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+    - tiger-rrf
+  - doc_id: 43dc2ed8-2f6d-5b28-bc09-a75f04b408f1
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 0c10d340-8d96-5502-803a-7bcad88276d5
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 54761184-7940-542e-b8fd-32c2a9bbe845
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 55b99e61-f1d4-562b-a9ca-52f7e2972e5d
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 5d13d117-6bdc-5b2a-b72c-f52664deea07
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 9f1b1e33-b856-5d24-a4b0-74c1c4b8afef
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 412920fe-ba22-53ec-b9e7-52d51d658d18
+    sources:
+    - es-knn
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 985ca669-c18d-590c-b2f9-f363496f7b56
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 9c60eb50-a542-5144-a2f4-5aa7d1a10db1
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: 23741ce3a3da0fef8d428a91642f2cef9970c17bb148813e4423861095d7691b
+    es-knn: bfa41e138f47f215b22dacfc057ccdc1b02d0e6193ca80041fe687fa8c0e3624
+    es-linear: 9a5a075f2b8fff54fd416d2174380ec6724826a4faaf723e74ff09e266345ee5
+    es-rrf: 5cd279f11d13afc3556233b848df1f71d030cedc321a65c28ba4285f41375c73
+    paradedb: ac84e39930879092a4bba7c28acfe53d52590e4c01c25d261b9cfcf87338cf63
+    paradedb-hnsw: 86c59c98d4edeb1d0f3e87bdfe3f70d44a8469cfc3305ef6fe679857d6208e69
+    paradedb-rrf: 31ab70d4bf570cda470c8d3a70f2720ca4462e42b808dde1dbb96404bf3d94f2
+    pg-exact: 86c59c98d4edeb1d0f3e87bdfe3f70d44a8469cfc3305ef6fe679857d6208e69
+    pg-gin: 95e31bd63f79dfa74173b858038a5fdb511b1b4ed2fbc5134719ce550fde741c
+    pg-hnsw: 86c59c98d4edeb1d0f3e87bdfe3f70d44a8469cfc3305ef6fe679857d6208e69
+    pg-rrf: 812f3a956ba9809c39413f199283d823882d183efc32055475b750793a63b113
+    pg-rrf-client: cfa2f609aa25987db187db3af91d6219ca7122528a3a0f729dd0793844056ce8
+    tiger: fe9c48154875d3ac9b05c87243115db0b6197b502e535c55aa2cd72c19622e91
+    tiger-hnsw: 86c59c98d4edeb1d0f3e87bdfe3f70d44a8469cfc3305ef6fe679857d6208e69
+    tiger-rrf: a6dfed2d06bcf194ce379ce3f1c4e3f31277eb4bb080feb0f3b42069e6dd4132
+- query_id: kw-weinstein-allegations
+  query_text: harvey weinstein allegations
+  query_desc: Articles about the allegations against Harvey Weinstein
+  category: keyword
+  docs:
+  - doc_id: 7503dcf9-790a-59ce-8e54-661725040b9e
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+  - doc_id: 0c271e76-b748-558e-8989-c24618015e8f
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - paradedb-rrf
+    - tiger
+  - doc_id: 86ba3c06-9403-5db2-8f57-9c85792878e3
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+    - tiger-rrf
+  - doc_id: 0f3d6d06-c4e4-5dad-8e45-b1da54066d58
+    sources:
+    - elasticsearch
+    - tiger
+    - tiger-rrf
+  - doc_id: 82b58d95-1f83-5193-a3df-924b9422471f
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 8b771148-e467-5ecf-9ef1-f83c96e61431
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 0b337952-3020-535a-aba1-08af1b0ce847
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: fc1b6baa-600b-59f1-b089-92af33db6d9f
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 8ac7f54b-dc0f-54d8-b1c5-e421391eca12
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 1124150a-90b3-50bc-83ff-7956e256f6fd
+    sources:
+    - es-knn
+    - es-linear
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: a9c73992-0b7f-507d-905d-f38b825306e7
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 0b1bcd9d-1bba-55de-a91a-7e8a5b037637
+    sources:
+    - pg-gin
+  - doc_id: 76d1a59c-d0e1-55b7-82e8-93ce7d135965
+    sources:
+    - tiger
+    - tiger-rrf
+  - doc_id: 7babe850-a8a5-5e41-8711-3491c9636d1c
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 4066fb42d70ec5946c732f2e353503a3e49b3f38cc465bbc35796365afa7cfc5
+    es-knn: 5bb610fd3c4d09413c8af452120fbf8ef5e5af68218a55de88d889903d956ca4
+    es-linear: 37155be4018439afc75283354785baabe21da3534783c21891f43189927f7bad
+    es-rrf: 57a6a5fefe395bc577579dfd40edaa70602a42965d00a1fbae6dfa5a19b91b55
+    paradedb: 88a5c92a2dfa9d94301301c71430e39e67228dda9f705aaad8dc8a84d4c8ecac
+    paradedb-hnsw: 31827df47e05e5c9679d1eab48cf08bba5f74fb46c7cd553f68cbdb6b8ec3c98
+    paradedb-rrf: e7dc867bf036e8fe5267f58750cdd3c89ed7d075ef7b05882e5023ede83638e5
+    pg-exact: 31827df47e05e5c9679d1eab48cf08bba5f74fb46c7cd553f68cbdb6b8ec3c98
+    pg-gin: 3a002c523ad1b1d1a405486806949348a0f6d4d247a2849c95d0459103a07f25
+    pg-hnsw: 31827df47e05e5c9679d1eab48cf08bba5f74fb46c7cd553f68cbdb6b8ec3c98
+    pg-rrf: c4b33af8e80f218e2b8a11b1c0d02beb3983720f763e545a0a1670a3d4674b6b
+    pg-rrf-client: d972e089024abff14df2bf98d76843b39238d3e8a61aede21672a081fb6e7bd2
+    tiger: fb0407d13d06179f819684088336e3e63b0a22b4c3cd790788728c0277492c2d
+    tiger-hnsw: 31827df47e05e5c9679d1eab48cf08bba5f74fb46c7cd553f68cbdb6b8ec3c98
+    tiger-rrf: dbd0709915af9b0d1d8ced3725ad1cda644df72031be3ac2b93c7320ae4c7b5c
+- query_id: q-thai-cave-boys
+  query_text: how were the boys trapped in the thai cave rescued
+  query_desc: Articles about the rescue of the boys trapped in a Thai cave
+  category: question
+  docs:
+  - doc_id: 99c408a1-5645-5c13-a2d0-1c76dfc4b700
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 27d225d5-a5f9-527d-a962-e05224e706fe
+    sources:
+    - elasticsearch
+  - doc_id: cbbea057-d68f-5bea-a255-fecda03b333c
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 51c1705a-2b2c-505e-8df9-77a9aebc6e71
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 0e2b6a8b-b458-53fc-93f2-7b6779297d0d
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 1df8d6c2-ea61-5d03-b551-72a4fd330325
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7ebac314-71fa-51e1-a5ea-bf57d26e5fbd
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: f7c06f83-69ec-5b89-9f33-a9e92c27525e
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 89e2859f-5834-5b22-a9f0-a362c169b630
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7cb21b18-79af-5387-a148-95410daca3b4
+    sources:
+    - paradedb
+  - doc_id: 7ebcf6ad-8acd-5522-8e98-0b8f0719fcb5
+    sources:
+    - paradedb
+    - tiger
+  - doc_id: ab8cd39d-de91-574b-9380-a15f00320929
+    sources:
+    - paradedb
+  - doc_id: daed2797-864b-5334-b3fd-a072a52ac3de
+    sources:
+    - pg-gin
+  - doc_id: b3252a0e-dbc3-5151-a1c4-fd64462606cb
+    sources:
+    - tiger-rrf
+  request_digests:
+    elasticsearch: 2c2347aecfc7e479304a91303be9d9f6c56b73bc017a6c9541c95d17b7cdd6da
+    es-knn: fb1f8bb56306abd8ea396ed81ee0b8623aee10f76ee8d99ca4bf0c0f4804983a
+    es-linear: 63598d6e120b850e61c45dc909db30ef836d4009d7e5cdffad8af6db433a0a07
+    es-rrf: 87d94ac2bf68e4947e52e97b20daaafd31fabccdd221c1ec09ab6c5172854222
+    paradedb: 0c8ec903a42a0bee5057edd22c5418bc3a6962c8468c140d57d0c78ca1107368
+    paradedb-hnsw: fd0c98ccb5a9d2e7eee0c1d2b2eb2e31730840e18f68c585c389ed71a4291db6
+    paradedb-rrf: ca83acb33629481ccc36a7c3ea97d28978f1dfb49c65faab823ad9d3fc4beba8
+    pg-exact: fd0c98ccb5a9d2e7eee0c1d2b2eb2e31730840e18f68c585c389ed71a4291db6
+    pg-gin: 405d71814c3d1287a30b241cefa4ad4e5d06961c6cdc129dd5e0ebd2cb2b33c1
+    pg-hnsw: fd0c98ccb5a9d2e7eee0c1d2b2eb2e31730840e18f68c585c389ed71a4291db6
+    pg-rrf: 710bf3221a05e8a1a880ddbd36b5f675186e6fb98af6de56924e49b01ba9fd0c
+    pg-rrf-client: 1d769470b8a7531733fea7af78522066d62d05e01d95d8fda247365d9a07e61c
+    tiger: ab3496ee149c8318bcd22c8447cb5bd725cf24bc17f997bf93f8c6b37f0f49d9
+    tiger-hnsw: fd0c98ccb5a9d2e7eee0c1d2b2eb2e31730840e18f68c585c389ed71a4291db6
+    tiger-rrf: f9803b2afe4b5e00121e09e4a79a7e37d00094fefae293fc29bf197c4f71143f
+- query_id: q-bees-dying
+  query_text: why are honeybees dying
+  query_desc: Articles about why honeybees are dying
+  category: question
+  docs:
+  - doc_id: 06285174-5234-54c0-bf5b-ae3cdfad0aee
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 37004709-762d-56a6-8ecb-3c8c4509d560
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 4767c67e-a48a-5460-b319-b1b0f8284b74
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: b77dfd5e-0b26-52ca-9102-cadcf6d993a5
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: c6b113f5-bdad-55e4-8ee0-e3602060209d
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 54a02116-cca0-5477-8b31-fa89977b4215
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: f414fb15-9d44-52f5-bd39-616dc29eeff0
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: db485126-797d-5d03-a315-13489809b511
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 4b83fbf1-b364-5dc5-8e49-56b115c29f28
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 90c2ecb3-bbdc-58a5-af05-db701ae6161c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 19b6edcf-2132-58d8-bd7a-033cbeb06ff7
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 08a1fbed-9fe5-5eae-9905-c2fdbaf25964
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 2be1de6e-4cc2-51c4-b71b-a02d4238526a
+    sources:
+    - paradedb
+  - doc_id: 413dbefb-0012-5a18-9857-255950e88cdc
+    sources:
+    - pg-gin
+  - doc_id: 692a70ce-3548-5b5d-8874-29c0d874da58
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: 5937b101c66664ce88fde73282e67d0ff03c08bae34fbc1f9f2dfcfb8c3970f8
+    es-knn: 829f180c114cc10758ad9162e6facc7a1f484677611fecb1ec33211ae5ac6b6b
+    es-linear: a605196cd1bd7b1d12147c343b0e7aae385ac6acb3247da2e91021344749509b
+    es-rrf: 8c85f4fc91683ad4cc460923284446c0ed1de3d7ce902137c88bc6d5dbb83005
+    paradedb: 5aba96c26d35415e0788c5aaeed6cf6f418b62ae476c4091e7610fc6ce00a510
+    paradedb-hnsw: 99d49b37b47d7fd7296dfbc4972e8e4fed984157a9be55f4c0956e2f18a371d5
+    paradedb-rrf: 66e871fada7d7667cca0552b8e8c1798cec6355401ca1552004652aa23ca6cb8
+    pg-exact: 99d49b37b47d7fd7296dfbc4972e8e4fed984157a9be55f4c0956e2f18a371d5
+    pg-gin: 75e73a8b63bd8ef2d9f022577c14f894fba363770d85380eed14e249aba9dbef
+    pg-hnsw: 99d49b37b47d7fd7296dfbc4972e8e4fed984157a9be55f4c0956e2f18a371d5
+    pg-rrf: f04cb77a2254d91546b5cad5331e4b611a3b4c67c7c83244e35383bf01a4a054
+    pg-rrf-client: b544daf96a12dbd7c21a73925c1c28c8a0a919fd10e31671e90ce4dbae4f1491
+    tiger: 890ad6fd2e8cfeacefb5c1814a8975e743d16d8acf4aca1611e9f27e2a3f7aea
+    tiger-hnsw: 99d49b37b47d7fd7296dfbc4972e8e4fed984157a9be55f4c0956e2f18a371d5
+    tiger-rrf: a935b21b918c7b40ad6e57b37bcde7a2c8393b25e6e384a83ad530bea8bc86ee
+- query_id: q-tariffs-farmers
+  query_text: how do tariffs hurt american farmers
+  query_desc: Articles about how tariffs hurt American farmers
+  category: question
+  docs:
+  - doc_id: e67f7722-a091-5b94-8a2a-226f06a01046
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 4c3a7e2d-4374-53f9-b2d1-5bda39a9cccf
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7a4ecaf6-e864-5536-a322-d19971596f2d
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 7766ac0b-bf03-551e-8a3a-75b45a7da931
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 87a6b0e1-7eba-5432-858c-e9721e8b0b4f
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 4a522ff2-6407-5bab-aa7f-e0041d39d3e3
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 59a25566-abe6-581a-91b2-902d1967b0ad
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 3515f5f6-0749-5050-b84f-c542e8419463
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 04c5bff1-b3cf-5b37-b9cc-32e071a4d76f
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 99d655a3-3669-507c-a8cd-20fa3c401e2c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 685936ac-26ca-5921-9103-f7d2e0b47728
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 7dca5eb4-b78b-5ac1-a972-7c1e69237a7f
+    sources:
+    - paradedb
+  - doc_id: b0db8c81-805c-5420-8b55-d8a65a7d8e23
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 7035aec2-b84d-535d-8900-5d1c7042e9b1
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: f666fee237a3a049a1a6adee8786a45df0d91f5ca3e14b7db10a700ec11a8ab0
+    es-knn: ac1e926779db96f77c713c7935da900a812aa1618992e2dbf58e93aed4d0aa1c
+    es-linear: 4a02b9540fbfbb5cf7078ca13f35a6fa4d25cda6137e536c94631f0f634e4256
+    es-rrf: e51b041b76c6e55351a7cd12fdc2fc24b1e1d298e18346a25bffa8d27512d3db
+    paradedb: 81c14fef025fd74fdce9033385a8eb3adb298887977928a6c65a877630bff38f
+    paradedb-hnsw: e457e2841d0b046cd79e5820fe4c5852355a062e41478d7017915e39d99ba14d
+    paradedb-rrf: e5d599926a490f27b4420a9c068af03d785a159df3201688ac6fbe0ab4013536
+    pg-exact: e457e2841d0b046cd79e5820fe4c5852355a062e41478d7017915e39d99ba14d
+    pg-gin: 3f23b4f90bd0a3491f76835fa6caa33681b8c694be8cd275bb42c4aaf75f1747
+    pg-hnsw: e457e2841d0b046cd79e5820fe4c5852355a062e41478d7017915e39d99ba14d
+    pg-rrf: 77f31b56817ba450299dc5d1d33725ad123e9862ec96362b0c6acbd05a7edf1b
+    pg-rrf-client: b4ee961a11d6afd82c4a7dc6a5d5a288620a89848608f272d1ffe1404ab7b4d5
+    tiger: f5d97b5ae0d56caa0f2f684b5e32de2f94942164379e773c8d03054a5463cdc8
+    tiger-hnsw: e457e2841d0b046cd79e5820fe4c5852355a062e41478d7017915e39d99ba14d
+    tiger-rrf: 06a1d22afdea148120e1cfe5df6ce48f243d46425b2016e2ff124d3f4c139f7f
+- query_id: q-government-shutdown
+  query_text: why did the us government shut down
+  query_desc: Articles about why the US government shut down
+  category: question
+  docs:
+  - doc_id: 6521066d-9f1d-5e0a-bcb1-5b5377314a08
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: d8f8d4f9-9423-5f0c-8619-5cc731678502
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: cf8602f1-e02d-5c7e-b716-3b04c7625912
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+  - doc_id: 06aef6d5-6849-572a-9587-c6fade6e3605
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+  - doc_id: 6c3e4a8d-e268-535e-bc4b-49e09f1280cd
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 0eedf0f1-affd-5406-b837-c7d8c598d1c2
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ca67ed1e-5313-5e15-9057-c0f03ae2605b
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 5539530e-3a6f-52de-ab67-4b4917af9c46
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 57b16eca-3a8a-5149-9bce-1b0b03287a57
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+  - doc_id: 10dca20c-f287-5937-8a3c-046c94acf13d
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 9c21f969-2d0c-5c14-a89a-6ccff93aaa5a
+    sources:
+    - es-knn
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 26862be0-1258-51f0-ad84-f3c7baa309be
+    sources:
+    - paradedb
+  - doc_id: c4cecf3b-d472-5cc3-90bd-a410aab36bd7
+    sources:
+    - pg-exact
+  - doc_id: 874c4257-94e0-5c2f-81de-67336722ee99
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: aa623b3192fcc1ec16d63b163e422da522131fc21d340aed09bf3e4036a186ee
+    es-knn: b469a85f989dab5f45c1eb92a5f4c23462eeb13681c016640a4193eef9698e24
+    es-linear: 3b30e2e316faa506feb54532ac8ffc8659c8aad49010748addbbf21506d6209d
+    es-rrf: e3e89308ccc461bc0b09ad63136c935e078465350c291ddfc6a7ff735f44bcb0
+    paradedb: fb66bc5072ab6949d67d73dc5f8e096628601a280082c03c1bb0169d940bdcbc
+    paradedb-hnsw: e3191fea6a7de0dc7b9780226c9539f5504f7f94dcc0ffda42bfe36f861f5263
+    paradedb-rrf: 10ad815470a804066e8769e1144feb61ef33c4c91adfd4562beaa416406a4d3e
+    pg-exact: e3191fea6a7de0dc7b9780226c9539f5504f7f94dcc0ffda42bfe36f861f5263
+    pg-gin: fde1788a33be94923204d643a28626574e3d47db3c9b7fda21fc59c9697257e1
+    pg-hnsw: e3191fea6a7de0dc7b9780226c9539f5504f7f94dcc0ffda42bfe36f861f5263
+    pg-rrf: fe99d799308cee93c9b70ab065fa1abd7c24771a83156456b34d07d3fa62cf2a
+    pg-rrf-client: 1b4379e1a0a7f27bcc50ae271ae3c124cfe8816596b9662c72b60107abab1040
+    tiger: cee76982fc8006aa1a7eac860fb8a94d66c0491b4b1aac6c81a8672752618f3a
+    tiger-hnsw: e3191fea6a7de0dc7b9780226c9539f5504f7f94dcc0ffda42bfe36f861f5263
+    tiger-rrf: 0ff70e59d1cd28714b9aec852e2cf363a9b0a4a59202aca7c51256f8546e2bc3
+- query_id: q-vaping-teens
+  query_text: is vaping dangerous for teenagers
+  query_desc: Articles about the dangers of vaping for teenagers
+  category: question
+  docs:
+  - doc_id: ddb62f16-cd5f-5891-8ce1-6601f0acd3d0
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: f5596e32-67aa-585c-afb8-59ceb5816c60
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: b443f2c1-43de-57db-9150-b787f7910971
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 27d7fe01-4013-59a3-83c9-e4bda077f399
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 1fb1bbab-7f98-5194-9d18-98ec558d798e
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: fb6e4936-3d61-5dd9-955d-fa6dc4f233d6
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 9973c8d8-6513-5c58-b5aa-593d5838a67c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: efd1538c-adee-5d36-98ca-00e06508d519
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 661f4e5b-d21c-513b-9b26-796bee83472a
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: b7d9d167-7e72-50e2-a21b-026a9316b3ad
+    sources:
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 4ae93f01-b17a-58ff-9e77-efafe6339dac
+    sources:
+    - paradedb
+  - doc_id: aaaefb68-5ef4-5c6d-8f75-189836d69185
+    sources:
+    - paradedb
+  - doc_id: 27f218b7-a23f-59dc-ab1c-04124840e0b9
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 48f66732-d845-504b-ab78-e5525d3c6eb3
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: c64a39237c41e9e69439c673b59ff312aee9a013c7c9ddc1e0181304939459da
+    es-knn: c4dffce3d26eaf9c3efd6c74f4cb308a10abb945b8bf15d804143e45957dde46
+    es-linear: 988ccacc3c569312f1f66671d4e21aa29f303cff2589a11bbf1216c1d19d104d
+    es-rrf: 243e9173facbf9ebbb7b49c7e015d99158f6045d95f7dd040206690ac98d845c
+    paradedb: d987f8001f730c93b15df2e564bacfe3b1e41931bc5be090772aa9346b77dc4c
+    paradedb-hnsw: bf0e0ce1c4457f5d92ee1ace731f6365b3079b4df8fa9741422c573f477f1f77
+    paradedb-rrf: 90ffe545d0a07d1207b85ecb6d398b27954195853040c645b212d854690ef76a
+    pg-exact: bf0e0ce1c4457f5d92ee1ace731f6365b3079b4df8fa9741422c573f477f1f77
+    pg-gin: 8f09f638b066cb05a1ea3165d9e7b76b0829016c0c765cedc208b9661975ce08
+    pg-hnsw: bf0e0ce1c4457f5d92ee1ace731f6365b3079b4df8fa9741422c573f477f1f77
+    pg-rrf: 2580144f9af518de56105503948b616a525841979350456a6e100fa6f4e25277
+    pg-rrf-client: d6b73de1e89169a2e4410c2b4a514fe17626d12f7e87c43586d6cbf41d0f746a
+    tiger: 3d41d68bab6e38b2e263fa4ea67b900be8625cb9f2ffd365e570b58fdb09b1c1
+    tiger-hnsw: bf0e0ce1c4457f5d92ee1ace731f6365b3079b4df8fa9741422c573f477f1f77
+    tiger-rrf: 21be42fb51f2b6ab185a3259d06d8fae03e07e0b0e829c17860e7c344abcb61d
+- query_id: q-venezuela-economy
+  query_text: why is venezuela's economy collapsing
+  query_desc: Articles about the collapse of Venezuela's economy
+  category: question
+  docs:
+  - doc_id: f6286953-10e0-5d01-859a-f7e053ad1708
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: eb19a0b3-7f94-5bed-8a3d-5675f73ad340
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 102fd284-71c7-5e32-b633-aa81ad7a9768
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+    - tiger-rrf
+  - doc_id: b102a7a5-9427-539e-b8b5-3ee4e0745f6d
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 73b88e0d-82cb-547c-b0fd-376627d79efd
+    sources:
+    - elasticsearch
+    - es-linear
+  - doc_id: fd770146-e5e9-50cb-bc30-38524decd999
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: a4f850e3-a791-5987-b1f1-93a6e62ad583
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: cb18edd4-b9d5-51b3-8752-a38f045ae8a2
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ed24b24b-cb10-5f9a-8a0c-baba6067257c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: feb21f98-b1d4-586d-8e75-76748115711e
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: acac5007-9369-531d-8f48-a57f981ce40d
+    sources:
+    - paradedb
+  - doc_id: aee46e73-3f00-5e44-8c74-5923c84b51df
+    sources:
+    - paradedb
+  - doc_id: 71887407-f33e-501c-b33c-d8704bb3f7b0
+    sources:
+    - paradedb
+  - doc_id: 67e499f8-e6a1-5dee-984f-2add806f41e2
+    sources:
+    - pg-gin
+  - doc_id: 98a851dc-bea7-5cd4-8d06-0b04d3abe358
+    sources:
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: 6d6ca3a394e6452403e0ef895c1a2155cc9274c3a4a3a138da45d8bd6569e186
+    es-knn: 1056a98528f63fffbbb46382678e1cb9451377fd978671718d45136503a80b99
+    es-linear: d8e9e380a22c0b26bfc4d7a7ef8c0fa9da4c7128557cdca75eb8aa117d30957e
+    es-rrf: 0a6c86fc3656d3b2f694554ce644a50260ef3705e4bfafde51343372c16613de
+    paradedb: b6cf30fdb6eecc119fcd90a42b56106c88fa991bed76909ff43ca1f2533b0db7
+    paradedb-hnsw: 3f6b2db9ca31eb39d50f3c66d146576ead81b0df085d8b62672b8b2e8c06cdc0
+    paradedb-rrf: 2b40487a114ad184bc172a4ae584a0fed4d06ada99f8eac38fb34478cdcd6a4f
+    pg-exact: 3f6b2db9ca31eb39d50f3c66d146576ead81b0df085d8b62672b8b2e8c06cdc0
+    pg-gin: 6e0d818edcab1f12e3427186ef1eb9346e817316c01292d94bbc01962efd4b0b
+    pg-hnsw: 3f6b2db9ca31eb39d50f3c66d146576ead81b0df085d8b62672b8b2e8c06cdc0
+    pg-rrf: cc01db3120e063d129c9a1066b4c091cc4aea21c419719ecb4ea03166f64ce23
+    pg-rrf-client: 0791fddfd65410cdfa7b0c38f12430cb3a9fa6f5a4082863ba71a328df228f32
+    tiger: eecb15c008ffcf876ebb09b540f83b835e3b49109ac7fa9e8f71077405783b7b
+    tiger-hnsw: 3f6b2db9ca31eb39d50f3c66d146576ead81b0df085d8b62672b8b2e8c06cdc0
+    tiger-rrf: 9e20ffc82e53cb7fd4521c2a2225ff4a1f88080f2a1ec6d26a29ea749eb14317
+- query_id: q-electric-cars
+  query_text: can electric cars replace petrol cars
+  query_desc: Articles about whether electric cars can replace petrol cars
+  category: question
+  docs:
+  - doc_id: 7ae190ef-b01f-550a-bf3e-0158461fe5dc
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - tiger
+    - tiger-rrf
+  - doc_id: 22120586-7b5c-5d98-8f43-2a6384197777
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: e1b85595-3a93-5e15-b11a-e070ff3070ec
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: bd1fec07-f0cc-5fc5-a40b-eba4b3938cf1
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: a41f87a9-ef95-5cf4-ae44-3626ce8a3651
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 7a4e6933-5ded-57ea-a6f5-614976c823b2
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: a9b405e5-2616-5f30-8407-bba05ee20e8d
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+  - doc_id: 7d98666e-b577-5bb2-a9a5-186090d0b86a
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+    - tiger-rrf
+  - doc_id: 09f0d70b-7c73-53bb-a2a7-1559873f92bb
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 54c3d688-6e8c-56c7-b923-ea6a4ae27b0b
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 49f0cc15-c5b4-58da-ad9f-f76481c9a50d
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 91132167-9dec-5dc0-a77b-a021d2aa4947
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 2be0cf77-bc02-5551-b2de-d472b46f85e5
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ab7c6abb-0e50-5f0d-869e-58df187494d2
+    sources:
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-rrf
+  - doc_id: c31ad1c2-bfb3-556a-b9c9-1123474670a1
+    sources:
+    - pg-gin
+  - doc_id: b34d4f0c-d523-50c9-811b-61635964746d
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: 7779fb82e2a57668e28d2b6bef881c73edaa651a4dde624473c1c83d13988b71
+    es-knn: f7d5d147081abdf6a1123a2d590b80c7d4fedd7e41064aec838457f24d2681b9
+    es-linear: a3e83fba286930926cf534ce8e7ee6b04fc7ae8efa300f2e577fc2cea167d714
+    es-rrf: 68e5d867f5c442b5eb0877f23421a8b8b1bc485e8439708fa80c63c9cd4c6624
+    paradedb: e1d38a0c33980d174f1673f3514749fbb821d7f1d35fcc23a1db2aa2166d9089
+    paradedb-hnsw: 7b96ca77b393d233c4a68bc95a99ca797b2ce6b42853337d0b26e247c62513ba
+    paradedb-rrf: 31d80b3a24e10d0653e8d2c5cc66cd6f36b6244d43dceb07b21341158c6504d7
+    pg-exact: 7b96ca77b393d233c4a68bc95a99ca797b2ce6b42853337d0b26e247c62513ba
+    pg-gin: 47996b74689831a46889b02d498ee955e9cf4be7096ae434c82bd7309ff97219
+    pg-hnsw: 7b96ca77b393d233c4a68bc95a99ca797b2ce6b42853337d0b26e247c62513ba
+    pg-rrf: 8967522f9950c85c125999dbc39ac2ce589b007d607e096aff171549e1edc795
+    pg-rrf-client: e64d9bd19317e96c917e2f4fe61d9f5f5bc16d4de68a349c0deebd331ba78b98
+    tiger: b33b618ac5a3a2deb46a846d0729ee2da0694f0a0fdc9c22f48ea11bf7573401
+    tiger-hnsw: 7b96ca77b393d233c4a68bc95a99ca797b2ce6b42853337d0b26e247c62513ba
+    tiger-rrf: b73eec6ee0d0489c673eb4de29d051e83c4b61937cac8dc29cd2b90471997d9c
+- query_id: q-toys-r-us
+  query_text: why did toys r us go out of business
+  query_desc: Articles about why Toys R Us went out of business
+  category: question
+  docs:
+  - doc_id: a43d67aa-224d-568a-9a09-e258f29e8122
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ceb6b6c2-1c26-5e90-9f9a-21c0ac8949d2
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: cfab2b89-461f-5ea9-8e60-3a70bdff15f8
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: b98728d3-582e-51a4-907f-06e19c807d85
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 0e4a93ce-b951-5157-bccc-e4f83c49371c
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+  - doc_id: 3546e103-ebf1-5d73-bf91-522c46fd78fc
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 2fb62fed-d60d-52bf-8d33-8415445a8a77
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: cb574b60-e401-5d7a-bd73-9e7353d4a1ff
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+    - tiger-rrf
+  - doc_id: 952ee331-3892-5f34-92fd-d54f26cd77ce
+    sources:
+    - elasticsearch
+  - doc_id: 1e2906fe-c4e4-516c-b6d2-dd04e33cbaa5
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 9f608328-34b6-5e6e-aed6-e3fffce6521c
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 33f44eb3-f3f9-57ac-a11d-7f45a6a5d68e
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: af4c5d66-4e8d-51b7-ae91-e1df55115e5d
+    sources:
+    - es-knn
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 059c23ba-db74-5c26-9a6f-13499850564b
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+  - doc_id: 7a1e8eb2-b8d0-5347-9226-9c669debc7e7
+    sources:
+    - paradedb
+    - paradedb-rrf
+  request_digests:
+    elasticsearch: 8f2ce90cb741239d11e2b46893ecf36ecfdec971293bbcf93f6e8fe50e2469aa
+    es-knn: 00afe63ac447d77f1d50794274d3b5e10bc4b4e0b4e0e2ff3dccc424faafbab4
+    es-linear: 5dcc98ddf49bd6e51b3946c62ce1cc60c616b9ac338e9c03c03b7c9e9c51c52e
+    es-rrf: 06ca7ac60da57bdaf5cf4fc540b97a0fd3a1dff3e85470e07261f57c9f3cfdf6
+    paradedb: 042b16f1c361f0a6dedd8baea23b312d5da044f1192210122bface8483103a9d
+    paradedb-hnsw: d08b1f4de8f6b5f7908dd03d5e867cf22bb50d8a262b91fb343dddc726385976
+    paradedb-rrf: eec2a868fa928810e94c2da4bffcb3993dfe850dbefef4e4822c024d8c088dc2
+    pg-exact: d08b1f4de8f6b5f7908dd03d5e867cf22bb50d8a262b91fb343dddc726385976
+    pg-gin: 584b90c26dfbd375f73c0db1878db6e12243d68defa0d14ca7927d1005b7fe5d
+    pg-hnsw: d08b1f4de8f6b5f7908dd03d5e867cf22bb50d8a262b91fb343dddc726385976
+    pg-rrf: 65fd4a19711e0e939e12ea20d5ab8be3a23bdea095c9ff0591d0eae46016a709
+    pg-rrf-client: 22f5a48eae5657d91c24313b7b08936319c935afe266ff7a17285cd3ecf6194b
+    tiger: 2f3bec6a95a4cc5324567b72463218e6aa4757bc4f2d17be3d45604ca3ef3815
+    tiger-hnsw: d08b1f4de8f6b5f7908dd03d5e867cf22bb50d8a262b91fb343dddc726385976
+    tiger-rrf: 4c6dedc807fdc0ec9ff86daae71b479efcb8b177b28dc277964a3de7b1904ddb
+- query_id: q-irish-border
+  query_text: how will brexit affect the irish border
+  query_desc: Articles about how Brexit affects the Irish border
+  category: question
+  docs:
+  - doc_id: b2f98c33-f886-520a-b3be-1a012db31812
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 5ca47b0c-fe36-59ae-b69d-8298f10ca542
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: bda6a274-26c9-5d26-b467-da319548916f
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: f6ba7252-316b-5f4e-9297-d15666509a4e
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: f4a16d0c-e320-5652-a740-fc659ef60967
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 00e4a6b2-7c19-598b-8929-559d4543d37a
+    sources:
+    - elasticsearch
+    - es-linear
+  - doc_id: 80fdde28-6612-59c5-97dd-6e9a90240f3a
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 63e9ba55-a6c9-5795-8770-1a7b830b33bd
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+    - tiger
+  - doc_id: bb90e015-c2b5-5f13-b7f8-0e8a825d8c2b
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 18aa8b45-2f83-5668-b2be-ac4dcd6ef561
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 4f121fa6-14be-5ab6-ae86-4986dda11585
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 96b07d38-d4b9-527b-aebb-2b4313ccbd1b
+    sources:
+    - paradedb
+  - doc_id: 9d75f4c4-2d7a-5bf9-a45a-f6162efb824e
+    sources:
+    - paradedb
+    - pg-gin
+    - tiger
+  - doc_id: cc117bf7-e249-5f2b-b311-b36ab0f8b539
+    sources:
+    - paradedb
+  - doc_id: 2bf7e818-7da1-5ab8-8b35-75e211ddee4b
+    sources:
+    - pg-gin
+  - doc_id: 6d66ac08-ee87-5cb2-bb4c-7f943c599c28
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: 6f31bdb77a1cd7b2f0e11a815dde87b33dd0931c8b9d4706d8f30cb41ecfcc80
+    es-knn: ae3de047e36e489ae4e217ab4752b4ad985484696b7839226498b28dc4b2715f
+    es-linear: a6b1788ab87dff7b55a14d228de438d8fc414e377405ae69628652569b66be8f
+    es-rrf: 7d936619ddeb1944e3a564d756b878df80a5dfc63027ab7ac1672e74e3306249
+    paradedb: 8ad32c3a192a7df8c2c3650aaf6c4a20bdd23fb34f8875603f979f2d4d0f55b1
+    paradedb-hnsw: dd54c0382108ce21f8582d7b5bdbc3c51a0ea5771bb1354e74c4541b3c8bab4d
+    paradedb-rrf: a8b825003784de0eb06c6a247db08c9707a98f92b95dc6a756c6173562d1d9c9
+    pg-exact: dd54c0382108ce21f8582d7b5bdbc3c51a0ea5771bb1354e74c4541b3c8bab4d
+    pg-gin: 1dae68b9d0740a185c93493c382c2e947164b93c60878dbf6620abd812bc4ed3
+    pg-hnsw: dd54c0382108ce21f8582d7b5bdbc3c51a0ea5771bb1354e74c4541b3c8bab4d
+    pg-rrf: 4556d315e1d99604b296cf4fbe8442874d4c088a0fc92d70f5fb4cf5c7b892bb
+    pg-rrf-client: c51634a19321fe205bb19982bbdbf204cc658292fe34416ae4879618d7e02d04
+    tiger: 75c83c51569932d78e94563368a5495efe931c3d3d1ae23a3e43c3a1b331812b
+    tiger-hnsw: dd54c0382108ce21f8582d7b5bdbc3c51a0ea5771bb1354e74c4541b3c8bab4d
+    tiger-rrf: 40fbb323ead36d369dca84b20d4176dcc5c295840a74f601e41258e2c39e2039
+- query_id: q-crispr-embryos
+  query_text: is gene editing of human embryos safe
+  query_desc: Articles about the safety of gene editing human embryos
+  category: question
+  docs:
+  - doc_id: 549e3539-4d8b-5d6e-822d-f037e56e98aa
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 276316dc-fce4-50d8-a780-55240a5764b4
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7bc1941b-be7a-5390-96c9-f41d6cc2dc4f
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 066ad938-f130-5d46-9408-eab15fcfc75a
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: e4a3b452-7c8d-5995-8d98-ffd2d2e5e9f0
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 3db931e1-7106-5b1b-9d28-601bc7b64ac3
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 1abbaa93-2980-5e55-a3e5-7d24c13739e3
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7785fdfd-596e-5b60-8b78-eb6235fd34b1
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - tiger
+    - tiger-rrf
+  - doc_id: 72f20d4c-e34d-5ada-9594-3c786f81b58a
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 2b075b9d-80f2-5a5d-b332-b2d47dbe8184
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 1d058ba8-a6d7-5831-bfbd-43cdeb7a7d67
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: d0f225d7-f01b-5756-afce-1c750838c559
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 5da9bf9b-8572-5901-8964-c64b68de831b
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: b72dd357-4f33-58bd-befb-e98fffe77912
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 80b8263a-041c-57d2-877c-339ffff4e902
+    sources:
+    - es-rrf
+    - tiger-rrf
+  - doc_id: 09b969c2-0211-5683-b887-94743f1e180a
+    sources:
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  request_digests:
+    elasticsearch: 00f418af139854353cd85e6ad5de2be522a7114a49597cbf7bf9f04e56e6e48c
+    es-knn: 0f54bba8519d65875b3e2c96ae5727e62dbac5b81b2014b165a5ae3ad8bd8087
+    es-linear: 497d052267427e821553154e56208670eaaaa8eac2d799e0e0ef0e630e785996
+    es-rrf: 270a324656ceab1db52656baa72c321ab3eec1137ad74f8e6397dabfb340f5ca
+    paradedb: a8c440f946007427faeaaa678a31ba93e6497293bf6dd090a72a93e85e37e8b4
+    paradedb-hnsw: 4f698b557c2d04df679e49e7c8da3a36de53340e64763962bb9ddfc93a93cd26
+    paradedb-rrf: 31bec8337db0fec0e32594dd40bfc9a0b91eb3503a2543e7e3fea9fc33d0631e
+    pg-exact: 4f698b557c2d04df679e49e7c8da3a36de53340e64763962bb9ddfc93a93cd26
+    pg-gin: 6e519d890506ed3d3d9ab9d70a2301b5ed7ff40180987d63684e156ce60447d6
+    pg-hnsw: 4f698b557c2d04df679e49e7c8da3a36de53340e64763962bb9ddfc93a93cd26
+    pg-rrf: 0c58621b28e44790858029fdf6e83276b5385009305a2ffb5f8f6432cbb7257d
+    pg-rrf-client: 76f0f50760019efcb44c42d1d057f95b1a4dd59d0deced07b1bdf2e0dc6fdc19
+    tiger: 23c299549bd9c66f7e7d8bc951982c440a0677a85d7e715caf59cd7574d2a423
+    tiger-hnsw: 4f698b557c2d04df679e49e7c8da3a36de53340e64763962bb9ddfc93a93cd26
+    tiger-rrf: d5bf338144de068f835a586a917ce518a4533ea1686833af3b5898fbaf32bfda
+- query_id: desc-automation
+  query_text: machines taking over work that people used to do
+  query_desc: Articles about automation replacing human jobs
+  category: descriptive
+  docs:
+  - doc_id: 9ea441bc-c7f0-51e4-9d56-6632711aa92a
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 7a40f4aa-bc9d-54ea-ac0c-ea883119521b
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 19fbbec1-938e-5bbb-861c-75863fe56e12
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: b05f088e-ccf1-5433-879d-2807c3295dff
+    sources:
+    - elasticsearch
+    - es-linear
+  - doc_id: 52539a1d-0968-50a7-8632-b6a9a2e0cac7
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 2f190ea0-3a7b-5a97-9127-2eb56e630f36
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: c2ff69c4-e389-5803-8e80-fd0fa691d8de
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 5f12b359-9def-5768-8089-4bdc5c85a3fa
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 048425e1-16c8-5eaa-bbe1-ab6ca3775652
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: eaaa224e-c93b-5a01-ae1d-de1a66577457
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 3e6df610-d5dd-5a14-9105-1e91a89c1177
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 4577494f-9907-5ae5-a4f7-be4ab1789f4c
+    sources:
+    - paradedb
+    - paradedb-rrf
+  - doc_id: 0df6353c-5ceb-5a83-b50c-c7bc97798363
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 521bdfe2-6bd7-5679-83e7-61af7fe35067
+    sources:
+    - tiger
+    - tiger-rrf
+  - doc_id: f8a7b296-8f99-55f6-800a-e49a647ddeef
+    sources:
+    - tiger
+    - tiger-rrf
+  - doc_id: 9d5ce0e8-9358-5f63-aea9-1decbba269b8
+    sources:
+    - tiger
+    - tiger-rrf
+  request_digests:
+    elasticsearch: 22127d63dfaa706bcb51cd4c3b00e25b300ae668b89eac7358e6dc826692b2ed
+    es-knn: 919c77eee050208224801c03401b6ed3463c997ceb8edbb48ea3eabc5a4064be
+    es-linear: 56823131a46d6c8dee1a210ba964f75b1bcb6b33d8d1349318c2180333448d95
+    es-rrf: f41e6624d01c5ce8eb4f61d081970851842734b5c49ff3f6f21c8b0b2f5daee4
+    paradedb: 0e5c082b4361a0a3e0f19399c96f0c83ecea60a48a0572086526c382f50da96d
+    paradedb-hnsw: 489c7fb3e4ed6967e51e39518fdd43573ff881be3e34867c47c403ed4dd09735
+    paradedb-rrf: 103d2761802741588cb3c3592985fd64fe8b0640170342fb8edda23b796330ff
+    pg-exact: 489c7fb3e4ed6967e51e39518fdd43573ff881be3e34867c47c403ed4dd09735
+    pg-gin: 13fdf8e12e58e1061387adebc202653c587c27ec102059783e219dcc16c28c53
+    pg-hnsw: 489c7fb3e4ed6967e51e39518fdd43573ff881be3e34867c47c403ed4dd09735
+    pg-rrf: 437c912be0579f1c3b98c20fae9bdbdbbaae6dccdc7643929ba359265a65cf4f
+    pg-rrf-client: 05ddd68f3c780501be64f49d1da1a0a8a4075ac0eec9203a4e3f5f26742b6529
+    tiger: 7a15c84219c4fb2801e2fa9df694dec4137ef762c1f5ffae1eb7fe9a33fdc2b1
+    tiger-hnsw: 489c7fb3e4ed6967e51e39518fdd43573ff881be3e34867c47c403ed4dd09735
+    tiger-rrf: be016475681deee45a0589b897e7a264a36e240928153da7c55cc46f3d17dcf4
+- query_id: desc-cord-cutting
+  query_text: people cancelling their cable subscriptions for online streaming
+  query_desc: 'Articles about cord-cutting: viewers leaving cable for streaming'
+  category: descriptive
+  docs:
+  - doc_id: 7c70f89f-2b94-5e49-8a46-e271b8bc1250
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 348cc6e4-dee7-5bb8-bd67-04ce58cf79f0
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 85e55f39-3ae0-5ec0-addd-fb974df70033
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 37820813-ebaf-5137-ba53-c2d2ce8be4d7
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+    - tiger
+  - doc_id: 350be845-5f69-5bb9-b065-49708b568a14
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 4415c09f-6eae-5a7c-83c4-b00f27129b82
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: e52b0d23-b12d-5279-9d28-b6f8f2e88e05
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ad8eefca-2fe3-520e-a429-82c9dde4d22e
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ba0ae539-def1-51ba-8a52-9dc5151cc059
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 29f73bb9-0d8f-55ca-9e1f-07fe7b1b60fd
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 0f98011e-3fb2-5c08-b961-3b12cbb0e084
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 4d8e176b-124d-58ae-8af8-0a24be21b0ed
+    sources:
+    - es-knn
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 77fbe381-bcb0-5b31-8be6-8851f078d03c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 3e615e5f-f66f-5937-9cde-d0fb1b28296c
+    sources:
+    - paradedb
+  - doc_id: 86e76972-46c3-5ba1-8e95-8d55aa7e0f8f
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: f231d840-cd2e-5a1e-95a6-d2f3735f1323
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: c0e8928e396ee3bbfbe9e3397dd0e2551800bee6b68299c5b53261c488e19f90
+    es-knn: f861a19d284582d465962882980db185b764973d6084a35cb32c4ee9e8b0be6d
+    es-linear: 79b2b54e97a2014d9e01d20888753ca3cdbc48be7682c4e032f9a680778d6751
+    es-rrf: 2cd609e8d7f8c47b5dfeff77ce45a7f9d91859eb0aceb02ffc009db19a479abb
+    paradedb: b2ad759714d99fdeb990aaa7089c934655561f039413ef183a1218772db24c9e
+    paradedb-hnsw: a3e185755631606e0cfa8c0365b47f7381197ebcff3705c6e2426191bd31d660
+    paradedb-rrf: 28bbe2ed966a9f4f9c6901490081751635253938554b8415dd55352f8c2bd4fb
+    pg-exact: a3e185755631606e0cfa8c0365b47f7381197ebcff3705c6e2426191bd31d660
+    pg-gin: 13135676c39aea0d957184856a2df949d04b128699c44b7bcadd762bd4b82ab1
+    pg-hnsw: a3e185755631606e0cfa8c0365b47f7381197ebcff3705c6e2426191bd31d660
+    pg-rrf: 7279748b036154fd19c7eccde21a5809a680c86d3d06efa637e4792263a21feb
+    pg-rrf-client: da101867a5fc27c25fd38c9e1972871b866fe461a5319513116bb7524118bbd0
+    tiger: 302be9c95c14a5a4295ad09f8a6569bd5c0efefc6dc6b41fb94f8639a1002029
+    tiger-hnsw: a3e185755631606e0cfa8c0365b47f7381197ebcff3705c6e2426191bd31d660
+    tiger-rrf: 651e7b20e4867fcc291f29c21982610538cdb8d8687ea0fdac606a4d66608668
+- query_id: desc-flint-water
+  query_text: a city whose drinking water was contaminated with lead from old pipes
+  query_desc: Articles about the Flint water crisis
+  category: descriptive
+  docs:
+  - doc_id: 90528312-c1de-56b8-bbb5-93dc862f815d
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 11069645-6f36-529c-8144-d3b76b5c1c75
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: d8448bc7-6178-506d-8707-17bfffbbe93f
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: a096ed47-ac4b-5f42-9879-4061e2d9494a
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 50e59c59-0b4c-5521-83cc-f1057f3c4428
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: c48df93a-a765-57b9-9079-1613bf3a3d2b
+    sources:
+    - elasticsearch
+  - doc_id: 1a83bc1b-398d-596d-b4e9-2fadaf3cce52
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: a7874ede-8319-57e8-8445-1b306163175d
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 51fa5e53-1f0f-5e5a-90b1-8da699b01cd4
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: 255804e6-0a4d-513d-b011-610df6854154
+    sources:
+    - paradedb
+    - pg-gin
+  - doc_id: cf6f6ecb-eacb-5330-ae2b-338df0af0273
+    sources:
+    - paradedb
+  - doc_id: 807fd0df-4394-562f-80ac-59b4eaaf0eaf
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: a8b956a1-ba55-5d99-aab3-2938cbe666da
+    sources:
+    - pg-gin
+  - doc_id: b2a16efb-0607-5501-aba8-01708f1f0159
+    sources:
+    - pg-gin
+  - doc_id: 5787527b-449d-5f71-aa94-1e516cbc3447
+    sources:
+    - tiger
+  - doc_id: 58f44a23-b547-502c-a5f1-1d08aae9ac90
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 459f9f6cdbf57ad5f553f38a822a99ddf1258ac23fe061c1a95df97844f8e1b5
+    es-knn: 1da0787444fd7d90aedebdedaaf42b04a7f9c02012ffa8297a0ca87643be6e36
+    es-linear: bbc3ea634b78e50f0877e17bfc0f870856684fea4866fcb7c43bc859f0907013
+    es-rrf: e3bf2d9881f3d091f9da234a18c3a670ffbbb60ca8acfe01cd7d34e5b24de989
+    paradedb: c21300c1d0cccdbcbedacb3b8c82e30298880f6baf623ea4ea4a89f1b5f61640
+    paradedb-hnsw: c6c17788deaaf41960c1e02e5c23914961985f0be4fed7c758829068d602b85f
+    paradedb-rrf: 22e0ce0360c2fbb8005f60e71cc067d2ed49d6423f5df392a8bcd6e002916924
+    pg-exact: c6c17788deaaf41960c1e02e5c23914961985f0be4fed7c758829068d602b85f
+    pg-gin: 9468568a33ecc9c580fd2872e25b6d60afb2b885afbf2d61a1a6db1369f7646d
+    pg-hnsw: c6c17788deaaf41960c1e02e5c23914961985f0be4fed7c758829068d602b85f
+    pg-rrf: 25fa59a285e05a660e0ac0f91d0a2846069a186c69e8b2b07760fe654c1509ae
+    pg-rrf-client: f3f5f7e10876fd245b00f38d1cb4639d57c61adeda5b7b1d22d4ccfbf88e664a
+    tiger: a20ae5123b59f2b191897b90562d9970ee1d50c9913269e43c2d91a69868fab5
+    tiger-hnsw: c6c17788deaaf41960c1e02e5c23914961985f0be4fed7c758829068d602b85f
+    tiger-rrf: 5f4e3b54201a10236fe89d7b8f14d9fadf18e4673367a141371b981deaaf32ce
+- query_id: desc-tech-taxes-europe
+  query_text: big american technology companies paying too little tax in europe
+  query_desc: Articles about US tech companies' taxes in Europe
+  category: descriptive
+  docs:
+  - doc_id: afcbff9c-5be0-57f7-b360-0b9550129f8d
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 3c50140d-b8f7-552c-b6cb-3f043360bcd9
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+  - doc_id: 1080316a-6338-5c31-8133-bf649fe47620
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+  - doc_id: 56d0a7a2-0d83-5f43-94d2-318ea2bf9a74
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+    - tiger-rrf
+  - doc_id: ac17e874-a4e8-51b5-81d7-7093598c23fe
+    sources:
+    - elasticsearch
+    - es-linear
+  - doc_id: c8748eb3-52c1-5286-b2ae-b7dab92d5dfd
+    sources:
+    - elasticsearch
+    - es-linear
+  - doc_id: 169d5a4e-11a0-5d97-aa86-bddc3b67e6da
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7d85e8f5-f00e-5364-9eca-1548b8a601a3
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 7e92ee45-65d6-5153-8e0f-287cd766c18c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 3e267958-04ff-53c2-a017-953963ab834f
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: ab271da3-c4d2-5b7c-85dd-1764e074bd91
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: a0183e64-c308-59c8-8e93-376a1bd83c87
+    sources:
+    - paradedb
+  - doc_id: db37c6c4-3ae4-5234-874d-d10f1b577b31
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: fb6703b9-28b1-5f93-921e-3796d8da7569
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: ae9d8792e80baf91edc59699d36eb2b3265e958ec0f5d3b0cfd27a69a12a93a9
+    es-knn: 943324e319706ed747bfebb78a23df229d6739f1394c8758920183a14fd9b5c1
+    es-linear: 510aae26f3c40ec93ddec50908014be31522a794785691f7325944fff1012b73
+    es-rrf: 9bbd4da6a260f8f990843d29b4500aa98008c50637a680b788d0599e37ea5a1d
+    paradedb: a0ae840787ce806f5f5ca688c24cb9d78a3b22f5070e3d3b800b8e1f07331eb4
+    paradedb-hnsw: a1488da075481784f0881e74ce201a9a7307ce1fbd1043019c95cd3510eef5ed
+    paradedb-rrf: 87eeeafd32011b7be751caf6d85f9b2c6ca623966b26338a096caa48291d9b23
+    pg-exact: a1488da075481784f0881e74ce201a9a7307ce1fbd1043019c95cd3510eef5ed
+    pg-gin: 04e329e531cf112446fbea81b331002165a15515917dae9c99590910a42c7905
+    pg-hnsw: a1488da075481784f0881e74ce201a9a7307ce1fbd1043019c95cd3510eef5ed
+    pg-rrf: b39c75ddf2ae2edc50f3486b35c2866c77fd24045ede74b96c26229ae3d29467
+    pg-rrf-client: 2b0eadd93eb6b613a93ced9d960de196a94ecee746e1af6203cb2734e8c2a074
+    tiger: 2fbf393baf74f84e2784fe3d4676acbb6e4042462c5a3c0f8f474de40d0d6cc1
+    tiger-hnsw: a1488da075481784f0881e74ce201a9a7307ce1fbd1043019c95cd3510eef5ed
+    tiger-rrf: d38d43bf50414910c2691a0e8b27a51eb5fa75aeffa3369b48593c0ef338a1c9
+- query_id: desc-plastic-oceans
+  query_text: plastic waste ending up in the sea and harming marine life
+  query_desc: Articles about plastic pollution in the oceans
+  category: descriptive
+  docs:
+  - doc_id: 3fd3767e-958e-539d-a78b-a1ab2adfdd35
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 18114da6-64ab-51d8-82e9-dc3e27bcdf52
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 48007861-44b1-5cf5-94e0-703d85d45006
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - pg-gin
+    - tiger
+  - doc_id: fc5480d4-8084-5edb-9586-7399b9db8c91
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+    - tiger
+  - doc_id: ec9debce-c2e4-531f-a780-403dcf664941
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: c18e0ba7-450d-51aa-aa10-b0710f277bd8
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 1d7579d8-7bc0-5ef5-b723-799933dfda9f
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: d2bdbe77-028c-5979-96c1-f37b1d2f1569
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+  - doc_id: ea12ff4f-629b-5c80-9880-003821f1f169
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 664ca3c3-c96e-5a3a-aa47-b3bce2fd7e6f
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 63070c81-842e-51fa-997a-122ecd4076bc
+    sources:
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - tiger-rrf
+  - doc_id: d843554a-5332-5f57-abc1-44cef1701fcd
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 05026112-e43f-5d2d-b855-1ab92135151f
+    sources:
+    - paradedb
+  - doc_id: a7826ebc-b27d-5adc-bb99-2dc2223112d1
+    sources:
+    - paradedb
+  - doc_id: 9b4f6ba9-aeff-5c5d-ad1d-6a105a081cea
+    sources:
+    - paradedb-rrf
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 4acf8be7-8411-5cfb-8fcd-5712184dba6f
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: 4ddfe7b6d5050b76355bed4438fedd2f1e27bfda6f72381a6c8a847ffef2b5d5
+    es-knn: 1bd9f6b584fded7a4eeaabb40ff59bf76cc3b4e012f0af05adab31d2bb3d5aae
+    es-linear: 87ad8990d677428dbef29153bf28cbb56ed421cd92f914ab8de514d275bbc13d
+    es-rrf: c52257a879e7a7f20fb2559dd3a83fb63ec65fe64c7ef7281140cf885836b6b6
+    paradedb: a5862f184543759a61d11861e131d5bb408e000bfe33d8b901f0dd47c873f2ca
+    paradedb-hnsw: 3de4d2a673846c42a37f1330cf858fbb2ed6efbe8a429ba4f0f533a93e005bd2
+    paradedb-rrf: e91b3ddf05c7e6b08fcaff5913b86bff17eda16f783f91bda16bc4269526bb24
+    pg-exact: 3de4d2a673846c42a37f1330cf858fbb2ed6efbe8a429ba4f0f533a93e005bd2
+    pg-gin: 8f8a92b9e8298dd9811df88c1b389fc0efa1e8cd65a5d87f5f6733fb97f73264
+    pg-hnsw: 3de4d2a673846c42a37f1330cf858fbb2ed6efbe8a429ba4f0f533a93e005bd2
+    pg-rrf: 0a9d9dbc238c67ddd316b50c85c47684fa6b4e981cc5ad4b35cf963ce7f4fb7c
+    pg-rrf-client: 61e1c81f7d1b97e987a5ca0eac43c02158d0dc72dc7d73a0a220af7675fb15e4
+    tiger: 1bfd683e65b3e5601afe3f6f29fb8dbc542ee49e0842bc3224167c93ce396cc3
+    tiger-hnsw: 3de4d2a673846c42a37f1330cf858fbb2ed6efbe8a429ba4f0f533a93e005bd2
+    tiger-rrf: b6269dd7d06265d9d5114bcb1fc9bbb2517de60c8d7ef3ea2942ef27a009b3bd
+- query_id: desc-arctic-ice
+  query_text: ice melting at the north pole
+  query_desc: Articles about the melting of Arctic sea ice
+  category: descriptive
+  docs:
+  - doc_id: a0bd993d-dfc0-5d50-acdc-49d8d381836b
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: a30e78e8-4227-5053-a36f-326659e2131c
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - paradedb
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+  - doc_id: 1e81d95e-a6d5-5c8d-a923-f739b8809817
+    sources:
+    - elasticsearch
+    - es-linear
+    - tiger
+  - doc_id: 1dc421cf-8bec-5703-9651-98d4d6698b5d
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 1f99e9b4-9075-50db-b9de-0305dcbb9c76
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+    - tiger
+  - doc_id: 03dff4ed-e56f-5f01-911b-1d99704c8e58
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: aa59eeaf-fb45-59d9-a29f-5577daeb58c2
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: 3b40a765-db4e-5e9e-b994-53b972606cbf
+    sources:
+    - elasticsearch
+  - doc_id: 09a429a1-35a5-568c-8a60-a940f9b9105d
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 0284f229-b94f-508c-8f9e-ace7cff7af29
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 891420a3-39f5-5335-bbbe-5eae6104d21e
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 991dbe7d-bf76-524c-9c47-578f77c21b86
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 3af588b8-ea2e-5b57-8edd-e40e1aa2a526
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 58e5ba0c-d5e9-5ed6-a664-eb3aa781a555
+    sources:
+    - es-rrf
+    - paradedb
+    - paradedb-rrf
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-rrf
+  - doc_id: d3c88fa8-1502-58ca-a5a2-75339d87541a
+    sources:
+    - tiger
+  - doc_id: 6080ce70-0ba7-5e90-b541-4f59e51da98e
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 014be02fc330296eb3512a1d3030bcf29c530af24dc1651716f6efe9ea15ffe1
+    es-knn: 1551725d335304a369cad82b5341f48282f041147f328ac0c1d0e3c4f60d7521
+    es-linear: 94982c994dc9f5d32bfaba881f6af1d847b77a3b58cd63332b555d67f1f62389
+    es-rrf: 7b4d23f7351e269c64e1beeaa72b60ba65733069c9c5bc9e449338e650763bf2
+    paradedb: 003a98de55262ead2ef4bbfce4eb95d04b1c17639d0ba6157a1879b21fbe4c93
+    paradedb-hnsw: b87f49ce3b485e986ea26833eed2be6944a05b44aef4267fb307f644d1016d85
+    paradedb-rrf: c12c6f82537dcfb0bd14a6f77754b2b68d3c117b4da13fec0b7a1365ee8d5908
+    pg-exact: b87f49ce3b485e986ea26833eed2be6944a05b44aef4267fb307f644d1016d85
+    pg-gin: 5bf18b81b15e95385845e16b81bfd0038f8c89c605797adbfd46c75ab6fd9868
+    pg-hnsw: b87f49ce3b485e986ea26833eed2be6944a05b44aef4267fb307f644d1016d85
+    pg-rrf: a62e7453e9444c561ab5ff7de53a4158694899a3b1c90c15a171eeb3eec6323d
+    pg-rrf-client: 83993580391fed06eda5c2fd98bca9263f25f88730257405c214269a67e7fa09
+    tiger: 4f9b7b508624d7bdfd2087c9107f959e8eedb53ba2a67d028db5c15630b67477
+    tiger-hnsw: b87f49ce3b485e986ea26833eed2be6944a05b44aef4267fb307f644d1016d85
+    tiger-rrf: a8ce42642220a2a271e35998a06c42bdc9bc91c6871c8106e4958327e19ab612
+- query_id: desc-fake-news
+  query_text: false stories spread online to influence voters
+  query_desc: Articles about fake news and disinformation aimed at voters
+  category: descriptive
+  docs:
+  - doc_id: 140d24d5-0811-50b5-8f0e-65d2d6a7b745
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - tiger
+    - tiger-rrf
+  - doc_id: ddfc2873-7158-56ae-8d59-7c62a55f3dc7
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - tiger
+    - tiger-rrf
+  - doc_id: 0ce04f0d-d46f-55e2-abfd-44fbc683ceef
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 8cdf1541-3031-52f4-9b36-4facac8fa03e
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: aa67a82f-8cda-5630-9db7-d1d4aed64223
+    sources:
+    - elasticsearch
+    - es-linear
+    - paradedb
+    - pg-gin
+    - tiger
+  - doc_id: 23f6b80e-fc81-55f7-b1a5-4907736dc5b0
+    sources:
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-gin
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: f9d3ca08-728d-565e-a4d8-ceb0255a7204
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 395bfed7-eb8c-52a7-ab42-8558e2d92b64
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 0cdc3df1-09b0-5a09-8552-2c57db3ea7f2
+    sources:
+    - paradedb
+    - paradedb-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 862bddf5-fe1f-5968-8700-b5d9ccfb7efd
+    sources:
+    - paradedb
+    - paradedb-rrf
+  - doc_id: 8888e198-6507-56fa-8bdb-1d20ce1b3398
+    sources:
+    - paradedb
+  - doc_id: b7e9eb9d-f809-5cbd-a40e-326512e864d9
+    sources:
+    - paradedb
+  - doc_id: c63c6e2f-1192-5708-83f0-39764ac1e42e
+    sources:
+    - paradedb-rrf
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 14e6267d-b2a2-509e-81c9-2ff2ab902d15
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 73b18ef9-8ae3-5a14-9f13-b6adb0231c9b
+    sources:
+    - pg-gin
+  - doc_id: 7bb7b629-3bf5-587d-9eb0-c9687475b10a
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 0861ce5ff204bd5a1a6649a8fdf539f701cc6d42f8a61ac662e2aadcc8e92ce5
+    es-knn: c8acd98004926af8e6cf76f320c8df42a2321ecff027523c548cdf0d5826d68b
+    es-linear: ffde265916287ae656c477f2c7611c113b7b8e8127626e847012eec4f1b2e6e7
+    es-rrf: 321591a0e1854e76da7147acc1c6b961c9509d778f202b6c5102cf811374bdec
+    paradedb: bd43bd5801cbfc7a61b23ab7b5f1f2f26d99e1622f7c7b21fe5cb5ba5232154e
+    paradedb-hnsw: f4a90b7faf53c5bcb4771011e8786deea2e1ab3a7a48442be6502a227d1db6e2
+    paradedb-rrf: fe2c951d12e9e3d7b0cb8ff8fcf5aa1b44060d5b650c43e5d0f3e722e7aa9fb2
+    pg-exact: f4a90b7faf53c5bcb4771011e8786deea2e1ab3a7a48442be6502a227d1db6e2
+    pg-gin: b25e7b829092c445174f7395f948c1497bda3a3b358ab4c1a78c089ef598ec6c
+    pg-hnsw: f4a90b7faf53c5bcb4771011e8786deea2e1ab3a7a48442be6502a227d1db6e2
+    pg-rrf: 522928d1d8f351f2c9c2605ff8a41bbfc8b489b5a3d13743abcad77ea73b2149
+    pg-rrf-client: 2883b2b76e521622a33a793911cef39e50f407199d91a303247d56902eab9937
+    tiger: 68fd2e33cdec530fc98cf1cb9e728807e3153a1656ae991adf2ce5f520c143f4
+    tiger-hnsw: f4a90b7faf53c5bcb4771011e8786deea2e1ab3a7a48442be6502a227d1db6e2
+    tiger-rrf: eb573cddac2217665eebbcd82e55cd1fa0c0002edceab3bf232da69976a7b445
+- query_id: desc-gig-economy
+  query_text: workers paid per task through apps without employee benefits
+  query_desc: Articles about the gig economy
+  category: descriptive
+  docs:
+  - doc_id: b79a79cb-bb1f-5086-9e56-4031cc38ea84
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: e555effd-2dfd-57e9-94be-8df9f58a5b84
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 4fe20ce9-d291-532e-bce8-8d9313621b0a
+    sources:
+    - elasticsearch
+    - es-linear
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: c1c7a13e-6c40-5402-bb9d-1f5cbdca4928
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: c05a23e7-5189-5953-b253-7223ea2945d5
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 3e6df610-d5dd-5a14-9105-1e91a89c1177
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 706a9a9a-99cd-58ee-af9f-3ba06c5365f1
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: e3df6b96-5a23-58db-9a5e-b0b49066635c
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 583da752-332c-509a-944c-43bf6d9d42bd
+    sources:
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 142573d1-a69a-597c-83af-1f0740e796d8
+    sources:
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 11f87f85-5e38-553a-927a-636f4ef1a38a
+    sources:
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 0ab08b96-7d73-5fec-b159-72085c88649b
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 79d785e2-8aec-5d4c-a87f-f3de8e38e6ad
+    sources:
+    - pg-gin
+  - doc_id: 0f4b723b-1487-5f99-b73c-45bae6f607f1
+    sources:
+    - pg-rrf
+    - pg-rrf-client
+  request_digests:
+    elasticsearch: dfd47139d678c25770e70767936bcf37f5baf4f26b58a7e41a4b735c70a892ac
+    es-knn: 55a95f59d75461e84b964eda6069abd9a85e08d2be4b2ba99711d917c70b02e8
+    es-linear: 7bebd00c705e06447b13b40233dfd4518e96508da4432e4eedb0b9dcbb7213ec
+    es-rrf: 173692c77a7a115b9b8fccae0b91ca825c1b9671efd347ac492849b980489a5e
+    paradedb: 068f5568106baea8302c8e122b612c9382d45cf0b3736023cefa56f78384f583
+    paradedb-hnsw: 4e9f26a85e71c9e3dc48d1b015359dac934ff83ce1f65ca0a4a47787461966e1
+    paradedb-rrf: d82e617b6fd8c2e83c4cbb94272f78e1bdc7f09cf10ce5024cb6c72faec91b77
+    pg-exact: 4e9f26a85e71c9e3dc48d1b015359dac934ff83ce1f65ca0a4a47787461966e1
+    pg-gin: ae6ff5dc56c75c042ffca01bc609f97f1b030c42ef41b6e1b2c45f6d66289b68
+    pg-hnsw: 4e9f26a85e71c9e3dc48d1b015359dac934ff83ce1f65ca0a4a47787461966e1
+    pg-rrf: e8c51df92f13e16fbdaa34d52c9a7a7063620aff8cb3b4775f25939f35f09ff7
+    pg-rrf-client: 222c6435514a6dfb53107575de73ea27eef5bf3985092f48be7849e9f8b3120d
+    tiger: 3c0763d745583d363b6e9562da25612b0e7dc4a3c6518540f437d81418fa2a33
+    tiger-hnsw: 4e9f26a85e71c9e3dc48d1b015359dac934ff83ce1f65ca0a4a47787461966e1
+    tiger-rrf: 066cced06d1b538c65f1439130f942401914a7640b2e557600a26dfb6e43d90d
+- query_id: desc-superbugs
+  query_text: bacteria that medicines no longer kill
+  query_desc: Articles about antibiotic resistance
+  category: descriptive
+  docs:
+  - doc_id: e616f045-af81-52c0-a36e-60d57d83f319
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: 4370d66d-2bf6-5553-a9c5-29431e64e983
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: a0959986-72d0-5370-9e5d-487e7e9fdbf1
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: db06dd8f-c3fb-5aed-81c9-b76644b9934e
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 7711d320-f716-5925-99ad-3390d4d56b17
+    sources:
+    - elasticsearch
+    - es-knn
+    - es-linear
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: aa821762-103e-5310-b3fa-d2a8771e0886
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 2b95230d-af37-507a-9dfa-288ff4a90dc9
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: f328ba1d-6824-59dc-9242-01ff5e81ed3b
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: cae76348-f448-51b9-acfd-52cf050b8300
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 6122b4b1-081b-5dad-a5ff-e8740bbb1658
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 4788aa85-0d75-587c-af34-cf04fd1a55fe
+    sources:
+    - es-linear
+    - es-rrf
+    - tiger-rrf
+  - doc_id: 8596f9c0-6840-5840-8b03-9f2204e8fcfb
+    sources:
+    - paradedb
+    - paradedb-rrf
+  - doc_id: e470e1d7-573f-5d4c-97d6-10dcec07947c
+    sources:
+    - paradedb
+    - paradedb-rrf
+  - doc_id: eadc7668-9ef5-595c-9942-a27ef8b93e2c
+    sources:
+    - paradedb
+  - doc_id: 4c2a5146-3b55-5b0a-b31e-ffabe46720ed
+    sources:
+    - tiger
+  - doc_id: efcdc065-4e31-5a48-89ed-43ab1f979af5
+    sources:
+    - tiger
+  request_digests:
+    elasticsearch: 07c532d04bc74c75f722e9a49c67c56f2728a7ce98336aecae3b507d544543f5
+    es-knn: 4eb2836a0cc73e6c52c94c195abdb5cf45adf3412a267fcb02a16cbd567994a1
+    es-linear: 8f4d39990441cb26bdb803dfac67a60b4b65f2495899e348fdc2f1a7909057a0
+    es-rrf: 0f3e3633631b7340a73b035806d775a7216d6766de93117ece0baf87e52da83c
+    paradedb: 7631ad25a2b33420586c326b6941f9698d83420fc1895f41b1bbc436ad742a54
+    paradedb-hnsw: 22cc090d2d3b3f6331e3e8e9da1e113a0a8924b702aefd8765a2c656035b144a
+    paradedb-rrf: fbcee244829577b488173dcfe658299ed760b4195ffbe7788cc8f454481c6009
+    pg-exact: 22cc090d2d3b3f6331e3e8e9da1e113a0a8924b702aefd8765a2c656035b144a
+    pg-gin: 834d2bd3b6d9cd68960b4489b6f5dff125d6f0824bb2000b5c8979bc0738ce7b
+    pg-hnsw: 22cc090d2d3b3f6331e3e8e9da1e113a0a8924b702aefd8765a2c656035b144a
+    pg-rrf: 690ae5f70b39d8c75b684e61ebd639b575e4607305dd56e75cbd44618ad89068
+    pg-rrf-client: 47c0d4c835611de3a48f17e9ff7e45cf05239757ea2e3cd2ea1fa790d2fcae4d
+    tiger: 130615a149798cd4822ca414aa2b4ec8cdb9bc8f5280018be7bda707b104438f
+    tiger-hnsw: 22cc090d2d3b3f6331e3e8e9da1e113a0a8924b702aefd8765a2c656035b144a
+    tiger-rrf: eae12fb1d5966292816f4206ff54e50f2dc52943e7a9d51577d2603e17bc89e3
+- query_id: desc-wildfire-evacuations
+  query_text: forest fires forcing thousands to flee their homes
+  query_desc: Articles about wildfire evacuations
+  category: descriptive
+  docs:
+  - doc_id: ca1d268d-4ee4-5a92-b4d4-3260dde4f529
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-gin
+    - tiger
+    - tiger-rrf
+  - doc_id: 9d55905c-a979-55d5-9e85-29859b1d1402
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - tiger
+    - tiger-rrf
+  - doc_id: a7f999fe-d824-5faa-9a23-0ac79d6bb302
+    sources:
+    - elasticsearch
+    - es-linear
+    - es-rrf
+    - pg-rrf
+    - pg-rrf-client
+    - tiger
+    - tiger-rrf
+  - doc_id: c311647d-179c-51c3-9ee1-6ca6bc563487
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: ec954abc-b58e-58ec-931c-f2b8d7b0e6f8
+    sources:
+    - es-knn
+    - es-rrf
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 319b59eb-8662-518f-be46-221485922434
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - pg-rrf
+    - pg-rrf-client
+    - tiger-hnsw
+    - tiger-rrf
+  - doc_id: 36cd000e-2023-5fba-ba4e-4832d4330cc8
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - paradedb-rrf
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 6c33a0f7-a4be-54c3-8030-d369b95159ca
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: 1bc852dc-4134-526d-8f73-cf2bf2c63b0f
+    sources:
+    - es-knn
+    - paradedb-hnsw
+    - pg-exact
+    - pg-hnsw
+    - tiger-hnsw
+  - doc_id: cb40a093-378f-51d0-b759-1c0acd59f04a
+    sources:
+    - paradedb
+  - doc_id: 3519f0a6-4fc6-523c-be8c-ca224ba78dff
+    sources:
+    - paradedb
+  - doc_id: 51842af5-1280-53db-80f5-99ce7aa45530
+    sources:
+    - paradedb
+  - doc_id: 62e712f7-1f79-59c0-b1ac-ae574bbc5a61
+    sources:
+    - paradedb
+  - doc_id: e83173fa-ebfe-5473-b1a7-9ebf6eff1fe3
+    sources:
+    - paradedb
+  - doc_id: 479d6ed9-0c16-56d8-b7eb-5c56cd96a654
+    sources:
+    - pg-gin
+    - pg-rrf
+    - pg-rrf-client
+  - doc_id: 4a3191f1-e191-53b9-aba4-d59cb7f0abae
+    sources:
+    - pg-gin
+  request_digests:
+    elasticsearch: a109c40680538b90bf07d87960b9fc909b28031348dc2a39c8c4f4d33000bc17
+    es-knn: 91f08989a131e77c70ac66addd17c326501c496d97a6faa086f84cca91e0afbc
+    es-linear: ec61c44d5022fcd0e111b48356c89d0737eead8fb31da241a7e645f589e50724
+    es-rrf: 5c1626d515e98ffc92e7ef972e34aead03612dbbf98b51d310368d9cef8a7c05
+    paradedb: d21aae790c0b9df98fb2dd79636cffa925e6f66e7b25d3604180997572914e9d
+    paradedb-hnsw: f8e20fe511481e4051734be832fe067e59be96b539e1707dc8898b72701132e5
+    paradedb-rrf: c78245d777e9b8115e1097c92fb89443c44a6f1aa2d7ff4b10f9662a7dd702fc
+    pg-exact: f8e20fe511481e4051734be832fe067e59be96b539e1707dc8898b72701132e5
+    pg-gin: ec9d5066e02774bb50d160b707b5a1578f5ead602655b432399b7ce489a07fa2
+    pg-hnsw: f8e20fe511481e4051734be832fe067e59be96b539e1707dc8898b72701132e5
+    pg-rrf: b18c8d4415545f625e4bde780849c00b98194f1f077e4806cf878f0bde1fd549
+    pg-rrf-client: 53c7fdc7cef7d456e211712340d4c5aec98576bf8dfe7256b2a269eeb84181e1
+    tiger: fa9a95040f42b5668b4513bd0b7ea3619c476ffcdd3312590b922add053d93a3
+    tiger-hnsw: f8e20fe511481e4051734be832fe067e59be96b539e1707dc8898b72701132e5
+    tiger-rrf: 93b4de83d3646ff61db64c4b1d9ee589da380ce664c8db7634f516efed32b04d

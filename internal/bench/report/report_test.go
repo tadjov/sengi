@@ -18,14 +18,15 @@ import (
 
 func makeJudgedScores(ndcg10 float64) irmetrics.ScoreSet {
 	return irmetrics.ScoreSet{
-		Judged:    true,
-		NDCG:      map[int]float64{10: ndcg10},
-		Precision: map[int]float64{10: 0.3},
-		Recall:    map[int]float64{10: 0.4},
-		F1:        map[int]float64{10: 0.34},
-		AP:        ndcg10 * 0.9,
-		RR:        1.0,
-		Bpref:     ndcg10 * 0.8,
+		Judged:     true,
+		NDCG:       map[int]float64{10: ndcg10},
+		NDCGLinear: map[int]float64{10: ndcg10},
+		Precision:  map[int]float64{10: 0.3},
+		Recall:     map[int]float64{10: 0.4},
+		F1:         map[int]float64{10: 0.34},
+		AP:         ndcg10 * 0.9,
+		RR:         1.0,
+		Bpref:      ndcg10 * 0.8,
 	}
 }
 

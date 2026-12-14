@@ -47,13 +47,13 @@ func newGradeCmdWithReader(openReader articleReaderOpener) *cobra.Command {
 grade to trec/annotations.manual.yaml, the file bench judge --strategy manual
 creates. The file is created or merged first, so hand grades survive a re-pool.
 
-Each screen shows the query and the article, its content cut where the LLM
-and jev judges cut it, at the spec's judging.content_runes, or whole when the
-spec sets none. An llm or jev --against judge, and hand grades already in the
-file, must have read the same cut. The --against judge's grade and the engines
-that retrieved the doc stay hidden. Answer with one line: 0-3 grades, s skips,
-u undoes the last grade, q quits. Every grade is saved before the next pair
-shows, so a rerun resumes where the last session stopped.
+Each screen shows the query, its narrative and the article, its content cut
+where the LLM and jev judges cut it, at the spec's judging.content_runes, or
+whole when the spec sets none. An llm or jev --against judge, and hand grades
+already in the file, must have read the same cut. The --against judge's grade
+and the engines that retrieved the doc stay hidden. Answer with one line: 0-3
+grades, s skips, u undoes the last grade, q quits. Every grade is saved before
+the next pair shows, so a rerun resumes where the last session stopped.
 
 --sample N walks N pairs drawn from the pairs the --against judge graded, an
 equal share per grade (a grade with fewer pairs gives the rest to the others).
@@ -91,6 +91,10 @@ func (g gradeCommand) execute(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("load spec: %w", err)
 	}
 	contentRunes := bs.Judging.ContentRunes
+	suites, err := specSuites(bs)
+	if err != nil {
+		return err
+	}
 	pf, err := pool.ReadPoolFile(tr.Pool)
 	if err != nil {
 		return fmt.Errorf("read pool: %w", err)
@@ -118,6 +122,7 @@ func (g gradeCommand) execute(cmd *cobra.Command, args []string) error {
 		manual:       manual,
 		manualPath:   manualPath,
 		hand:         indexGrades(manual),
+		narratives:   queryNarratives(suites),
 		contentRunes: contentRunes,
 	}
 	session.walk = gradingWalk(pf, indexGrades(against), g.flags.sample, g.flags.seed)
@@ -151,6 +156,16 @@ func mergeManualJudgments(m judgment.ManualFile) (*judgment.File, error) {
 			m.Path, existing.Judge())
 	}
 	return m.Write(existing)
+}
+
+func queryNarratives(suites []*suite.TestSuite) map[string]string {
+	narratives := map[string]string{}
+	for _, s := range suites {
+		for _, q := range s.Queries {
+			narratives[q.ID] = q.Narrative
+		}
+	}
+	return narratives
 }
 
 type pairKey struct {
@@ -255,6 +270,7 @@ type gradingSession struct {
 	manual       *judgment.File
 	manualPath   string
 	hand         map[pairKey]*judgment.GradedDoc
+	narratives   map[string]string
 	contentRunes int
 }
 
@@ -375,6 +391,7 @@ func (s *gradingSession) show(ctx context.Context, position int) error {
 	}
 	fmt.Fprintf(w, "\n%s\n", cli.Accent.Sprint(header))
 	printField(w, "query", pair.query.QueryText)
+	printField(w, "narrative", s.narratives[pair.query.QueryID])
 	printField(w, "query description", pair.query.QueryDesc)
 	printField(w, "filters", formatFilters(pair.query.Filters))
 	if len(articles) == 0 {

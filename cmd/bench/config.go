@@ -136,6 +136,24 @@ func openQueryVectors(ctx context.Context, src queryVectorsSource) (storage.Vect
 	return store, closePool, nil
 }
 
+// specSuites loads each suite the spec's jobs run, once, in job order.
+func specSuites(bs *spec.BenchSpec) ([]*suite.TestSuite, error) {
+	var paths []string
+	var suites []*suite.TestSuite
+	for _, job := range bs.Jobs {
+		if slices.Contains(paths, job.Suite) {
+			continue
+		}
+		paths = append(paths, job.Suite)
+		ls, err := suite.LoadFromFile(job.Suite)
+		if err != nil {
+			return nil, fmt.Errorf("load suite %q for job %q: %w", job.Suite, job.Name, err)
+		}
+		suites = append(suites, ls.Suite)
+	}
+	return suites, nil
+}
+
 func jobSuite(bs *spec.BenchSpec) (string, error) {
 	var suitePath string
 	for _, job := range bs.Jobs {

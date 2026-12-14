@@ -1,0 +1,250 @@
+# Narratives of tracks/cc-news/fts/suite.yaml by query id: what an article must be about for
+# each grade, written from each query's intent and description before any run.
+
+kw-net-neutrality: >-
+  Grade 3: the article is mainly about net neutrality, the principle that internet providers must
+  treat all online traffic alike: the rules that enforce it, their repeal or defence by regulators
+  such as the US FCC, the legal and political fights over them, or what they mean for users and
+  companies. Grade 2: net neutrality is a substantial part of a broader article on internet or
+  telecom regulation, broadband providers or the FCC. Grade 1: net neutrality is only mentioned in
+  passing, for example in a list of tech-policy issues. Grade 0: the article is about something
+  else, such as a country's political neutrality, network outages, or broadband deals that never
+  touch the principle.
+
+kw-bitcoin-price: >-
+  Grade 3: the article is mainly about the price of bitcoin: its rises, falls and swings, record
+  highs, what moves it, or forecasts of it. Grade 2: bitcoin's price is a substantial part of a
+  broader article on bitcoin, other cryptocurrencies or crypto markets, such as exchanges,
+  regulation or mining. Grade 1: bitcoin's price is only mentioned in passing, for example one line
+  in a markets round-up. Grade 0: the article is about other prices or other subjects, or about
+  bitcoin without anything on its price.
+
+kw-climate-change: >-
+  Grade 3: the article is mainly about climate change: global warming and its causes, its effects
+  such as rising seas and extreme weather attributed to it, climate science, or policies and
+  agreements to cut emissions or adapt. Grade 2: climate change is a substantial part of a broader
+  article, for example on energy, the environment, a disaster or a political campaign. Grade 1:
+  climate change is only mentioned in passing. Grade 0: the article is about something else, such
+  as a change in the political or business climate, or a day's weather with no link to climate
+  change.
+
+kw-opioid-epidemic: >-
+  Grade 3: the article is mainly about the opioid epidemic: the wave of addiction and overdose
+  deaths from prescription painkillers, heroin and fentanyl, its causes and toll, lawsuits against
+  drug makers and distributors, and the public-health and policy response. Grade 2: the epidemic is
+  a substantial part of a broader article on drug policy, health care, a community or a court
+  case. Grade 1: the epidemic is only mentioned in passing. Grade 0: the article is about something
+  else, such as other epidemics, or opioid medicines used for pain with no link to the crisis.
+
+kw-equifax-breach: >-
+  Grade 3: the article is mainly about the 2017 Equifax data breach, the hack of the credit bureau
+  that exposed the personal data of over 140 million people: how it happened, its fallout for
+  consumers, the company and its executives, and the investigations and lawsuits that followed.
+  Grade 2: the breach is a substantial part of a broader article on data breaches, cybersecurity,
+  credit reporting or consumer protection. Grade 1: the breach is only mentioned in passing, for
+  example in a list of large hacks. Grade 0: the article is about other data breaches, or about
+  Equifax without anything on the breach.
+
+kw-north-korea-missile: >-
+  Grade 3: the article is mainly about North Korea's missile programme: its launches and tests,
+  the missiles and their range, and the reactions, sanctions and diplomacy the tests set off.
+  Grade 2: the missiles are a substantial part of a broader article on North Korea, its nuclear
+  programme, security in the region or talks with Pyongyang. Grade 1: the missiles are only
+  mentioned in passing. Grade 0: the article is about other countries' missiles or defences, or
+  about North Korea without anything on its missiles, such as sport or human rights.
+
+kw-cambridge-analytica: >-
+  Grade 3: the article is mainly about Cambridge Analytica, the political data firm: its
+  harvesting of Facebook users' data, its work for election campaigns, the 2018 scandal and the
+  investigations that followed, and the firm's collapse. Grade 2: Cambridge Analytica is a
+  substantial part of a broader article on Facebook's privacy problems, data protection, election
+  campaigns or tech regulation. Grade 1: Cambridge Analytica is only mentioned in passing. Grade 0:
+  the article is about something else, such as the city or University of Cambridge, or other
+  analytics firms.
+
+kw-hurricane-harvey: >-
+  Grade 3: the article is mainly about Hurricane Harvey, the 2017 storm that struck Texas and
+  flooded Houston: the storm itself, the flooding and damage, rescues and deaths, and the recovery
+  and relief effort. Grade 2: Harvey is a substantial part of a broader article, for example on the
+  2017 hurricane season, insurance losses, oil refining or disaster funding. Grade 1: Harvey is
+  only mentioned in passing. Grade 0: the article is about something else, such as other
+  hurricanes, or people named Harvey.
+
+kw-grenfell-tower: >-
+  Grade 3: the article is mainly about the Grenfell Tower fire, the 2017 blaze that destroyed a
+  London tower block and killed 72 people: the fire, its victims and survivors, the cladding that
+  spread it, the public inquiry, and the fight over rehousing and accountability. Grade 2: the fire
+  is a substantial part of a broader article on building safety, cladding, social housing or the
+  government's response. Grade 1: the fire is only mentioned in passing. Grade 0: the article is
+  about other fires or other tower blocks with no link to Grenfell.
+
+kw-fidget-spinner: >-
+  Grade 3: the article is mainly about fidget spinners, the hand-held spinning toys: the 2017
+  craze, their sales, makers and sellers, the claims that they help focus or anxiety, bans in
+  schools, or safety concerns. Grade 2: fidget spinners are a substantial part of a broader article
+  on toy trends, retail or fads. Grade 1: fidget spinners are only mentioned in passing. Grade 0:
+  the article is about something else, such as other toys or gadgets, or a spin bowler in cricket.
+
+ph-travel-ban: >-
+  Grade 3: the article is mainly about the US travel ban: President Trump's orders restricting
+  entry to the United States from several mostly Muslim-majority countries, their successive
+  versions, the court challenges up to the Supreme Court, and their effect on travellers, refugees
+  and families. Grade 2: the ban is a substantial part of a broader article on US immigration
+  policy, the Trump administration or the courts. Grade 1: the ban is only mentioned in passing.
+  Grade 0: the article is about other travel bans, such as one on a single person or airline, or
+  travel restrictions during an outbreak.
+
+ph-paris-climate-agreement: >-
+  Grade 3: the article is mainly about the Paris climate agreement, the 2015 global accord to limit
+  warming: its targets, the pledges countries made under it, the US decision to withdraw from it,
+  and the negotiations on putting it into effect. Grade 2: the agreement is a substantial part of a
+  broader article on climate policy, energy or diplomacy. Grade 1: the agreement is only mentioned
+  in passing. Grade 0: the article is about other agreements signed in Paris, or about climate
+  without anything on the accord.
+
+ph-supreme-court-nominee: >-
+  Grade 3: the article is mainly about a nominee to a supreme court, such as Neil Gorsuch or Brett
+  Kavanaugh in the United States: the nomination, the nominee's record and views, the confirmation
+  hearings and vote, and the fight over confirmation. Grade 2: the nominee is a substantial part of
+  a broader article on the court, the Senate or judicial politics. Grade 1: the nominee is only
+  mentioned in passing. Grade 0: the article is about nominees to other offices or courts, or about
+  the court's rulings without anything on a nominee.
+
+ph-las-vegas-shooting: >-
+  Grade 3: the article is mainly about the Las Vegas shooting, the October 2017 mass shooting at a
+  country music festival on the Las Vegas Strip: the attack, its victims and survivors, the gunman
+  and the investigation, and the gun-control debate it set off, such as over bump stocks. Grade 2:
+  the shooting is a substantial part of a broader article on mass shootings, gun laws or security
+  at public events. Grade 1: the shooting is only mentioned in passing, for example in a list of
+  mass shootings. Grade 0: the article is about other shootings, in Las Vegas or elsewhere, with no
+  link to the festival attack.
+
+ph-universal-basic-income: >-
+  Grade 3: the article is mainly about universal basic income, a regular cash payment to every
+  citizen with no conditions: proposals for it, trials such as Finland's, the arguments for and
+  against, and its links to automation and welfare reform. Grade 2: basic income is a substantial
+  part of a broader article on welfare, poverty, automation and jobs, or the ideas of tech leaders.
+  Grade 1: basic income is only mentioned in passing. Grade 0: the article is about other income
+  topics, such as wages, pensions or tax credits.
+
+bool-tesla-musk-or-model: >-
+  Grade 3: the article is mainly about Tesla, the electric-car maker: its cars such as the Model 3,
+  production and deliveries, its finances and share price, its batteries and Autopilot, or Elon
+  Musk's running of the company. Grade 2: Tesla is a substantial part of a broader article, for
+  example on electric cars, the car industry or Musk's other ventures. Grade 1: Tesla is only
+  mentioned in passing. Grade 0: the article is about something else, such as Nikola Tesla the
+  inventor or the band Tesla.
+
+bool-facebook-privacy-not-instagram: >-
+  Grade 3: the article is mainly about Facebook and the privacy of its users: how it collects, uses
+  and shares personal data, data scandals such as Cambridge Analytica, privacy settings, and the
+  actions of regulators and lawmakers over it. Grade 2: Facebook's handling of privacy is a
+  substantial part of a broader article on Facebook, social media, data protection rules or tech
+  regulation. Grade 1: Facebook's privacy problems are only mentioned in passing. Grade 0: the
+  article is about Facebook without anything on privacy, such as its advertising business or a
+  viral post, or about the privacy practices of other companies.
+
+bool-storm-puerto-rico: >-
+  Grade 3: the article is mainly about a hurricane or storm hitting Puerto Rico, such as Hurricanes
+  Irma and Maria in 2017: the storm, the damage and deaths, the loss of power and water, and the
+  relief and recovery effort on the island. Grade 2: the storm is a substantial part of a broader
+  article, for example on the hurricane season, US disaster aid, Puerto Rico's debt or migration to
+  the mainland. Grade 1: the storm is only mentioned in passing. Grade 0: the article is about
+  storms elsewhere, a political storm, or Puerto Rico without anything on a storm.
+
+bool-uber-lyft-driver-not-taxi: >-
+  Grade 3: the article is mainly about people who drive for Uber or Lyft: their pay, working
+  conditions and legal status as contractors or employees, their protests and lawsuits, safety and
+  background checks, or incidents involving drivers. Grade 2: the drivers are a substantial part of
+  a broader article on Uber or Lyft as companies, ride-hailing regulation or the gig economy. Grade
+  1: the drivers are only mentioned in passing. Grade 0: the article is about Uber or Lyft without
+  anything on their drivers, such as funding rounds or executive changes, or about drivers of other
+  vehicles such as lorries or buses.
+
+bool-flu-vaccine: >-
+  Grade 3: the article is mainly about flu vaccines: how well a season's vaccine works, who should
+  get it and when, supply and vaccination campaigns, side effects, and research on better or
+  universal flu vaccines. Grade 2: flu vaccines are a substantial part of a broader article on the
+  flu season, public health or vaccines in general. Grade 1: flu vaccines are only mentioned in
+  passing. Grade 0: the article is about something else, such as vaccines against other diseases,
+  or bird flu on poultry farms.
+
+mf-solar-power-cost: >-
+  Grade 3: the article is mainly about the cost of solar power: the falling price of panels and of
+  solar electricity, auction and contract prices, its cost against coal, gas or wind, and what
+  drives it, such as tariffs or subsidies. Grade 2: the cost of solar power is a substantial part
+  of a broader article on renewable energy, energy markets or a solar project or company. Grade 1:
+  the cost of solar power is only mentioned in passing. Grade 0: the article is about solar topics
+  without anything on cost, such as an eclipse, or about the cost of other energy sources alone.
+
+mf-ai-jobs: >-
+  Grade 3: the article is mainly about artificial intelligence and jobs: the work AI replaces or
+  creates, forecasts of jobs lost or gained, the skills workers will need, demand for people who
+  build or use AI, and how companies and governments respond. Grade 2: AI's effect on work is a
+  substantial part of a broader article on AI, automation, the economy or the future of work.
+  Grade 1: AI's effect on jobs is only mentioned in passing. Grade 0: the article is about AI
+  without anything on work, such as a new product or research result, or about jobs without
+  anything on AI.
+
+mf-student-loan-debt: >-
+  Grade 3: the article is mainly about student loan debt: how much borrowers owe, repayment and
+  defaults, its effect on graduates' lives, and policies on forgiveness, interest rates, lenders
+  and loan servicers. Grade 2: student debt is a substantial part of a broader article on the cost
+  of college, household debt or education policy. Grade 1: student debt is only mentioned in
+  passing. Grade 0: the article is about other debts, such as credit card or mortgage debt, or
+  about students without anything on loans.
+
+mf-minimum-wage-increase: >-
+  Grade 3: the article is mainly about raising the minimum wage: increases passed or proposed, such
+  as campaigns for a $15 wage, and their effects on workers, employers, prices and jobs. Grade 2: a
+  minimum-wage increase is a substantial part of a broader article on wages, labour law, the cost
+  of living or an election campaign. Grade 1: a minimum-wage increase is only mentioned in passing.
+  Grade 0: the article is about other pay or price rises, such as executive pay or interest rates.
+
+mf-iran-nuclear-deal: >-
+  Grade 3: the article is mainly about the Iran nuclear deal, the 2015 agreement that limits Iran's
+  nuclear programme in exchange for lifting sanctions: compliance with it, the US decision to leave
+  it in 2018, the renewed sanctions, and the other signatories' efforts to save it. Grade 2: the
+  deal is a substantial part of a broader article on Iran, US foreign policy, the Middle East or
+  oil markets. Grade 1: the deal is only mentioned in passing. Grade 0: the article is about other
+  nuclear deals or programmes, such as North Korea's, or about Iran without anything on the deal.
+
+mf-housing-market-prices: >-
+  Grade 3: the article is mainly about house prices: how fast they rise or fall in a city or
+  country, what drives them, such as interest rates, supply and demand, affordability, forecasts,
+  and whether a market is in a bubble. Grade 2: house prices are a substantial part of a broader
+  article on the economy, mortgages, interest rates or housing policy. Grade 1: house prices are
+  only mentioned in passing. Grade 0: the article is about the prices of other things, or about
+  housing without anything on prices, such as homelessness services or building design.
+
+title-self-driving: >-
+  Grade 3: the title is about self-driving vehicles and so is the article: driverless cars, lorries
+  or taxis, their testing and launch, their crashes, their regulation, and the companies building
+  them. Grade 2: the article clearly covers self-driving vehicles, but its title is about something
+  broader, such as a carmaker's or tech company's plans. Grade 1: self-driving vehicles are only
+  mentioned in passing. Grade 0: the article is about something else, such as self-drive car hire,
+  driving tests, or driving in general.
+
+title-premier-league: >-
+  Grade 3: the title is about the Premier League, the top division of English football, and so is
+  the article: its matches, clubs, players and managers, transfers, and the race for the
+  championship. Grade 2: the article clearly covers the Premier League, but its title is about
+  something broader, such as a player's career, a club's finances or European competition. Grade
+  1: the Premier League is only mentioned in passing. Grade 0: the article is about other leagues,
+  such as cricket's Indian Premier League or other countries' top divisions, or about other sports.
+
+title-super-bowl: >-
+  Grade 3: the title is about the Super Bowl, the NFL's championship game, and so is the article:
+  the game, its teams and players, the build-up, the halftime show, its advertisements and its
+  audience. Grade 2: the article clearly covers the Super Bowl, but its title is about something
+  broader, such as a team's season, a player or the NFL. Grade 1: the Super Bowl is only mentioned
+  in passing. Grade 0: the article is about other bowl games, such as college football bowls, or
+  other championships.
+
+title-wildfire: >-
+  Grade 3: the title is about a wildfire and so is the article: a fire burning through forest, bush
+  or grassland, its spread, the evacuations, damage and casualties, and the fight to contain it.
+  Grade 2: the article clearly covers a wildfire, but its title is about something broader, such
+  as fire seasons, climate, insurance or air quality. Grade 1: a wildfire is only mentioned in
+  passing. Grade 0: the article is about other fires, such as house or factory fires, or about
+  something said to spread like wildfire.

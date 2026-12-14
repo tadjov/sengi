@@ -7,6 +7,7 @@ import (
 	"io"
 	"maps"
 	"math/rand/v2"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/tadjov/sengi/internal/bench/spec"
 	"github.com/tadjov/sengi/internal/bench/trackctx"
 	"github.com/tadjov/sengi/internal/cli"
+	"github.com/tadjov/sengi/pkg/irmetrics"
 )
 
 type runFlags struct {
@@ -137,6 +139,9 @@ func runTrack(cmd *cobra.Command, f runFlags, ks []int, tr *trackctx.Track) erro
 
 	runCfg := newRunConfig(f, bs, ks, cmd.Flags().Changed("k"))
 	runCfg.Judgments = judgments.Grades
+	if runCfg.DuplicateGroups, err = readDuplicateGroups(bs.Metrics.DuplicateGroups); err != nil {
+		return err
+	}
 	runCfg.RankingDepth = judgments.Pool.Meta.PoolDepth
 	if err := spec.CheckKValues(runCfg.KValues, judgments.Pool.Meta.PoolDepth); err != nil {
 		return fmt.Errorf("k values %v: %w", runCfg.KValues, err)
@@ -211,6 +216,9 @@ func runTrack(cmd *cobra.Command, f runFlags, ks []int, tr *trackctx.Track) erro
 		Indexes: indexes,
 	})
 	stampProvenance(rpt, bs, tr, judgments)
+	if path := bs.Metrics.DuplicateGroups; path != "" {
+		rpt.Analysis.DuplicateGroups = tr.Relative(path)
+	}
 	rpt.Settings = report.RunSettings{
 		Warmup:       runCfg.WarmupRuns,
 		Iterations:   runCfg.Runs,
@@ -234,6 +242,24 @@ func runTrack(cmd *cobra.Command, f runFlags, ks []int, tr *trackctx.Track) erro
 	fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", cli.Muted.Sprint("Elapsed:"), elapsed.Round(time.Millisecond))
 
 	return publishReport(cmd.OutOrStdout(), rpt, reportDestination{track: tr, output: f.output, failures: failures})
+}
+
+// readDuplicateGroups reads the spec's metrics.duplicate_groups file; an empty
+// path scores no novelty nDCG.
+func readDuplicateGroups(path string) (irmetrics.DuplicateGroups, error) {
+	if path == "" {
+		return nil, nil
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("open metrics.duplicate_groups: %w", err)
+	}
+	defer file.Close()
+	groups, err := irmetrics.ParseDuplicateGroups(file)
+	if err != nil {
+		return nil, fmt.Errorf("read metrics.duplicate_groups %s: %w", path, err)
+	}
+	return groups, nil
 }
 
 // keepJobs narrows the spec to the comma-separated job names and returns them
