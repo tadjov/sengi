@@ -435,8 +435,8 @@ each filter bound in UTC, the instant the judges compare.
 `keyword` and `bm25` read query and document through one analysis chain: lowercase runs of
 Unicode letters and digits of any length, so `US` and the `D` of `vitamin D` are terms, each
 stemmed with Snowball English (Porter2), so `elections` matches `election`. The judges stem
-with kljensen/snowball, which gives `added` → `ad` as Elasticsearch and ParadeDB do, where
-Postgres 18 gives `add`. Stopwords are Postgres 18's `english.stop`, kept verbatim in
+with kljensen/snowball, which predates Snowball's 2023 undoubling change: it gives `added` →
+`ad` where every engine gives `add` (`experiments/analysis-chains/recheck-2026-12`). Stopwords are Postgres 18's `english.stop`, kept verbatim in
 `internal/bench/judgment/english.stop`: Snowball's 127-word English list, which holds the 33
 words of Lucene's `_english_` that Elasticsearch and ParadeDB stop. A stopword is never a
 term of the query or of a document, so it neither scores nor counts toward a document's bm25
