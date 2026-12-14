@@ -1,0 +1,647 @@
+source: ORCAS (Craswell et al., 2020, arXiv:2006.05324); see NOTICE.md
+seed: 20261206
+orcas_sha256: b0345e7b61e410b0727a1f58ec5bfcded6f97fb8f1d59ead7b2e74b0fb3f30ba
+script_sha256: 5a0bbd267418c6dcc656f3bbbc5672d10a0bedf7fc0439c8eb9fcdc733566fab
+rules:
+  order: sha256(seed:qid), ascending
+  topic_cap: 2
+  min_topic_articles: 20
+  short_max_words: 3
+  misspelling:
+    intended_times_as_frequent: 100
+    typed_word_in_no_clicked_url: true
+    intended_is_a_content_word: true
+    reach: edits < half the longer word's letters, a swap counting one
+  site_requests:
+  - .com
+  - .net
+  - .org
+  - homepage
+  - live stream
+  - log in
+  - login
+  - sign in
+  - signin
+  - web site
+  - website
+  - www
+counts:
+  orcas_queries: 10405342
+  news_intent: 23382
+  not_navigational: 18721
+  not_adult: 18721
+  not_editorial_topic: 17536
+  strata:
+    fts:
+      form: 7959
+      spelling: 6682
+      topic_covered: 6040
+      after_topic_cap: 3416
+    semantic-hybrid:
+      form: 9273
+      spelling: 6207
+      topic_covered: 5896
+      after_topic_cap: 2511
+    fuzzy:
+      form: 304
+      spelling: 304
+      topic_covered: 253
+      after_topic_cap: 205
+forms_after_filters:
+  short:
+    count: 7959
+    share: 0.4539
+  question_or_long:
+    count: 9273
+    share: 0.5288
+  misspelled:
+    count: 304
+    share: 0.0173
+misspelled_without_topic_coverage:
+  count: 51
+  share: 0.1678
+strata:
+  fts:
+  - rank: 1
+    qid: '3936351'
+    query: tesla shingles solar
+    topic_word: shingles
+    topic_articles: 118
+  - rank: 2
+    qid: '12335330'
+    query: pt barnum wife
+    topic_word: barnum
+    topic_articles: 152
+  - rank: 3
+    qid: '6111445'
+    query: trump spending cuts
+    topic_word: cuts
+    topic_articles: 9566
+  - rank: 4
+    qid: '11908058'
+    query: wrestlers real names
+    topic_word: wrestlers
+    topic_articles: 500
+  - rank: 5
+    qid: '12411217'
+    query: florida iguanas
+    topic_word: iguanas
+    topic_articles: 59
+  - rank: 6
+    qid: '6039138'
+    query: newly discovered dinosaurs
+    topic_word: dinosaurs
+    topic_articles: 452
+  - rank: 7
+    qid: '8000358'
+    query: current fbi director
+    topic_word: fbi
+    topic_articles: 8731
+  - rank: 8
+    qid: '6811371'
+    query: tax bill calculator
+    topic_word: calculator
+    topic_articles: 378
+  - rank: 9
+    qid: '8241398'
+    query: mercedes amg gtr
+    topic_word: gtr
+    topic_articles: 101
+  - rank: 10
+    qid: '9680315'
+    query: mike flynn twitter
+    topic_word: flynn
+    topic_articles: 3202
+  - rank: 11
+    qid: '7035053'
+    query: san bernardino shooting
+    topic_word: bernardino
+    topic_articles: 1073
+  - rank: 12
+    qid: '11078972'
+    query: oldest fossil found
+    topic_word: fossil
+    topic_articles: 1521
+  - rank: 13
+    qid: '10444909'
+    query: prince harry movie
+    topic_word: harry
+    topic_articles: 6242
+  - rank: 14
+    qid: '9981055'
+    query: rainbow mountains
+    topic_word: rainbow
+    topic_articles: 1504
+  - rank: 15
+    qid: '2685815'
+    query: iranian economy
+    topic_word: iranian
+    topic_articles: 2373
+  - rank: 16
+    qid: '9645531'
+    query: despacito meaning
+    topic_word: despacito
+    topic_articles: 123
+  - rank: 17
+    qid: '11696247'
+    query: papa john's
+    topic_word: papa
+    topic_articles: 706
+  - rank: 18
+    qid: '12495172'
+    query: paycheck tax calculator
+    topic_word: calculator
+    topic_articles: 378
+  - rank: 19
+    qid: '2510455'
+    query: earthquake mexico
+    topic_word: earthquake
+    topic_articles: 1320
+  - rank: 20
+    qid: '8063609'
+    query: sleet
+    topic_word: sleet
+    topic_articles: 312
+  - rank: 21
+    qid: '12327513'
+    query: ripple xrp
+    topic_word: xrp
+    topic_articles: 23
+  - rank: 22
+    qid: '11247721'
+    query: mohamed abdullahi farmajo
+    topic_word: farmajo
+    topic_articles: 23
+  - rank: 23
+    qid: '2695391'
+    query: gmc acadia reviews
+    topic_word: acadia
+    topic_articles: 136
+  - rank: 24
+    qid: '7631102'
+    query: daca program benefits
+    topic_word: daca
+    topic_articles: 772
+  - rank: 25
+    qid: '4652222'
+    query: pyramids giza
+    topic_word: giza
+    topic_articles: 121
+  - rank: 26
+    qid: '4761360'
+    query: hulu live channels
+    topic_word: hulu
+    topic_articles: 787
+  - rank: 27
+    qid: '3477922'
+    query: lucky lottery numbers
+    topic_word: lottery
+    topic_articles: 3430
+  - rank: 28
+    qid: '7379167'
+    query: southwest airlines
+    topic_word: airlines
+    topic_articles: 3911
+  - rank: 29
+    qid: '11299687'
+    query: broken tv series
+    topic_word: broken
+    topic_articles: 12599
+  - rank: 30
+    qid: '6408112'
+    query: pandora premium cost
+    topic_word: pandora
+    topic_articles: 424
+  semantic-hybrid:
+  - rank: 1
+    qid: '12831725'
+    query: current estate tax rate
+    topic_word: estate
+    topic_articles: 10742
+  - rank: 2
+    qid: '5349073'
+    query: what did kathy griffin say
+    topic_word: kathy
+    topic_articles: 1334
+    question: true
+  - rank: 3
+    qid: '9498460'
+    query: jared kushner's father
+    topic_word: kushner
+    topic_articles: 1062
+  - rank: 4
+    qid: '12202446'
+    query: andrew jackson native american removal
+    topic_word: removal
+    topic_articles: 4862
+  - rank: 5
+    qid: '5996959'
+    query: cranberry singer cause of death
+    topic_word: cranberry
+    topic_articles: 229
+  - rank: 6
+    qid: '5955493'
+    query: when is american idol coming back
+    topic_word: idol
+    topic_articles: 1155
+    question: true
+  - rank: 7
+    qid: '3286766'
+    query: valentine's day shooting
+    topic_word: valentine
+    topic_articles: 3769
+  - rank: 8
+    qid: '4747616'
+    query: how many years work experience on resume
+    topic_word: resume
+    topic_articles: 4783
+    question: true
+  - rank: 9
+    qid: '10963208'
+    query: darci lynne america's got talent
+    topic_word: darci
+    topic_articles: 48
+  - rank: 10
+    qid: '7292535'
+    query: impeach trump for what
+    topic_word: impeach
+    topic_articles: 363
+  - rank: 11
+    qid: '8733203'
+    query: cost of forever stamps
+    topic_word: stamps
+    topic_articles: 653
+  - rank: 12
+    qid: '3742035'
+    query: what is deep state definition
+    topic_word: definition
+    topic_articles: 4144
+    question: true
+  - rank: 13
+    qid: '3198809'
+    query: international carry on size
+    topic_word: carry
+    topic_articles: 15280
+  - rank: 14
+    qid: '8083155'
+    query: lil peep cause of death
+    topic_word: peep
+    topic_articles: 239
+  - rank: 15
+    qid: '4553014'
+    query: how to watch live tv on hulu
+    topic_word: hulu
+    topic_articles: 787
+    question: true
+  - rank: 16
+    qid: '8535909'
+    query: sam's club closing locations
+    topic_word: sam
+    topic_articles: 9597
+  - rank: 17
+    qid: '7025682'
+    query: roman j israel true story
+    topic_word: roman
+    topic_articles: 3014
+  - rank: 18
+    qid: '3002288'
+    query: who is the head of the fbi
+    topic_word: fbi
+    topic_articles: 8731
+    question: true
+  - rank: 19
+    qid: '3976537'
+    query: deaths by illegal immigrants
+    topic_word: immigrants
+    topic_articles: 4455
+  - rank: 20
+    qid: '6494282'
+    query: why is trump being investigated
+    topic_word: investigated
+    topic_articles: 5293
+    question: true
+  - rank: 21
+    qid: '6814703'
+    query: what was the dow jones when obama left office
+    topic_word: dow
+    topic_articles: 3391
+    question: true
+  - rank: 22
+    qid: '9320743'
+    query: did rebecca ferguson sing never enough
+    topic_word: ferguson
+    topic_articles: 1792
+    question: true
+  - rank: 23
+    qid: '5287768'
+    query: inside the pyramids of giza
+    topic_word: giza
+    topic_articles: 121
+  - rank: 24
+    qid: '11360660'
+    query: what is a credit freeze
+    topic_word: freeze
+    topic_articles: 1820
+    question: true
+  - rank: 25
+    qid: '2171340'
+    query: lowest of the low
+    topic_word: lowest
+    topic_articles: 6746
+  - rank: 26
+    qid: '10948579'
+    query: crime series on netflix
+    topic_word: netflix
+    topic_articles: 4264
+  - rank: 27
+    qid: '5733332'
+    query: under eye bags surgery
+    topic_word: bags
+    topic_articles: 5117
+  - rank: 28
+    qid: '6776186'
+    query: black unemployment under trump
+    topic_word: unemployment
+    topic_articles: 3690
+  - rank: 29
+    qid: '2954385'
+    query: bitcoin price per coin
+    topic_word: coin
+    topic_articles: 1270
+  - rank: 30
+    qid: '8822091'
+    query: obama deficit vs trump deficit
+    topic_word: deficit
+    topic_articles: 5917
+  fuzzy:
+  - rank: 1
+    qid: '8901730'
+    query: bells plasy
+    topic_word: palsy
+    topic_articles: 464
+    misspelled:
+    - typed: plasy
+      intended: palsy
+    corrected_query: bells palsy
+  - rank: 2
+    qid: '10640664'
+    query: ifinity war
+    topic_word: infinity
+    topic_articles: 1187
+    misspelled:
+    - typed: ifinity
+      intended: infinity
+    corrected_query: infinity war
+  - rank: 3
+    qid: '11989423'
+    query: kevin soacey
+    topic_word: spacey
+    topic_articles: 638
+    misspelled:
+    - typed: soacey
+      intended: spacey
+    corrected_query: kevin spacey
+  - rank: 4
+    qid: '8249362'
+    query: despaccito
+    topic_word: despacito
+    topic_articles: 123
+    misspelled:
+    - typed: despaccito
+      intended: despacito
+    corrected_query: despacito
+  - rank: 5
+    qid: '6644139'
+    query: nikolaus cruz
+    topic_word: nicolas
+    topic_articles: 1886
+    misspelled:
+    - typed: nikolaus
+      intended: nicolas
+    corrected_query: nicolas cruz
+  - rank: 6
+    qid: '8453181'
+    query: el chappo trial
+    topic_word: chapo
+    topic_articles: 107
+    misspelled:
+    - typed: chappo
+      intended: chapo
+    corrected_query: el chapo trial
+  - rank: 7
+    qid: '3533654'
+    query: franchie
+    topic_word: franchise
+    topic_articles: 7737
+    misspelled:
+    - typed: franchie
+      intended: franchise
+    corrected_query: franchise
+  - rank: 8
+    qid: '2171290'
+    query: flordia school shooting
+    topic_word: florida
+    topic_articles: 16482
+    misspelled:
+    - typed: flordia
+      intended: florida
+    corrected_query: florida school shooting
+  - rank: 9
+    qid: '4738742'
+    query: michaelflynn
+    topic_word: michael
+    topic_articles: 29494
+    misspelled:
+    - typed: michaelflynn
+      intended: michael
+    corrected_query: michael
+  - rank: 10
+    qid: '12627978'
+    query: pelaton
+    topic_word: peloton
+    topic_articles: 146
+    misspelled:
+    - typed: pelaton
+      intended: peloton
+    corrected_query: peloton
+  - rank: 11
+    qid: '7278798'
+    query: amarosa's
+    topic_word: omarosa
+    topic_articles: 85
+    misspelled:
+    - typed: amarosa
+      intended: omarosa
+    corrected_query: omarosa s
+  - rank: 12
+    qid: '11045596'
+    query: princess margeret
+    topic_word: margaret
+    topic_articles: 2267
+    misspelled:
+    - typed: margeret
+      intended: margaret
+    corrected_query: princess margaret
+  - rank: 13
+    qid: '2556460'
+    query: baruto full episode
+    topic_word: naruto
+    topic_articles: 46
+    misspelled:
+    - typed: baruto
+      intended: naruto
+    corrected_query: naruto full episode
+  - rank: 14
+    qid: '3351811'
+    query: complicient defined
+    topic_word: complicit
+    topic_articles: 648
+    misspelled:
+    - typed: complicient
+      intended: complicit
+    corrected_query: complicit defined
+  - rank: 15
+    qid: '7630260'
+    query: aolmail
+    topic_word: mail
+    topic_articles: 8710
+    misspelled:
+    - typed: aolmail
+      intended: mail
+    corrected_query: mail
+  - rank: 16
+    qid: '10037500'
+    query: nikolas crus
+    topic_word: nikolas
+    topic_articles: 523
+    misspelled:
+    - typed: crus
+      intended: cruz
+    corrected_query: nikolas cruz
+  - rank: 17
+    qid: '2730391'
+    query: most superbowl appearances
+    topic_word: appearances
+    topic_articles: 7350
+    misspelled:
+    - typed: superbowl
+      intended: super
+    corrected_query: most super appearances
+  - rank: 18
+    qid: '12366796'
+    query: black panthet
+    topic_word: panther
+    topic_articles: 1124
+    misspelled:
+    - typed: panthet
+      intended: panther
+    corrected_query: black panther
+  - rank: 19
+    qid: '7755030'
+    query: princeharry
+    topic_word: prince
+    topic_articles: 6797
+    misspelled:
+    - typed: princeharry
+      intended: prince
+    corrected_query: prince
+  - rank: 20
+    qid: '2020599'
+    query: dennis hassert
+    topic_word: hastert
+    topic_articles: 22
+    misspelled:
+    - typed: hassert
+      intended: hastert
+    corrected_query: dennis hastert
+  - rank: 21
+    qid: '8308417'
+    query: shringrex
+    topic_word: shingles
+    topic_articles: 118
+    misspelled:
+    - typed: shringrex
+      intended: shingles
+    corrected_query: shingles
+  - rank: 22
+    qid: '4536795'
+    query: juell vape
+    topic_word: juul
+    topic_articles: 103
+    misspelled:
+    - typed: juell
+      intended: juul
+    corrected_query: juul vape
+  - rank: 23
+    qid: '2857604'
+    query: school schootings
+    topic_word: shootings
+    topic_articles: 2951
+    misspelled:
+    - typed: schootings
+      intended: shootings
+    corrected_query: school shootings
+  - rank: 24
+    qid: '10575399'
+    query: julia louise dryfus
+    topic_word: dreyfus
+    topic_articles: 132
+    misspelled:
+    - typed: dryfus
+      intended: dreyfus
+    corrected_query: julia louise dreyfus
+  - rank: 25
+    qid: '12405082'
+    query: melamia trump
+    topic_word: melania
+    topic_articles: 1842
+    misspelled:
+    - typed: melamia
+      intended: melania
+    corrected_query: melania trump
+  - rank: 26
+    qid: '11799260'
+    query: flnn
+    topic_word: flynn
+    topic_articles: 3202
+    misspelled:
+    - typed: flnn
+      intended: flynn
+    corrected_query: flynn
+  - rank: 27
+    qid: '8549551'
+    query: pellaton treadmill
+    topic_word: peloton
+    topic_articles: 146
+    misspelled:
+    - typed: pellaton
+      intended: peloton
+    corrected_query: peloton treadmill
+  - rank: 28
+    qid: '11507503'
+    query: montreal cognitive assesment
+    topic_word: cognitive
+    topic_articles: 1374
+    misspelled:
+    - typed: assesment
+      intended: assessment
+    corrected_query: montreal cognitive assessment
+  - rank: 29
+    qid: '6318336'
+    query: who is the govenor of florida
+    topic_word: governors
+    topic_articles: 1849
+    question: true
+    misspelled:
+    - typed: govenor
+      intended: governors
+    corrected_query: who is the governors of florida
+  - rank: 30
+    qid: '10913506'
+    query: metor shower
+    topic_word: meteor
+    topic_articles: 284
+    misspelled:
+    - typed: metor
+      intended: meteor
+    corrected_query: meteor shower

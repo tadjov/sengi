@@ -7,3 +7,5 @@ pytest>=8
 jsonschema>=4
 duckdb>=1.0
 kagglehub>=0.3
+snowballstemmer>=2.2
+psycopg[binary]>=3.1
