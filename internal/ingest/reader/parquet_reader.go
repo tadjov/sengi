@@ -17,11 +17,7 @@ type ParquetReader struct {
 }
 
 func (p *ParquetReader) NumRows() int64 {
-	var n int64
-	for _, rg := range p.file.RowGroups() {
-		n += rg.NumRows()
-	}
-	return n
+	return p.file.NumRows()
 }
 
 func NewParquetReader(r io.ReaderAt, size int64) (*ParquetReader, error) {

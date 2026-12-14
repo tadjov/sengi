@@ -195,6 +195,29 @@ func TestLoad(t *testing.T) {
 	}
 }
 
+func TestOpenCorpus_ReadsBackTheArticlesItWasWrittenFrom(t *testing.T) {
+	for _, format := range []string{"parquet", "jsonl"} {
+		t.Run(format, func(t *testing.T) {
+			articles := loadFixtureArticles(3)
+			articles[1].Description, articles[1].Content, articles[1].PublishedAt = "", "", time.Time{}
+			articles[2].Metadata.Extra = map[string]any{"wordCount": json.Number("412"), "paywalled": true}
+			canonical := writeCanonicalPackageAs(t, t.TempDir(), articles, format)
+
+			packaged, err := ingest.OpenCorpus(t.Context(), ingest.CorpusOptions{Canonical: canonical.location})
+			require.NoError(t, err)
+			defer packaged.Close()
+			var read []document.Article
+			for article, err := range packaged.Corpus(t.Context()).Articles {
+				require.NoError(t, err)
+				read = append(read, article)
+			}
+
+			assert.Equal(t, articles, read)
+			assert.Equal(t, int64(len(articles)), packaged.ArticleCount())
+		})
+	}
+}
+
 func TestLoad_RefusesBeforeReachingAnEngine(t *testing.T) {
 	t.Setenv("ES_ADDRESSES", "http://127.0.0.1:1")
 	t.Setenv("ES_INDEX_NAME", "articles")

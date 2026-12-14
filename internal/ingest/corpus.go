@@ -3,6 +3,7 @@ package ingest
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -31,8 +32,8 @@ type PackagedCorpus struct {
 	canonical    datapackage.Package
 	language     language.Code
 	articles     *datapackage.ResourceFile
+	format       string
 	articlesHash string
-	records      reader.RecordReader
 	embeddings   *datapackage.Package
 	vectors      *datapackage.ResourceFile
 	vectorsHash  string
@@ -69,7 +70,7 @@ func (c *PackagedCorpus) open(ctx context.Context, opts CorpusOptions) error {
 	if articles.Format != "parquet" && articles.Format != "jsonl" {
 		return fmt.Errorf("canonical resource format %q: want parquet or jsonl", articles.Format)
 	}
-	c.articlesHash = articles.Hash
+	c.format, c.articlesHash = articles.Format, articles.Hash
 
 	var embeddings *datapackage.Opened
 	if opts.Embeddings != "" {
@@ -90,9 +91,6 @@ func (c *PackagedCorpus) open(ctx context.Context, opts CorpusOptions) error {
 	if c.articles, err = canonical.Resource(ctx, datapackage.ArticlesResource); err != nil {
 		return fmt.Errorf("verify canonical package %s: %w", c.canonical.Name, err)
 	}
-	if c.records, err = reader.Open(articles.Format, c.articles); err != nil {
-		return fmt.Errorf("canonical package %s: %w", c.canonical.Name, err)
-	}
 	if c.articleCount, err = c.countArticles(ctx); err != nil {
 		return err
 	}
@@ -102,11 +100,9 @@ func (c *PackagedCorpus) open(ctx context.Context, opts CorpusOptions) error {
 	if c.vectors, err = embeddings.Resource(ctx, datapackage.EmbeddingsResource); err != nil {
 		return fmt.Errorf("verify embeddings package %s: %w", embeddings.Package.Name, err)
 	}
-	vectors, err := parquet.OpenFile(c.vectors, c.vectors.Size())
-	if err != nil {
+	if c.vectorCount, err = parquetRowCount(c.vectors); err != nil {
 		return fmt.Errorf("read embeddings package %s: %w", c.embeddings.Name, err)
 	}
-	c.vectorCount = vectors.NumRows()
 	if !opts.Trial && c.vectorCount < c.articleCount {
 		return fmt.Errorf("embeddings package %s holds %d vectors for %d articles; pass --trial to load a partial package",
 			c.embeddings.Name, c.vectorCount, c.articleCount)
@@ -146,8 +142,12 @@ func (c *PackagedCorpus) ArticleCount() int64 {
 
 // countArticles leaves the articles unread, so Corpus still yields them from the first.
 func (c *PackagedCorpus) countArticles(ctx context.Context) (int64, error) {
-	if counter, ok := c.records.(reader.RowCounter); ok {
-		return counter.NumRows(), nil
+	if c.format == "parquet" {
+		n, err := parquetRowCount(c.articles)
+		if err != nil {
+			return 0, fmt.Errorf("read canonical package %s: %w", c.canonical.Name, err)
+		}
+		return n, nil
 	}
 	scanner := bufio.NewScanner(io.NewSectionReader(c.articles, 0, c.articles.Size()))
 	scanner.Buffer(make([]byte, reader.BufferSize), reader.BufferSize)
@@ -164,6 +164,14 @@ func (c *PackagedCorpus) countArticles(ctx context.Context) (int64, error) {
 		return 0, fmt.Errorf("count articles of canonical package %s: %w", c.canonical.Name, err)
 	}
 	return n, nil
+}
+
+func parquetRowCount(file *datapackage.ResourceFile) (int64, error) {
+	f, err := parquet.OpenFile(file, file.Size())
+	if err != nil {
+		return 0, err
+	}
+	return f.NumRows(), nil
 }
 
 // Corpus reads the articles and vectors once, in file order.
@@ -195,25 +203,29 @@ func (c *PackagedCorpus) Close() {
 // readArticles keeps file order, which the embeddings follow.
 func (c *PackagedCorpus) readArticles(ctx context.Context) iter.Seq2[document.Article, error] {
 	return func(yield func(document.Article, error) bool) {
-		row := 0
-		for record, err := range c.records.Records() {
+		rows := parquetRows[canonicalRow](c.articles)
+		if c.format == "jsonl" {
+			rows = jsonlRows[canonicalRow](c.articles)
+		}
+		position := 0
+		for row, err := range rows {
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				yield(document.Article{}, ctxErr)
 				return
 			}
 			if err != nil {
-				yield(document.Article{}, fmt.Errorf("read canonical row %d: %w", row, err))
+				yield(document.Article{}, fmt.Errorf("read canonical row %d: %w", position, err))
 				return
 			}
-			article, err := reader.NewArticleDirectMapper().Map(record)
+			article, err := row.article()
 			if err != nil {
-				yield(document.Article{}, fmt.Errorf("canonical row %d: %w", row, err))
+				yield(document.Article{}, fmt.Errorf("canonical row %d: %w", position, err))
 				return
 			}
 			if !yield(article, nil) {
 				return
 			}
-			row++
+			position++
 		}
 	}
 }
@@ -224,42 +236,73 @@ type EmbeddingRow struct {
 	Embedding []float32 `parquet:"embedding,list"`
 }
 
-const vectorReadBatch = 256
-
 func readVectors(ctx context.Context, file *datapackage.ResourceFile, tag string, dim int) iter.Seq2[embedding.Vec, error] {
 	return func(yield func(embedding.Vec, error) bool) {
-		rows := parquet.NewGenericReader[EmbeddingRow](file)
-		defer rows.Close()
 		position := 0
+		for row, err := range parquetRows[EmbeddingRow](file) {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				yield(embedding.Vec{}, ctxErr)
+				return
+			}
+			if err != nil {
+				yield(embedding.Vec{}, fmt.Errorf("read embeddings row %d: %w", position, err))
+				return
+			}
+			id, err := uuid.Parse(row.ID)
+			if err != nil {
+				yield(embedding.Vec{}, fmt.Errorf("embeddings row %d: %w", position, err))
+				return
+			}
+			if len(row.Embedding) != dim {
+				yield(embedding.Vec{}, fmt.Errorf("embeddings row %d: article %s has %d dimensions, the package declares %d",
+					position, id, len(row.Embedding), dim))
+				return
+			}
+			if !yield(embedding.Vec{ID: id, Model: tag, Embedding: row.Embedding}, nil) {
+				return
+			}
+			position++
+		}
+	}
+}
+
+const parquetReadBatch = 256
+
+// parquetRows reads each batch into a fresh slice, so a caller may keep the rows.
+func parquetRows[T any](file *datapackage.ResourceFile) iter.Seq2[T, error] {
+	return func(yield func(T, error) bool) {
+		rows := parquet.NewGenericReader[T](file)
+		defer rows.Close()
 		for {
-			if err := ctx.Err(); err != nil {
-				yield(embedding.Vec{}, err)
-				return
-			}
-			// A fresh batch per read: the caller may keep the vectors.
-			batch := make([]EmbeddingRow, vectorReadBatch)
-			n, readErr := rows.Read(batch)
+			batch := make([]T, parquetReadBatch)
+			n, err := rows.Read(batch)
 			for _, row := range batch[:n] {
-				id, err := uuid.Parse(row.ID)
-				if err != nil {
-					yield(embedding.Vec{}, fmt.Errorf("embeddings row %d: %w", position, err))
+				if !yield(row, nil) {
 					return
 				}
-				if len(row.Embedding) != dim {
-					yield(embedding.Vec{}, fmt.Errorf("embeddings row %d: article %s has %d dimensions, the package declares %d",
-						position, id, len(row.Embedding), dim))
-					return
-				}
-				if !yield(embedding.Vec{ID: id, Model: tag, Embedding: row.Embedding}, nil) {
-					return
-				}
-				position++
 			}
-			if errors.Is(readErr, io.EOF) {
+			if errors.Is(err, io.EOF) {
 				return
 			}
-			if readErr != nil {
-				yield(embedding.Vec{}, fmt.Errorf("read embeddings row %d: %w", position, readErr))
+			if err != nil {
+				var zero T
+				yield(zero, err)
+				return
+			}
+		}
+	}
+}
+
+func jsonlRows[T any](file *datapackage.ResourceFile) iter.Seq2[T, error] {
+	return func(yield func(T, error) bool) {
+		decoder := json.NewDecoder(io.NewSectionReader(file, 0, file.Size()))
+		for {
+			var row T
+			err := decoder.Decode(&row)
+			if errors.Is(err, io.EOF) {
+				return
+			}
+			if !yield(row, err) || err != nil {
 				return
 			}
 		}

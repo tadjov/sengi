@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/tadjov/sengi/internal/types/document"
@@ -162,7 +163,7 @@ func (f Field) ResolvedFormat() string {
 }
 
 func IsListTarget(target string) bool {
-	return targets[target].list
+	return targets[target].list != nil
 }
 
 func (s Spec) Validate() error {
@@ -224,7 +225,7 @@ func (f Field) validate() error {
 	if f.Format != "" && fieldType != TypeDate && fieldType != TypeDatetime {
 		return fmt.Errorf("target %q is a %q value, so it takes no format", f.Target, fieldType)
 	}
-	if f.Separator != "" && !spec.list {
+	if f.Separator != "" && spec.list == nil {
 		return fmt.Errorf("target %q holds one value, so it takes no separator", f.Target)
 	}
 	return nil
@@ -250,10 +251,12 @@ var (
 	extraKeyPattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`)
 )
 
-// targetSpec with nil types accepts any type.
+// targetSpec names the types a target accepts, nil for any, and the article field its value lands in.
 type targetSpec struct {
 	types []Type
-	list  bool
+	text  func(*document.Article) *string
+	time  func(*document.Article) *time.Time
+	list  func(*document.Article) *[]string
 }
 
 var (
@@ -262,18 +265,48 @@ var (
 )
 
 var targets = map[string]targetSpec{
-	TargetURL:                {types: []Type{TypeURL}},
-	TargetTitle:              {types: textType},
-	"Description":            {types: textType},
-	"Content":                {types: textType},
-	"PublishedAt":            {types: timeType},
-	"Metadata.ExternalID":    {types: textType},
-	"Metadata.PublisherName": {types: textType},
-	"Metadata.Authors":       {types: textType, list: true},
-	"Metadata.Section":       {types: textType},
-	"Metadata.Keywords":      {types: textType, list: true},
-	"Metadata.Image":         {types: []Type{TypeString, TypeURL}},
-	"Metadata.DateModified":  {types: timeType},
+	TargetURL:                {types: []Type{TypeURL}, text: func(a *document.Article) *string { return &a.URL }},
+	TargetTitle:              {types: textType, text: func(a *document.Article) *string { return &a.Title }},
+	"Description":            {types: textType, text: func(a *document.Article) *string { return &a.Description }},
+	"Content":                {types: textType, text: func(a *document.Article) *string { return &a.Content }},
+	"PublishedAt":            {types: timeType, time: func(a *document.Article) *time.Time { return &a.PublishedAt }},
+	"Metadata.ExternalID":    {types: textType, text: func(a *document.Article) *string { return &a.Metadata.ExternalID }},
+	"Metadata.PublisherName": {types: textType, text: func(a *document.Article) *string { return &a.Metadata.PublisherName }},
+	"Metadata.Authors":       {types: textType, list: func(a *document.Article) *[]string { return &a.Metadata.Authors }},
+	"Metadata.Section":       {types: textType, text: func(a *document.Article) *string { return &a.Metadata.Section }},
+	"Metadata.Keywords":      {types: textType, list: func(a *document.Article) *[]string { return &a.Metadata.Keywords }},
+	"Metadata.Image":         {types: []Type{TypeString, TypeURL}, text: func(a *document.Article) *string { return &a.Metadata.Image }},
+	"Metadata.DateModified":  {types: timeType, time: func(a *document.Article) *time.Time { return &a.Metadata.DateModified }},
+}
+
+// Assign sets the field target names to a value converted to the target's type.
+func Assign(article *document.Article, target string, value any) error {
+	if key, ok := strings.CutPrefix(target, ExtraTargetPrefix); ok {
+		if article.Metadata.Extra == nil {
+			article.Metadata.Extra = make(map[string]any)
+		}
+		article.Metadata.Extra[key] = value
+		return nil
+	}
+	spec := targets[target]
+	switch v := value.(type) {
+	case string:
+		if spec.text != nil {
+			*spec.text(article) = v
+			return nil
+		}
+	case time.Time:
+		if spec.time != nil {
+			*spec.time(article) = v
+			return nil
+		}
+	case []string:
+		if spec.list != nil {
+			*spec.list(article) = v
+			return nil
+		}
+	}
+	return fmt.Errorf("target %q cannot hold a %T", target, value)
 }
 
 func lookupTarget(target string) (targetSpec, error) {
@@ -293,18 +326,15 @@ func lookupTarget(target string) (targetSpec, error) {
 }
 
 // textFields are the article fields holding one text value: the ones duplicates, signals and rules compare.
-var textFields = map[string]struct {
-	get   func(document.Article) string
-	clear func(*document.Article)
-}{
-	TargetURL:                {func(a document.Article) string { return a.URL }, func(a *document.Article) { a.URL = "" }},
-	TargetTitle:              {func(a document.Article) string { return a.Title }, func(a *document.Article) { a.Title = "" }},
-	"Description":            {func(a document.Article) string { return a.Description }, func(a *document.Article) { a.Description = "" }},
-	"Content":                {func(a document.Article) string { return a.Content }, func(a *document.Article) { a.Content = "" }},
-	TargetPublisherDomain:    {func(a document.Article) string { return a.PublisherDomain }, func(a *document.Article) { a.PublisherDomain = "" }},
-	"Metadata.ExternalID":    {func(a document.Article) string { return a.Metadata.ExternalID }, func(a *document.Article) { a.Metadata.ExternalID = "" }},
-	"Metadata.PublisherName": {func(a document.Article) string { return a.Metadata.PublisherName }, func(a *document.Article) { a.Metadata.PublisherName = "" }},
-	"Metadata.Section":       {func(a document.Article) string { return a.Metadata.Section }, func(a *document.Article) { a.Metadata.Section = "" }},
+var textFields = map[string]func(*document.Article) *string{
+	TargetURL:                func(a *document.Article) *string { return &a.URL },
+	TargetTitle:              func(a *document.Article) *string { return &a.Title },
+	"Description":            func(a *document.Article) *string { return &a.Description },
+	"Content":                func(a *document.Article) *string { return &a.Content },
+	TargetPublisherDomain:    func(a *document.Article) *string { return &a.PublisherDomain },
+	"Metadata.ExternalID":    func(a *document.Article) *string { return &a.Metadata.ExternalID },
+	"Metadata.PublisherName": func(a *document.Article) *string { return &a.Metadata.PublisherName },
+	"Metadata.Section":       func(a *document.Article) *string { return &a.Metadata.Section },
 }
 
 // TextFields lists the fields TextValue reads, sorted.
@@ -324,10 +354,10 @@ func IsTextField(field string) bool {
 
 // TextValue reads field of article; field must be one IsTextField accepts.
 func TextValue(article document.Article, field string) string {
-	return textFields[field].get(article)
+	return *textFields[field](&article)
 }
 
 // ClearText empties field of article; field must be one IsTextField accepts.
 func ClearText(article *document.Article, field string) {
-	textFields[field].clear(article)
+	*textFields[field](article) = ""
 }
