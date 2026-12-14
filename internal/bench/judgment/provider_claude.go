@@ -129,7 +129,7 @@ func newClaudeCLIProvider(opts StrategyOptions) (LLMProvider, error) {
 	if err != nil {
 		return nil, err
 	}
-	version, err := claudeCLIVersion(bin)
+	version, err := cliVersion(bin)
 	if err != nil {
 		return nil, err
 	}
@@ -137,23 +137,23 @@ func newClaudeCLIProvider(opts StrategyOptions) (LLMProvider, error) {
 }
 
 // resolveCLIBinary finds the file name runs, through PATH and any symlink, once:
-// an auto-update re-points the claude link, and a run that looked it up per
+// an auto-update re-points the CLI's link, and a run that looked it up per
 // grade could grade under a version the judge block does not name.
 func resolveCLIBinary(name string) (string, error) {
 	path, err := exec.LookPath(name)
 	if err != nil {
-		return "", fmt.Errorf("find the claude CLI %s: %w", name, err)
+		return "", fmt.Errorf("find the judge CLI %s: %w", name, err)
 	}
 	resolved, err := filepath.EvalSymlinks(path)
 	if err != nil {
-		return "", fmt.Errorf("resolve the claude CLI %s: %w", path, err)
+		return "", fmt.Errorf("resolve the judge CLI %s: %w", path, err)
 	}
 	return filepath.Abs(resolved)
 }
 
-// claudeCLIVersion is what the CLI reports with --version, so the judge block
+// cliVersion is what the CLI reports with --version, so the judge block
 // names the CLI that grades rather than where it is installed.
-func claudeCLIVersion(binary string) (string, error) {
+func cliVersion(binary string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, binary, "--version").Output()
@@ -166,6 +166,8 @@ func claudeCLIVersion(binary string) (string, error) {
 func (p *claudeCLIProvider) Name() Provider { return ProviderClaudeCLI }
 func (p *claudeCLIProvider) Model() string  { return p.model }
 func (p *claudeCLIProvider) Effort() Effort { return p.effort }
+
+func (p *claudeCLIProvider) CLIVersion() string { return p.version }
 
 func (p *claudeCLIProvider) Invocation() string {
 	args := p.args("<system-prompt>")
@@ -243,13 +245,9 @@ func claudeCLIEnv(maxOutputTokens int) []string {
 	return append(env, claudeCLIDisableAdvisor, "CLAUDE_CODE_MAX_OUTPUT_TOKENS="+strconv.Itoa(maxOutputTokens))
 }
 
-// requestWorkDir creates an empty directory named after req and the model and
-// effort grading it: the CLI tells the model its working directory, so a
-// random name would change every request, and two judges grading one pool
-// side by side would share one directory.
+// requestWorkDir creates an empty directory for req.
 func (p *claudeCLIProvider) requestWorkDir(req CompletionRequest) (string, error) {
-	sum := sha256.Sum256([]byte(strings.Join([]string{p.model, string(p.effort), req.System, req.User}, "\x00")))
-	dir := filepath.Join(os.TempDir(), "bench-judge-"+hex.EncodeToString(sum[:8]))
+	dir := requestDir(p.model, p.effort, req)
 	if err := os.RemoveAll(dir); err != nil {
 		return "", fmt.Errorf("clear the judge's working directory: %w", err)
 	}
@@ -257,6 +255,15 @@ func (p *claudeCLIProvider) requestWorkDir(req CompletionRequest) (string, error
 		return "", fmt.Errorf("create the judge's working directory: %w", err)
 	}
 	return dir, nil
+}
+
+// requestDir names a directory after req and the model and effort grading
+// it: the claude CLI tells the model its working directory, so a random name
+// would change every request, and two judges grading one pool side by side
+// would share one directory.
+func requestDir(model string, effort Effort, req CompletionRequest) string {
+	sum := sha256.Sum256([]byte(strings.Join([]string{model, string(effort), req.System, req.User}, "\x00")))
+	return filepath.Join(os.TempDir(), "bench-judge-"+hex.EncodeToString(sum[:8]))
 }
 
 // claudeCLIResult is the envelope --output-format json prints.

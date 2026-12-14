@@ -41,6 +41,10 @@ func TestJudgeDifferences(t *testing.T) {
 			name: "invocation", was: sonnet, now: with(sonnet, func(j *Judge) { j.Invocation = "claude -p --safe-mode" }),
 			want: []string{`invocation: was "claude -p --model claude-sonnet-5-5", now "claude -p --safe-mode"`},
 		},
+		{
+			name: "serving model", was: sonnet, now: with(sonnet, func(j *Judge) { j.ServingModel = "unverified" }),
+			want: []string{`serving_model: was "", now "unverified"`},
+		},
 		{name: "gate version", was: with(bm25, func(j *Judge) { j.GateVersion = "v0" }), now: bm25, want: []string{`gate_version: was "v0", now "v2"`}},
 		{name: "rubric version", was: with(bm25, func(j *Judge) { j.RubricVersion = "v1" }), now: bm25, want: []string{`rubric_version: was "v1", now "v2"`}},
 		{
