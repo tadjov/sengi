@@ -78,15 +78,20 @@ sets none. They grade against each query's narrative, and refuse a suite in
 which any query has none.
 
 The llm strategy is vendor-neutral: --provider names the endpoint
-(` + strings.Join(judgment.KnownProviders(), ", ") + `), and registering a new
-provider is all it takes to add Codex or ChatGPT.
+(` + strings.Join(judgment.KnownProviders(), ", ") + `).
 
 --model takes a full model id or a shorthand for the current generation
 (` + strings.Join(judgment.ClaudeModelAliases(), ", ") + `) and defaults to ` + judgment.DefaultJudgeModel + `;
---model haiku is the cheap option for trial runs. --effort sets how much the
-model may think before it grades (default low). The resolved id, the effort,
-the provider, the prompt version and the content cut are recorded in the
-artifact's judge block, so qrels always name the grader that produced them.
+--model haiku is the cheap option for trial runs. codex-cli has no default
+and no shorthand: name a Codex model id such as gpt-5.6-luna. --effort sets
+how much the model may think before it grades (default low). The resolved id,
+the effort, the provider, the prompt version and the content cut are recorded
+in the artifact's judge block, so qrels always name the grader that produced
+them.
+
+codex-cli grades through codex exec on the ChatGPT login. When turns keep
+failing, which is how the plan's usage limit shows, the run stops: rerun with
+--resume after the reset.
 
 Output goes to <track>/trec/annotations.<strategy>.yaml, where <strategy> is the
 strategy for heuristic and jev judges and the provider for llm judges.
@@ -96,7 +101,8 @@ against via --judgments <name>.
 Resumable: re-run with the same --strategy and --resume to skip docs already
 graded. bm25, vector and hybrid grade the whole pool at once, so they skip only
 queries that are fully graded and regrade the rest whole. Atomic writes mean
-Ctrl-C is safe.
+Ctrl-C is safe. The file lists each run as a session: when it ran, the CLI
+version and how many grades it added.
 
 After a re-pool, --carry-over <annotations> --carry-over-pool <their pool>
 reuses each old grade whose judge and query are unchanged and grades only the
@@ -105,6 +111,7 @@ neither can a pool built on another canonical package.`,
 		Example: `  bench judge tracks/cc-news/fts --strategy keyword
   bench judge tracks/cc-news/fts --strategy llm --provider claude-cli --model sonnet
   bench judge tracks/cc-news/fts --strategy llm --provider claude-api --model sonnet --resume
+  bench judge tracks/cc-news/fts --strategy llm --provider codex-cli --model gpt-5.6-luna
   bench judge --pool /tmp/p.yaml --strategy keyword --output /tmp/a.yaml
   bench judge tracks/cc-news/fuzzy --strategy llm --carry-over /tmp/old-annotations.yaml --carry-over-pool /tmp/old-pool.yaml
   bench judge tracks/cc-news/fts --strategy jev --pool /tmp/sample.yaml --output /tmp/a.jev.yaml`,
@@ -127,11 +134,12 @@ neither can a pool built on another canonical package.`,
 		"LLM endpoint for --strategy llm (default "+string(judgment.DefaultProvider)+"): "+strings.Join(judgment.KnownProviders(), " | "))
 	cmd.Flags().StringVar(&f.model, "model", judgment.DefaultJudgeModel,
 		"LLM judge model id or alias ("+strings.Join(judgment.ClaudeModelAliases(), " | ")+"); haiku for cheap trial runs; "+
+			"codex-cli needs a Codex model id and has no default; "+
 			"jev takes a pinned jev-<major>.<minor>.<patch> and defaults to "+judgment.DefaultJevModel)
 	cmd.Flags().StringVar(&f.effort, "effort", string(judgment.EffortLow),
 		"Effort the llm judge's model grades at: "+strings.Join(judgment.KnownEfforts(), " | "))
 	cmd.Flags().StringVar(&f.apiBaseURL, "api-base", "", "API base URL: Anthropic's for claude-api, TypeSafe's for jev")
-	cmd.Flags().StringVar(&f.cliBinary, "cli-binary", "", "claude CLI binary path")
+	cmd.Flags().StringVar(&f.cliBinary, "cli-binary", "", "claude or codex CLI binary path")
 	cmd.Flags().StringVar(&f.embeddingBase, "embedding-base", "", "Embedding endpoint for vector/hybrid (or EMBEDDING_BASE_URL)")
 	cmd.Flags().StringVar(&f.embeddingModel, "embedding-model", "", "Embedding model for vector/hybrid (or EMBEDDING_MODEL)")
 	return cmd
@@ -216,6 +224,9 @@ func (j judgeCommand) judgeTrack(cmd *cobra.Command, tr *trackctx.Track) error {
 		if existing != nil && runMeta.CarriedOver == nil {
 			runMeta.CarriedOver = existing.Meta.CarriedOver
 		}
+		if existing != nil {
+			runMeta.Sessions = existing.Meta.Sessions
+		}
 	}
 
 	cfg := judgment.RunnerConfig{
@@ -226,23 +237,27 @@ func (j judgeCommand) judgeTrack(cmd *cobra.Command, tr *trackctx.Track) error {
 		Narratives:  narratives,
 	}
 	writer := judgment.NewIncrementalWriter(outPath, runMeta)
+	writer.CLIVersion = judgment.CLIVersion(strat)
 	writer.Seed(cfg.Existing, pf)
 	cfg.Sink = writer.Append
-	final, unusable, err := gradePool(cmd, "judge "+tr.Name(), cfg, pf)
+	graded, err := gradePool(cmd, "judge "+tr.Name(), cfg, pf)
 	if err != nil {
 		return err
 	}
 
 	// Run keeps only the queries still in the pool.
-	final.Meta = runMeta
-	if err := judgment.WriteFile(final, outPath); err != nil {
+	final := graded.file
+	if err := writer.Finish(final); err != nil {
 		return fmt.Errorf("finalise judgments: %w", err)
 	}
 
 	cli.Done(out, fmt.Sprintf("Judgments written: %s  (judge=%s  queries=%d  run_id=%s)",
 		outPath, judge, len(final.Queries), final.Meta.RunID))
-	if unusable != nil {
-		return fmt.Errorf("judge run: %w", unusable)
+	if graded.toolUseTurns > 0 {
+		cli.Warn(out, fmt.Sprintf("%s called a tool, so the doc of each stays unjudged", countOf(graded.toolUseTurns, "turn")))
+	}
+	if graded.unusable != nil {
+		return fmt.Errorf("judge run: %w", graded.unusable)
 	}
 	return requireJudged(final, f.allowUnjudged)
 }
@@ -300,6 +315,10 @@ func strategyOptions(cmd *cobra.Command, tr *trackctx.Track, sel judgeSelection)
 	// Only an omitted --model means jev's pin, since the default is a claude id.
 	if sel.kind == judgment.StrategyJev && !cmd.Flags().Changed("model") {
 		opts.Model = judgment.DefaultJevModel
+	}
+	// The same default would hand codex-cli a claude id nobody asked for.
+	if sel.provider == judgment.ProviderCodexCLI && !cmd.Flags().Changed("model") {
+		opts.Model = ""
 	}
 	if sel.kind == judgment.StrategyLLM {
 		effort, err := judgment.ParseEffort(f.effort)
@@ -401,9 +420,17 @@ func resumableJudgments(out io.Writer, outPath string, pf *pool.PoolFile, judge 
 	return existing, nil
 }
 
+type gradedPool struct {
+	file *judgment.File
+	// unusable joins the errors of the queries left unjudged whole.
+	unusable error
+	// toolUseTurns counts the docs left unjudged because the model called a tool.
+	toolUseTurns int
+}
+
 // gradePool returns the file together with the error of the queries left
 // unjudged whole; any other failure returns no file.
-func gradePool(cmd *cobra.Command, label string, cfg judgment.RunnerConfig, pf *pool.PoolFile) (final *judgment.File, unusable, err error) {
+func gradePool(cmd *cobra.Command, label string, cfg judgment.RunnerConfig, pf *pool.PoolFile) (graded gradedPool, err error) {
 	err = cli.Command{Label: label, Unit: "docs"}.Run(cmd.OutOrStdout(), func(p *cli.Progress) (cli.Summary, error) {
 		out := p.Above(cmd.OutOrStdout())
 		cfg.OnQueryStart = func(qid string, total, skipped int) {
@@ -424,13 +451,22 @@ func gradePool(cmd *cobra.Command, label string, cfg judgment.RunnerConfig, pf *
 				cli.Muted.Sprint(formatHistogram(qp.Histogram)))
 		}
 		cfg.Progress = p
-		final, unusable = judgment.NewRunner(cfg).Run(cmd.Context(), pf)
-		if unusable != nil && !judgment.FailsWholeQuery(unusable) {
-			return cli.Summary{}, fmt.Errorf("judge run: %w", unusable)
+		runner := judgment.NewRunner(cfg)
+		graded.file, graded.unusable = runner.Run(cmd.Context(), pf)
+		graded.toolUseTurns = runner.ToolUseTurns()
+		if graded.unusable != nil && !judgment.FailsWholeQuery(graded.unusable) {
+			return cli.Summary{}, fmt.Errorf("judge run: %w", graded.unusable)
 		}
 		return cli.Summary{}, nil
 	})
-	return final, unusable, err
+	return graded, err
+}
+
+func countOf(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }
 
 // resolveJudge maps --strategy and --provider to what the strategy factory needs.
