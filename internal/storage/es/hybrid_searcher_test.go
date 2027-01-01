@@ -16,7 +16,7 @@ func newHybridTestEnv(t *testing.T, queryVec []float32) (ClientConfig, *HybridSe
 	container := testcontainer.NewESContainer(context.Background(), t)
 	cfg := ClientConfig{Addresses: []string{container.Address}, IndexName: "articles_hybrid_test"}
 
-	qEmbedder := embedding.NewEmbedder(staticEmbedder{vec: queryVec})
+	qEmbedder := embedding.NewEmbedder(staticEmbedder{vec: queryVec}, embedding.Options{})
 	return cfg, NewHybridSearcher(newTestClient(t, cfg), qEmbedder, qEmbedder.Model())
 }
 

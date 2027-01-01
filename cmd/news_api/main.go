@@ -18,7 +18,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/tadjov/sengi/internal/api/router"
 	"github.com/tadjov/sengi/internal/api/server"
-	"github.com/tadjov/sengi/internal/embedding"
 	"github.com/tadjov/sengi/internal/env"
 )
 
@@ -77,16 +76,4 @@ func main() {
 		slog.Error("Server stopped with an error", "error", err)
 		os.Exit(1)
 	}
-}
-
-// newQueryEmbedder must use the model and width the corpus was loaded with.
-func newQueryEmbedder(client embedding.Client, cfg embedding.Config) *embedding.Embedder {
-	var opts []embedding.EmbedderOption
-	if cfg.Model != "" {
-		opts = append(opts, embedding.WithModel(cfg.Model))
-	}
-	if cfg.Dim != 0 {
-		opts = append(opts, embedding.WithDim(cfg.Dim))
-	}
-	return embedding.NewEmbedder(client, opts...)
 }

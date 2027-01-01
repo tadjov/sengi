@@ -162,17 +162,16 @@ func prepareEmbeddings(ctx context.Context, opts embedOptions) (embeddingsRun, e
 	if err != nil {
 		return embeddingsRun{}, err
 	}
-	embedder := embedding.NewEmbedder(api.client,
-		embedding.WithModel(api.model),
-		embedding.WithDim(api.dim),
-		embedding.WithBatchSize(opts.BatchSize),
-		embedding.WithDocumentOptions(map[string]any{"num_ctx": opts.MaxTokens}),
-	)
+	embedder := embedding.NewEmbedder(api.client, embedding.Options{
+		Model:           api.model,
+		Dim:             api.dim,
+		DocumentOptions: map[string]any{"num_ctx": opts.MaxTokens},
+	})
 	tagDir := filepath.Join(embeddingsDir, tagDirName(embedder.Model()))
 	if err := refuseExistingVersion(filepath.Join(tagDir, opts.Version)); err != nil {
 		return embeddingsRun{}, err
 	}
-	model, err := api.describer.DescribeModel(ctx, api.model)
+	model, err := api.client.DescribeModel(ctx, api.model)
 	if err != nil {
 		return embeddingsRun{}, err
 	}
@@ -235,10 +234,9 @@ func (o embedOptions) validateTruncation() error {
 }
 
 type embeddingAPI struct {
-	client    embedding.Client
-	describer embedding.ModelDescriber
-	model     string
-	dim       int
+	client *embedding.OllamaClient
+	model  string
+	dim    int
 }
 
 func embeddingAPIFromEnv() (embeddingAPI, error) {
@@ -253,7 +251,7 @@ func embeddingAPIFromEnv() (embeddingAPI, error) {
 	if err != nil {
 		return embeddingAPI{}, fmt.Errorf("embedding client for %s: %w", cfg.BaseURL, err)
 	}
-	return embeddingAPI{client: client, describer: client, model: cmp.Or(cfg.Model, embedding.DefaultModel), dim: cmp.Or(cfg.Dim, embedding.DefaultDim)}, nil
+	return embeddingAPI{client: client, model: cmp.Or(cfg.Model, embedding.DefaultModel), dim: cmp.Or(cfg.Dim, embedding.DefaultDim)}, nil
 }
 
 func huggingFaceModelOf(model, flagValue string) (string, error) {
@@ -377,7 +375,7 @@ func writeEmbeddings(ctx context.Context, path string, run embeddingsRun) error 
 			return err
 		}
 		rows := make([]ingest.EmbeddingRow, 0, len(chunk))
-		// One request per batch, so the count moves as each one returns rather than once per chunk.
+		// Each EmbedDocuments call is one request of --batch-size articles.
 		for batch := range slices.Chunk(chunk, run.opts.BatchSize) {
 			vecs, err := run.embedder.EmbedDocuments(ctx, batch)
 			if err != nil {

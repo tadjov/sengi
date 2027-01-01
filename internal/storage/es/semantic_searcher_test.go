@@ -31,7 +31,7 @@ func newSemanticTestEnv(t *testing.T, queryVec []float32) (ClientConfig, *Semant
 	container := testcontainer.NewESContainer(context.Background(), t)
 	cfg := ClientConfig{Addresses: []string{container.Address}, IndexName: "articles_semantic_test"}
 
-	qEmbedder := embedding.NewEmbedder(staticEmbedder{vec: queryVec})
+	qEmbedder := embedding.NewEmbedder(staticEmbedder{vec: queryVec}, embedding.Options{})
 	return cfg, NewSemanticSearcher(newTestClient(t, cfg), qEmbedder, qEmbedder.Model())
 }
 

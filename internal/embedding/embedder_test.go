@@ -49,7 +49,7 @@ func TestEmbedQuery_AsksOllamaForThePlainModelAndTagsTheVectorWithItsWidth(t *te
 	}
 	client, models := fakeOllama(t, native)
 
-	vec, err := NewEmbedder(client).EmbedQuery(context.Background(), "climate")
+	vec, err := NewEmbedder(client, Options{}).EmbedQuery(context.Background(), "climate")
 	if err != nil {
 		t.Fatalf("EmbedQuery: %v", err)
 	}
@@ -68,7 +68,7 @@ func TestEmbedQuery_AsksOllamaForThePlainModelAndTagsTheVectorWithItsWidth(t *te
 func TestEmbedQuery_SlicesToTheConfiguredWidthAndRenormalises(t *testing.T) {
 	client, _ := fakeOllama(t, []float32{3, 4, 12})
 
-	vec, err := NewEmbedder(client, WithDim(2)).EmbedQuery(context.Background(), "climate")
+	vec, err := NewEmbedder(client, Options{Dim: 2}).EmbedQuery(context.Background(), "climate")
 	if err != nil {
 		t.Fatalf("EmbedQuery: %v", err)
 	}
@@ -96,7 +96,7 @@ func TestEmbedQuery_RefusesAVectorItCannotGiveTheDeclaredWidth(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			client, _ := fakeOllama(t, tt.vector)
 
-			vec, err := NewEmbedder(client, WithDim(4)).EmbedQuery(context.Background(), "climate")
+			vec, err := NewEmbedder(client, Options{Dim: 4}).EmbedQuery(context.Background(), "climate")
 
 			if err == nil {
 				t.Errorf("EmbedQuery returned %v, want an error", vec)
@@ -155,7 +155,7 @@ func oneHot(width, position int) []float32 {
 	return v
 }
 
-func TestEmbedDocuments_ReturnsEachArticlesVectorInOrderAcrossBatches(t *testing.T) {
+func TestEmbedDocuments_ReturnsEachArticlesVectorInOrder(t *testing.T) {
 	articles := storyArticles(5)
 	vectorOf := map[string][]float32{
 		"Storm 0 hits Lead 0": oneHot(5, 0),
@@ -172,26 +172,21 @@ func TestEmbedDocuments_ReturnsEachArticlesVectorInOrderAcrossBatches(t *testing
 		return vectors
 	})
 
-	vecs, err := NewEmbedder(client, WithDim(5), WithBatchSize(2)).EmbedDocuments(context.Background(), articles)
+	vecs, err := NewEmbedder(client, Options{Dim: 5}).EmbedDocuments(context.Background(), articles)
 	if err != nil {
 		t.Fatalf("EmbedDocuments: %v", err)
 	}
 
-	wantInputs := [][]string{
-		{"Storm 0 hits Lead 0", "Storm 1 hits Lead 1"},
-		{"Storm 2 hits Lead 2", "Storm 3 hits Lead 3"},
-		{"Storm 4 hits Lead 4"},
+	wantInputs := []string{"Storm 0 hits Lead 0", "Storm 1 hits Lead 1", "Storm 2 hits Lead 2", "Storm 3 hits Lead 3", "Storm 4 hits Lead 4"}
+	if len(*requests) != 1 {
+		t.Fatalf("sent %d requests, want the articles in one: %+v", len(*requests), *requests)
 	}
-	if len(*requests) != len(wantInputs) {
-		t.Fatalf("sent %d requests, want %d: %+v", len(*requests), len(wantInputs), *requests)
+	request := (*requests)[0]
+	if !slices.Equal(request.Input, wantInputs) {
+		t.Errorf("request embedded %q, want %q", request.Input, wantInputs)
 	}
-	for i, request := range *requests {
-		if !slices.Equal(request.Input, wantInputs[i]) {
-			t.Errorf("request %d embedded %q, want %q", i, request.Input, wantInputs[i])
-		}
-		if request.Model != "qwen3-embedding:0.6b" {
-			t.Errorf("request %d asked for %q, want the plain model name", i, request.Model)
-		}
+	if request.Model != "qwen3-embedding:0.6b" {
+		t.Errorf("request asked for %q, want the plain model name", request.Model)
 	}
 	if len(vecs) != len(articles) {
 		t.Fatalf("got %d vectors for %d articles", len(vecs), len(articles))
@@ -212,7 +207,7 @@ func TestEmbedDocuments_SlicesNormalisesAndTagsEveryVector(t *testing.T) {
 		return [][]float32{{3, 4, 12}}
 	})
 
-	vecs, err := NewEmbedder(client, WithDim(2)).EmbedDocuments(context.Background(), articles)
+	vecs, err := NewEmbedder(client, Options{Dim: 2}).EmbedDocuments(context.Background(), articles)
 	if err != nil {
 		t.Fatalf("EmbedDocuments: %v", err)
 	}
@@ -244,7 +239,7 @@ func TestEmbedDocuments_RefusesAnArticleWithoutALeadBeforeAnyRequest(t *testing.
 		return vectors
 	})
 
-	_, err := NewEmbedder(client, WithDim(4), WithBatchSize(2)).EmbedDocuments(context.Background(), articles)
+	_, err := NewEmbedder(client, Options{Dim: 4}).EmbedDocuments(context.Background(), articles)
 
 	if err == nil || !strings.Contains(err.Error(), articles[4].ID.String()) {
 		t.Errorf("error = %v, want one naming article %s", err, articles[4].ID)
@@ -264,38 +259,21 @@ func TestEmbedDocuments_RefusesABatchAnsweredWithAnotherNumberOfVectors(t *testi
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			articles := storyArticles(5)
+			articles := storyArticles(2)
 			client, _ := fakeOllamaBatch(t, func(inputs []string) [][]float32 {
-				n := len(inputs)
-				if inputs[0] == "Storm 2 hits Lead 2" {
-					n = tt.vectors
-				}
-				vectors := make([][]float32, n)
+				vectors := make([][]float32, tt.vectors)
 				for i := range vectors {
 					vectors[i] = oneHot(4, 0)
 				}
 				return vectors
 			})
 
-			vecs, err := NewEmbedder(client, WithDim(4), WithBatchSize(2)).EmbedDocuments(context.Background(), articles)
+			vecs, err := NewEmbedder(client, Options{Dim: 4}).EmbedDocuments(context.Background(), articles)
 
-			if err == nil || !strings.Contains(err.Error(), articles[2].ID.String()) {
-				t.Errorf("EmbedDocuments = %d vectors, error %v; want an error naming the batch's first article %s", len(vecs), err, articles[2].ID)
+			if err == nil || !strings.Contains(err.Error(), articles[0].ID.String()) {
+				t.Errorf("EmbedDocuments = %d vectors, error %v; want an error naming the batch's first article %s", len(vecs), err, articles[0].ID)
 			}
 		})
-	}
-}
-
-func TestEmbedDocuments_RefusesABatchSizeBelowOne(t *testing.T) {
-	client, requests := fakeOllamaBatch(t, func(inputs []string) [][]float32 { return nil })
-
-	_, err := NewEmbedder(client, WithBatchSize(0)).EmbedDocuments(context.Background(), storyArticles(1))
-
-	if err == nil {
-		t.Error("EmbedDocuments accepted a batch size of 0")
-	}
-	if len(*requests) != 0 {
-		t.Errorf("sent %d requests, want none", len(*requests))
 	}
 }
 

@@ -86,7 +86,7 @@ func openElasticsearchBackend(ctx context.Context, cfg *NewsSearchConfig) (*sear
 	return backend, nil
 }
 
-// openQueryEmbedder returns nil when embeddings are disabled, else an embedder for the model the corpus was loaded with.
+// openQueryEmbedder returns nil when embeddings are disabled, else an embedder for the model and width the corpus was loaded with.
 func openQueryEmbedder(ctx context.Context, cfg embedding.Config, readLoad func(context.Context) (*storage.LoadRecord, error)) (*embedding.Embedder, error) {
 	if !cfg.Enabled {
 		return nil, nil
@@ -102,7 +102,7 @@ func openQueryEmbedder(ctx context.Context, cfg embedding.Config, readLoad func(
 	if err != nil {
 		return nil, fmt.Errorf("create embedding client: %w", err)
 	}
-	embedder := newQueryEmbedder(client, cfg)
+	embedder := embedding.NewEmbedder(client, embedding.Options{Model: cfg.Model, Dim: cfg.Dim})
 	slog.Info("Embedding queries", "model", embedder.Model())
 	return embedder, nil
 }

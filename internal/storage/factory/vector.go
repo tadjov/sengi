@@ -34,14 +34,7 @@ func NewVectorStore(ctx context.Context, cfg VectorStoreConfig) (storage.VectorS
 	if cfg.EmbeddingClient == nil {
 		return nil, fmt.Errorf("vector store: embedding client is required for query embedding")
 	}
-	var opts []embedding.EmbedderOption
-	if cfg.Model != "" {
-		opts = append(opts, embedding.WithModel(cfg.Model))
-	}
-	if cfg.Dim != 0 {
-		opts = append(opts, embedding.WithDim(cfg.Dim))
-	}
-	embedder := embedding.NewEmbedder(cfg.EmbeddingClient, opts...)
+	embedder := embedding.NewEmbedder(cfg.EmbeddingClient, embedding.Options{Model: cfg.Model, Dim: cfg.Dim})
 
 	if cfg.PgConnStr == "" {
 		return es.NewVectorStore(*cfg.Es, embedder, embedder.Model())
