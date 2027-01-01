@@ -1,0 +1,17 @@
+{
+  "package": "cc-news-canonical v1",
+  "articles": "articles.parquet",
+  "articles_hash": "sha256:671b29fdc8aa0f76fc20f858d1c6e3e321c94dac46ced44f66263c37e3176567",
+  "articles_rows": 666245,
+  "seed": 20261008,
+  "sample_a_rows": 10000,
+  "sample_a_row_id_sha256": "737caa5fd461da3c61b08060c09fc7161b7bd373b826c6c1612e1dbf5b29dc6e",
+  "fields": [
+    "title",
+    "description",
+    "content"
+  ],
+  "tokenizer": "PG 18.7 to_tsvector('simple'), lowercase ASCII-alphabetic lexemes",
+  "words": 86481,
+  "df_total": 2088360
+}
