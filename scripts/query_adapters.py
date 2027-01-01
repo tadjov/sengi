@@ -400,12 +400,17 @@ _PDB_ORDER = "ORDER BY pdb.score(id) DESC, id"
 
 
 def _pdb_fields(
-    operator: str, placeholder: str, fields: Mapping[str, int], cast: str = ""
+    operator: str,
+    placeholder: str,
+    fields: Mapping[str, int],
+    cast: str = "",
+    twins: bool = False,
 ) -> str:
     """The parameter matched in each field with ParadeDB's operator, a field's boost
     cast onto it as its Relevance Tuning docs show. Every use is cast from text: a
     parameter takes the type of its first cast, and pdb.boost read back as text no
-    longer holds the words."""
+    longer holds the words. With twins, each field's unstemmed twin is searched in its
+    place, named by its alias (Tokenizers, Multiple Tokenizers Per Field)."""
     clauses = []
     for name, boost in fields.items():
         typed = (
@@ -414,7 +419,8 @@ def _pdb_fields(
             + cast
             + (f"::pdb.boost({boost})" if boost != 1 else "")
         )
-        clauses.append(f"{name} {operator} {typed}")
+        searched = f"{name}::pdb.alias('{name}_plain')" if twins else name
+        clauses.append(f"{searched} {operator} {typed}")
     return " OR ".join(clauses)
 
 
@@ -475,9 +481,11 @@ class ParadeDBCondition:
 class ParadeDB:
     """ParadeDB's blocks. A query whose words must each match in any field is one
     conjunct per word, so the words are read through ParadeDB's own tokenizer: a word
-    it drops, a stopword, would otherwise leave a conjunct nothing matches."""
+    it drops, a stopword, would otherwise leave a conjunct nothing matches. The
+    unstemmed twins read a word through their own tokenizer, plain_tokens."""
 
     tokens: Tokenizer
+    plain_tokens: Tokenizer | None = None
 
     def block(self, query: SearchQuery) -> Block:
         behaviour = query.behaviour
@@ -523,6 +531,31 @@ class ParadeDB:
             sql, {f"word_{i + 1}": word for i, word in enumerate(words)}
         )
 
+    def fuzzy_plain_block(self, query: SearchQuery) -> InlineBlock:
+        """Every word matched fuzzily in any unstemmed twin. The twin keeps the word
+        as typed, so the budget comes from that, not from its stem."""
+        behaviour = query.behaviour
+        _require_fuzzy_all_words(query)
+        if self.plain_tokens is None:
+            raise ValueError("the unstemmed twins need their own tokenizer")
+        words = [word for word in query.words if self.plain_tokens(word)]
+        per_word = [
+            _pdb_fields(
+                "&&&",
+                f"${i + 1}",
+                behaviour.fields,
+                cast=f"::pdb.fuzzy({edits(self.plain_tokens(word)[0])}, f, t)",
+                twins=True,
+            )
+            for i, word in enumerate(words)
+        ]
+        return self._inline(
+            ParadeDBCondition(
+                "(" + ")\n  AND (".join(per_word) + ")",
+                {f"word_{i + 1}": word for i, word in enumerate(words)},
+            )
+        )
+
     def _word(self, word: str, placeholder: str, behaviour: Behaviour) -> str:
         if not behaviour.fuzziness:
             return _pdb_fields("&&&", placeholder, behaviour.fields)
@@ -564,22 +597,30 @@ class ParadeDB:
         )
 
 
+PDB_STEMMED_TOKENIZER = "pdb.simple('stemmer=english', 'stopwords_language=english')"
+PDB_PLAIN_TOKENIZER = "pdb.simple('stopwords_language=english')"
+
+
 @dataclass(slots=True)
 class ParadeDBTokens:
-    """ParadeDB's tokens of each query word, kept in a file so a suite regenerates
-    without the engine; a word not in it is read from the live pg-parade-news."""
+    """One ParadeDB tokenizer's tokens of each query word, kept in a file so a suite
+    regenerates without the engine; a word not in it is read from the live
+    pg-parade-news."""
 
     path: Path
+    tokenizer: str = PDB_STEMMED_TOKENIZER
     known: dict[str, list[str]] = field(default_factory=dict)
 
     @classmethod
-    def load(cls, path: Path) -> "ParadeDBTokens":
+    def load(
+        cls, path: Path, tokenizer: str = PDB_STEMMED_TOKENIZER
+    ) -> "ParadeDBTokens":
         known = json.loads(path.read_text()) if path.exists() else {}
-        return cls(path, known)
+        return cls(path, tokenizer, known)
 
     def __call__(self, word: str) -> list[str]:
         if word not in self.known:
-            self.known[word] = _paradedb_tokens(word)
+            self.known[word] = _paradedb_tokens(word, self.tokenizer)
         return self.known[word]
 
     def save(self) -> None:
@@ -588,7 +629,7 @@ class ParadeDBTokens:
         )
 
 
-def _paradedb_tokens(text: str) -> list[str]:
+def _paradedb_tokens(text: str, tokenizer: str) -> list[str]:
     out = subprocess.run(
         [
             "docker",
@@ -604,7 +645,7 @@ def _paradedb_tokens(text: str) -> list[str]:
             "-v",
             f"text={text}",
         ],
-        input="SELECT array_to_json(:'text'::pdb.simple('stemmer=english', 'stopwords_language=english')::text[]);",
+        input=f"SELECT array_to_json(:'text'::{tokenizer}::text[]);",
         capture_output=True,
         text=True,
         check=True,
@@ -615,8 +656,11 @@ def _paradedb_tokens(text: str) -> list[str]:
 _ES_PAGE = f'"size": {LIMIT}, "sort": ["_score", {{"id": "asc"}}], "_source": false, "track_total_hits": false'
 
 
-def _es_fields(fields: Mapping[str, int]) -> list[str]:
-    return [name if boost == 1 else f"{name}^{boost}" for name, boost in fields.items()]
+def _es_fields(fields: Mapping[str, int], subfield: str = "") -> list[str]:
+    return [
+        name + subfield + ("" if boost == 1 else f"^{boost}")
+        for name, boost in fields.items()
+    ]
 
 
 _ES_ARTICLE_FIELDS = json.dumps(_es_fields(ARTICLE_FIELDS))
@@ -686,6 +730,14 @@ def elasticsearch(query: SearchQuery) -> Block:
     return TemplateBlock(ES_ALL_WORDS if all_words else ES_ANY_WORD, terms)
 
 
+def elasticsearch_fuzzy_plain(query: SearchQuery) -> InlineBlock:
+    """Every word matched fuzzily in any unstemmed twin, the plain multi-field of each
+    field. Elasticsearch takes the AUTO budget from the term the searched field's
+    analyser produces, here the word as typed."""
+    _require_fuzzy_all_words(query)
+    return InlineBlock(_es_body(_es_fuzzy_all_words(query, subfield=".plain")))
+
+
 def _es_body(query: dict) -> str:
     return json.dumps(
         {
@@ -717,7 +769,7 @@ def _es_boolean(boolean: Boolean) -> dict:
     return query
 
 
-def _es_fuzzy_all_words(query: SearchQuery) -> dict:
+def _es_fuzzy_all_words(query: SearchQuery, subfield: str = "") -> dict:
     """One fuzzy multi_match per word, all required: neither combined_fields nor
     cross_fields takes fuzziness, and multi_match's own operator and wants every word
     in one field. A word the analyser drops matches everything (zero_terms_query all)
@@ -727,7 +779,7 @@ def _es_fuzzy_all_words(query: SearchQuery) -> dict:
         {
             "multi_match": {
                 "query": word,
-                "fields": _es_fields(query.behaviour.fields),
+                "fields": _es_fields(query.behaviour.fields, subfield),
                 "fuzziness": "AUTO",
                 "max_expansions": 50,
                 "fuzzy_transpositions": True,
@@ -973,6 +1025,16 @@ def _require_article_fields(behaviour: Behaviour) -> None:
         raise ValueError(
             f"fields {dict(behaviour.fields)}: the templates search the title alone or every field at title 3, description 2, content 1"
         )
+
+
+def _require_fuzzy_all_words(query: SearchQuery) -> None:
+    behaviour = query.behaviour
+    if behaviour.match != "all" or not behaviour.fuzziness:
+        raise ValueError(
+            f"{query.text!r}: the unstemmed twins serve fuzzy queries that require every word"
+        )
+    _require_auto_fuzziness(behaviour)
+    _require_article_fields(behaviour)
 
 
 def _require_auto_fuzziness(behaviour: Behaviour) -> None:

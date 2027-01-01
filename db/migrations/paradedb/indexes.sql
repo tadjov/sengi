@@ -3,6 +3,9 @@ CREATE INDEX idx_articles_search ON articles USING bm25 (
     (title::pdb.simple('stemmer=english', 'stopwords_language=english')),
     (description::pdb.simple('stemmer=english', 'stopwords_language=english')),
     (content::pdb.simple('stemmer=english', 'stopwords_language=english')),
+    (title::pdb.simple('stopwords_language=english', 'alias=title_plain')),
+    (description::pdb.simple('stopwords_language=english', 'alias=description_plain')),
+    (content::pdb.simple('stopwords_language=english', 'alias=content_plain')),
     published_at,
     (publisher_domain::pdb.literal)
 ) WITH (key_field = 'id', target_segment_count = 1, mutable_segment_rows = 1000);

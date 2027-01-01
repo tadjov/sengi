@@ -42,13 +42,15 @@ var conformanceCorpus = []conformanceArticle{
 	{name: "a word between the words", title: "Travel plans face a ban", content: "Officials explained the rules."},
 	{name: "court, a swap from cuort", title: "Supreme Court nominee confirmed", content: "The vote was close."},
 	{name: "count, two edits from cuort", title: "Supreme count of nominee votes", content: "Clerks tallied ballots."},
+	{name: "chemical weapons, whose stems chemcial wepons cannot reach", title: "Chemical weapons attack in Syria", content: "Inspectors arrived."},
 }
 
 // The cc-news suites' templates, run on each engine over a fixture corpus, for
 // what match counts cannot isolate: a word may match in any field, a
 // single-field query searches only that field, a phrase is its words adjacent
 // and in order, and a fuzzy word reaches a word one swap away within its
-// budget but not one two edits away.
+// budget but not one two edits away, and a typo that changes the stem is found
+// on the unstemmed twins and missed on the stemmed fields.
 func TestCommittedSuitesHonourTheirDeclaredBehaviour(t *testing.T) {
 	ctx := context.Background()
 	executors := conformanceEngines(ctx, t)
@@ -81,6 +83,16 @@ func TestCommittedSuitesHonourTheirDeclaredBehaviour(t *testing.T) {
 			engines: []string{"pg-fuzzy", "tiger-fuzzy", "paradedb-fuzzy", "es-fuzzy"},
 			matches: []string{"court, a swap from cuort"},
 			misses:  []string{"count, two edits from cuort"},
+		},
+		{
+			track: "fuzzy", queryID: "hard-chemical-weapons",
+			engines: []string{"paradedb-fuzzy-plain", "es-fuzzy-plain"},
+			matches: []string{"chemical weapons, whose stems chemcial wepons cannot reach"},
+		},
+		{
+			track: "fuzzy", queryID: "hard-chemical-weapons",
+			engines: []string{"paradedb-fuzzy", "es-fuzzy"},
+			misses:  []string{"chemical weapons, whose stems chemcial wepons cannot reach"},
 		},
 	}
 	ranked := map[string]map[string]map[string][]uuid.UUID{}
@@ -128,14 +140,16 @@ func conformanceEngines(ctx context.Context, t *testing.T) map[string]engine.Exe
 
 	elasticsearch := engine.NewEsExecutor("elasticsearch", container.Address, conformanceIndex)
 	return map[string]engine.Executor{
-		"pg-gin":         engine.NewPgExecutor("pg-gin", pools[storage.PostgresNative]),
-		"pg-fuzzy":       engine.NewPgExecutor("pg-fuzzy", pools[storage.PostgresNative]),
-		"paradedb":       engine.NewPgExecutor("paradedb", pools[storage.ParadeDB]),
-		"paradedb-fuzzy": engine.NewPgExecutor("paradedb-fuzzy", pools[storage.ParadeDB]),
-		"tiger":          engine.NewPgExecutor("tiger", pools[storage.Tiger]),
-		"tiger-fuzzy":    engine.NewPgExecutor("tiger-fuzzy", pools[storage.Tiger]),
-		"elasticsearch":  elasticsearch,
-		"es-fuzzy":       elasticsearch,
+		"pg-gin":               engine.NewPgExecutor("pg-gin", pools[storage.PostgresNative]),
+		"pg-fuzzy":             engine.NewPgExecutor("pg-fuzzy", pools[storage.PostgresNative]),
+		"paradedb":             engine.NewPgExecutor("paradedb", pools[storage.ParadeDB]),
+		"paradedb-fuzzy":       engine.NewPgExecutor("paradedb-fuzzy", pools[storage.ParadeDB]),
+		"paradedb-fuzzy-plain": engine.NewPgExecutor("paradedb-fuzzy-plain", pools[storage.ParadeDB]),
+		"tiger":                engine.NewPgExecutor("tiger", pools[storage.Tiger]),
+		"tiger-fuzzy":          engine.NewPgExecutor("tiger-fuzzy", pools[storage.Tiger]),
+		"elasticsearch":        elasticsearch,
+		"es-fuzzy":             elasticsearch,
+		"es-fuzzy-plain":       elasticsearch,
 	}
 }
 
@@ -180,14 +194,16 @@ func runTrackSuite(ctx context.Context, t *testing.T, track string, executors ma
 
 var trackEngines = map[string][]string{
 	"fts":   {"pg-gin", "paradedb", "tiger", "elasticsearch"},
-	"fuzzy": {"pg-fuzzy", "tiger-fuzzy", "paradedb-fuzzy", "es-fuzzy"},
+	"fuzzy": {"pg-fuzzy", "tiger-fuzzy", "paradedb-fuzzy", "paradedb-fuzzy-plain", "es-fuzzy", "es-fuzzy-plain"},
 }
 
 var engineTypes = map[string]spec.EngineType{
 	"pg-gin": spec.EnginePostgres, "pg-fuzzy": spec.EnginePostgres,
 	"paradedb": spec.EnginePostgres, "paradedb-fuzzy": spec.EnginePostgres,
 	"tiger": spec.EnginePostgres, "tiger-fuzzy": spec.EnginePostgres,
-	"elasticsearch": spec.EngineElasticsearch, "es-fuzzy": spec.EngineElasticsearch,
+	"paradedb-fuzzy-plain": spec.EnginePostgres,
+	"elasticsearch":        spec.EngineElasticsearch, "es-fuzzy": spec.EngineElasticsearch,
+	"es-fuzzy-plain": spec.EngineElasticsearch,
 }
 
 func conformanceID(name string) uuid.UUID {

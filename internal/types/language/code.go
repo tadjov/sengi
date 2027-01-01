@@ -13,14 +13,18 @@ type Analysis struct {
 	ParadeTokenizer       string
 	TigerTextConfig       string
 	ElasticsearchAnalyzer string
+	// ElasticsearchPlainAnalyzer is ElasticsearchAnalyzer without its stemmer,
+	// for the unstemmed twin of each searched field.
+	ElasticsearchPlainAnalyzer string
 }
 
 var analyses = map[Code]Analysis{
 	English: {
-		PostgresConfig:        "english",
-		ParadeTokenizer:       "pdb.simple('stemmer=english', 'stopwords_language=english')",
-		TigerTextConfig:       "english",
-		ElasticsearchAnalyzer: "english_analyzer",
+		PostgresConfig:             "english",
+		ParadeTokenizer:            "pdb.simple('stemmer=english', 'stopwords_language=english')",
+		TigerTextConfig:            "english",
+		ElasticsearchAnalyzer:      "english_analyzer",
+		ElasticsearchPlainAnalyzer: "english_plain_analyzer",
 	},
 }
 
