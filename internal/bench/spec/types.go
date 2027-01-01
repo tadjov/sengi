@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tadjov/sengi/internal/bench/origin"
 	"gopkg.in/yaml.v3"
 )
 
@@ -75,9 +76,11 @@ type Judging struct {
 }
 
 type Job struct {
-	Name    string   `yaml:"name"`
-	Suite   string   `yaml:"suite"`
-	Engines []string `yaml:"engines"`
+	Name  string `yaml:"name"`
+	Suite string `yaml:"suite"`
+	// Origin keeps only the suite's queries of that origin; empty runs every query.
+	Origin  origin.Origin `yaml:"origin,omitempty"`
+	Engines []string      `yaml:"engines"`
 }
 
 // EngineType is the kind of system an engine runs queries against.

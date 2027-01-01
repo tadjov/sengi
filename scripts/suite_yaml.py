@@ -5,9 +5,12 @@ import textwrap
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from query_adapters import Behaviour, Block, Param, Template, TemplateBlock
+
+type Origin = Literal["editorial", "orcas"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +22,7 @@ class SuiteQuery:
     behaviour: Behaviour
     engines: Sequence[tuple[str, Block]]
     narrative: str = ""
+    origin: Origin = "editorial"
 
 
 def load_narratives(path: Path) -> dict[str, str]:
@@ -76,6 +80,7 @@ def _query(query: SuiteQuery) -> str:
         f"    text: {json.dumps(query.text)}",
         f"    description: {json.dumps(query.description)}",
         f"    category: {query.category}",
+        *_origin(query),
         *_narrative(query),
         f"    behaviour: {query.behaviour.as_yaml()}",
         "    engines:",
@@ -83,6 +88,11 @@ def _query(query: SuiteQuery) -> str:
     for name, block in query.engines:
         lines += _block(name, block)
     return "\n".join(lines)
+
+
+def _origin(query: SuiteQuery) -> list[str]:
+    """Editorial is what a suite query without an origin loads as, so it is not written."""
+    return [] if query.origin == "editorial" else [f"    origin: {query.origin}"]
 
 
 def _narrative(query: SuiteQuery) -> list[str]:
