@@ -20,8 +20,10 @@ import (
 )
 
 type validateFlags struct {
-	specPath string
-	failFast bool
+	specPath     string
+	failFast     bool
+	matchCounts  bool
+	countTimeout time.Duration
 }
 
 func newValidateCmd() *cobra.Command {
@@ -40,9 +42,15 @@ func newValidateCmd() *cobra.Command {
     inline Query DSL bodies
   - api descriptors parse as {method, path, body?, params?}
 
+With --match-counts it then counts every document each job engine's
+statement matches, its LIMIT lifted, and prints a table per job: query,
+behaviour, count per engine and whether they are equal. Engines that rank
+the whole corpus (vector, fusion) are not counted.
+
 Returns non-zero exit if any query fails — wire it into CI.`,
 		Example: `  bench validate tracks/cc-news/fts
-  bench validate tracks/cc-news/fts --fail-fast`,
+  bench validate tracks/cc-news/fts --fail-fast
+  bench validate tracks/cc-news/fts --match-counts`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return executeValidate(cmd, f, args)
@@ -50,6 +58,8 @@ Returns non-zero exit if any query fails — wire it into CI.`,
 	}
 	cmd.Flags().StringVar(&f.specPath, "spec", "", "Override spec.yaml path")
 	cmd.Flags().BoolVar(&f.failFast, "fail-fast", false, "Stop at first failure")
+	cmd.Flags().BoolVar(&f.matchCounts, "match-counts", false, "After validating, count each engine's matches per query")
+	cmd.Flags().DurationVar(&f.countTimeout, "count-timeout", 0, "Deadline of one match count (default the spec's query timeout)")
 	return cmd
 }
 
@@ -171,6 +181,20 @@ func validateTrack(cmd *cobra.Command, f validateFlags, tr *trackctx.Track) erro
 	}
 	fmt.Fprintf(cmd.OutOrStdout(), "Total: %d checks  %s\n",
 		len(rows), cli.Success.Sprint("all passed"))
+	if !f.matchCounts {
+		return nil
+	}
+	countTimeout := f.countTimeout
+	if countTimeout == 0 {
+		countTimeout = bs.Runs.QueryTimeout
+	}
+	tables, err := countMatches(cmd.Context(), matchCountInput{
+		spec: bs, suites: suites, executors: executors, bindings: bindings, dialects: dialects, timeout: countTimeout,
+	})
+	if err != nil {
+		return err
+	}
+	printMatchCounts(cmd.OutOrStdout(), tables)
 	return nil
 }
 

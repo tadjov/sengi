@@ -154,12 +154,35 @@ jobs:
 `), 0o644))
 }
 
+// fixtureNarrative is the narrative of a fixture suite's queries.
+const fixtureNarrative = "Grade 3: the article is mainly about climate change. Grade 0: weather forecasts."
+
+type suiteQuery struct {
+	id        string
+	narrative string
+}
+
+// writeSuite writes a suite that loads; a query given no narrative has no narrative key.
+func writeSuite(t *testing.T, track string, queries ...suiteQuery) {
+	t.Helper()
+	var b strings.Builder
+	b.WriteString("schema_version: 1\nid: fixture\nqueries:\n")
+	for _, q := range queries {
+		fmt.Fprintf(&b, "  - id: %s\n", q.id)
+		if q.narrative != "" {
+			fmt.Fprintf(&b, "    narrative: %q\n", q.narrative)
+		}
+		b.WriteString("    engines:\n      e: \"{}\"\n")
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(track, "suite.yaml"), []byte(b.String()), 0o644))
+}
+
 func newJudgeFixture(t *testing.T, queryText string, titles ...string) *judgeFixture {
 	t.Helper()
 	track := t.TempDir()
 	require.NoError(t, os.MkdirAll(filepath.Join(track, "trec"), 0o755))
 	writeJudgingSpec(t, track, fixtureContentRunes)
-	require.NoError(t, os.WriteFile(filepath.Join(track, "suite.yaml"), []byte("schema_version: 1\nid: judge\n"), 0o644))
+	writeSuite(t, track, suiteQuery{id: "q1", narrative: fixtureNarrative})
 
 	fx := &judgeFixture{track: track, articles: articleStore{}}
 	entry := pool.PoolEntry{QueryID: "q1", QueryText: queryText}
@@ -822,8 +845,13 @@ type jevAPI struct {
 }
 
 type jevAsked struct {
-	Model string `json:"model"`
-	State string `json:"state"`
+	Model     string `json:"model"`
+	State     string `json:"state"`
+	Questions struct {
+		Grade struct {
+			Instructions string `json:"instructions"`
+		} `json:"grade"`
+	} `json:"questions"`
 }
 
 func newJevAPI(t *testing.T) *jevAPI {
@@ -1019,4 +1047,113 @@ func TestJudge_ResumeRefusesAFileGradedAtAnotherContentCut(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), fmt.Sprintf("content_runes: was %d, now %d", fixtureContentRunes, 2*fixtureContentRunes))
 	assert.Len(t, api.requests(), askedBefore)
+}
+
+func TestJudge_LLMAndJevRefuseASuiteWithAQueryWithoutANarrative(t *testing.T) {
+	t.Setenv("TYPESAFE_API_KEY", "ts-cli-test-key")
+	if runtime.GOOS == "windows" {
+		t.Skip("fake binary is a POSIX shell script")
+	}
+	api := newJevAPI(t)
+	cli := gradingClaudeCLI(t)
+	judges := []struct {
+		set  string
+		args []string
+	}{
+		{set: "claude-cli", args: []string{"--strategy", "llm", "--provider", "claude-cli", "--cli-binary", cli, "--model", "claude-haiku-5-5"}},
+		{set: "jev", args: []string{"--strategy", "jev", "--api-base", api.URL}},
+	}
+	for _, judge := range judges {
+		t.Run(judge.set, func(t *testing.T) {
+			fx := newJudgeFixture(t, "climate change", "climate change summit")
+			writeSuite(t, fx.track,
+				suiteQuery{id: "q1", narrative: fixtureNarrative},
+				suiteQuery{id: "q-unnarrated"})
+
+			err := fx.judge(t, judge.args...)
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "q-unnarrated")
+			assert.Contains(t, err.Error(), "narrative")
+			assert.NoFileExists(t, filepath.Join(fx.track, "trec", "annotations."+judge.set+".yaml"))
+		})
+	}
+	assert.NoFileExists(t, filepath.Join(filepath.Dir(cli), "args"), "the model was never asked")
+	assert.Empty(t, api.requests())
+}
+
+func TestJudge_JudgesWithoutAPromptGradeASuiteWithoutNarratives(t *testing.T) {
+	for _, strategy := range []string{"keyword", "bm25"} {
+		t.Run(strategy, func(t *testing.T) {
+			fx := newJudgeFixture(t, "climate change", "climate change summit")
+			writeSuite(t, fx.track, suiteQuery{id: "q1"})
+
+			require.NoError(t, fx.judge(t, "--strategy", strategy))
+		})
+	}
+}
+
+func TestJudge_JevAsksWithTheSuiteQuerysNarrative(t *testing.T) {
+	t.Setenv("TYPESAFE_API_KEY", "ts-cli-test-key")
+	api := newJevAPI(t)
+	fx := newJudgeFixture(t, "climate change", "climate change summit")
+
+	require.NoError(t, fx.judge(t, "--strategy", "jev", "--api-base", api.URL))
+
+	require.Len(t, api.requests(), 1)
+	assert.Contains(t, api.requests()[0].Questions.Grade.Instructions, "Query: climate change\nNarrative: "+fixtureNarrative+"\n")
+}
+
+// Grades from before the narratives reached the request answered another
+// question, so a resume must not mix them with the new ones.
+func TestJudge_ResumeRefusesAFileGradedWithoutNarratives(t *testing.T) {
+	t.Setenv("TYPESAFE_API_KEY", "ts-cli-test-key")
+	if runtime.GOOS == "windows" {
+		t.Skip("fake binary is a POSIX shell script")
+	}
+	api := newJevAPI(t)
+	cli := gradingClaudeCLI(t)
+	cliArgs := filepath.Join(filepath.Dir(cli), "args")
+	judges := []struct {
+		set     string
+		args    []string
+		version func(*meta.Judge) *string
+		now     string
+		before  string
+	}{
+		{
+			set:     "claude-cli",
+			args:    []string{"--strategy", "llm", "--provider", "claude-cli", "--cli-binary", cli, "--model", "claude-haiku-5-5"},
+			version: func(j *meta.Judge) *string { return &j.PromptVersion },
+			now:     "v4",
+			before:  "v3",
+		},
+		{
+			set:     "jev",
+			args:    []string{"--strategy", "jev", "--api-base", api.URL},
+			version: func(j *meta.Judge) *string { return &j.RubricVersion },
+			now:     "v2",
+			before:  "v1",
+		},
+	}
+	for _, judge := range judges {
+		t.Run(judge.set, func(t *testing.T) {
+			fx := newJudgeFixture(t, "climate change", "climate change summit", "climate report")
+			require.NoError(t, fx.judge(t, judge.args...))
+			graded := fx.annotations(t, judge.set)
+			require.Equal(t, judge.now, *judge.version(graded.Meta.Judge))
+			*judge.version(graded.Meta.Judge) = judge.before
+			graded.Queries[0].Docs[1].Grade = judgment.GradeUnjudged
+			require.NoError(t, judgment.WriteFile(graded, filepath.Join(fx.track, "trec", "annotations."+judge.set+".yaml")))
+			require.NoError(t, os.RemoveAll(cliArgs))
+			askedBefore := len(api.requests())
+
+			err := fx.judge(t, append(judge.args, "--resume")...)
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), fmt.Sprintf("was %q, now %q", judge.before, judge.now))
+			assert.NoFileExists(t, cliArgs, "the model was never asked")
+			assert.Len(t, api.requests(), askedBefore)
+		})
+	}
 }

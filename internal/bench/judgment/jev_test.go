@@ -70,14 +70,18 @@ func TestJev_DescribeNamesTheReleaseTheRubricAndTheEndpoint(t *testing.T) {
 	assert.Zero(t, got.MaxOutputTokens)
 }
 
+// A grade depends on every byte of the question, so changing one means a new
+// jevRubricVersion and new instructions here.
 func TestJev_AsksAboutTheArticleTheLLMJudgeSees(t *testing.T) {
+	require.Equal(t, "v2", jevRubricVersion)
 	doc := GradingDoc{
 		ID:          uuid.New(),
 		Title:       "Sava floods reach Belgrade",
 		Description: "The river broke its banks overnight.",
 		Content:     strings.Repeat("Ž", 2*testContentRunes),
 	}
-	const guidance = "Grade what the article is about, not whether the query words appear. A passing mention is the marginal level at most. When in doubt between two levels, pick the lower one."
+	const narrative = "Grade 3: the article is mainly about rivers flooding towns. Grade 0: floods of refugees or of orders."
+	const guidance = "Grade the article against the narrative: what it is about, not whether the query words appear. A passing mention is the marginal level at most. When in doubt between two levels, pick the lower one."
 	tests := []struct {
 		name         string
 		query        GradingQuery
@@ -85,20 +89,20 @@ func TestJev_AsksAboutTheArticleTheLLMJudgeSees(t *testing.T) {
 	}{
 		{
 			name:         "keyword",
-			query:        GradingQuery{ID: "q1", Text: "floods"},
-			instructions: "Query: floods\n\n" + guidance,
+			query:        GradingQuery{ID: "q1", Text: "floods", Narrative: narrative},
+			instructions: "Query: floods\nNarrative: " + narrative + "\n\n" + guidance,
 		},
 		{
 			name:  "phrase",
-			query: GradingQuery{ID: "q1", Text: "Sava floods", Category: suite.CategoryPhrase},
+			query: GradingQuery{ID: "q1", Text: "Sava floods", Narrative: narrative, Category: suite.CategoryPhrase},
 			instructions: "This is a phrase query, and the article contains the phrase. Grade how well it answers the query.\n\n" +
-				"Query: Sava floods\n\n" + guidance,
+				"Query: Sava floods\nNarrative: " + narrative + "\n\n" + guidance,
 		},
 		{
 			name:  "boolean",
-			query: GradingQuery{ID: "q1", Text: "floods AND NOT drought", Category: suite.CategoryBoolean},
+			query: GradingQuery{ID: "q1", Text: "floods AND NOT drought", Narrative: narrative, Category: suite.CategoryBoolean},
 			instructions: "This is a boolean query, and the article satisfies the whole expression, negated terms included. Grade how well it answers the query.\n\n" +
-				"Query: floods AND NOT drought\n\n" + guidance,
+				"Query: floods AND NOT drought\nNarrative: " + narrative + "\n\n" + guidance,
 		},
 	}
 	for _, tt := range tests {

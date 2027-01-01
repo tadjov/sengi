@@ -49,6 +49,9 @@ type htmlReport struct {
 	SpecID         string
 	Sources        *htmlSources
 	Jobs           []htmlJob
+	// Comparisons has no rows when the spec declares none.
+	Comparisons     htmlTable
+	ComparisonsNote string
 }
 
 type htmlSources struct {
@@ -61,15 +64,18 @@ type htmlLegendItem struct {
 }
 
 type htmlJob struct {
-	Name         string
-	Metrics      htmlTable
-	Latency      htmlTable
-	ServerTime   htmlTable
-	Significance htmlTable
-	PerQuery     htmlTable
-	NDCGChart    template.HTML
-	LatencyChart template.HTML
-	EngineLegend []htmlLegendItem
+	Name             string
+	Metrics          htmlTable
+	Latency          htmlTable
+	ServerTime       htmlTable
+	Significance     htmlTable
+	SignificanceNote string
+	Sensitivity      string
+	Untested         string
+	PerQuery         htmlTable
+	NDCGChart        template.HTML
+	LatencyChart     template.HTML
+	EngineLegend     []htmlLegendItem
 }
 
 type htmlTable struct {
@@ -114,14 +120,17 @@ func buildViewModel(r *Report) htmlReport {
 	for i, view := range jobViews(r) {
 		aggregated := r.Jobs[i].Aggregated
 		job := htmlJob{
-			Name:         view.Name,
-			Metrics:      htmlMetricsTable(view.Metrics),
-			Latency:      newHTMLTable(view.Latency),
-			ServerTime:   newHTMLTable(view.ServerTime),
-			Significance: newHTMLTable(view.Significance),
-			PerQuery:     newHTMLTable(view.PerQuery),
-			NDCGChart:    buildNDCGChart(aggregated, r.Config.KValues),
-			LatencyChart: buildLatencyChart(aggregated),
+			Name:             view.Name,
+			Metrics:          htmlMetricsTable(view.Metrics),
+			Latency:          newHTMLTable(view.Latency),
+			ServerTime:       newHTMLTable(view.ServerTime),
+			Significance:     newHTMLTable(view.Significance),
+			SignificanceNote: view.Significance.Note,
+			Sensitivity:      view.Significance.Footer,
+			Untested:         view.Untested,
+			PerQuery:         newHTMLTable(view.PerQuery),
+			NDCGChart:        buildNDCGChart(aggregated, r.Config.KValues),
+			LatencyChart:     buildLatencyChart(aggregated),
 		}
 		job.Significance.Sortable = false
 		job.PerQuery.ID = fmt.Sprintf("pq-filter-%d", i)
@@ -130,6 +139,10 @@ func buildViewModel(r *Report) htmlReport {
 		}
 		vm.Jobs = append(vm.Jobs, job)
 	}
+	comparisons := comparisonsTable(r)
+	vm.Comparisons = newHTMLTable(comparisons)
+	vm.Comparisons.Sortable = false
+	vm.ComparisonsNote = comparisons.Note
 	return vm
 }
 
@@ -232,7 +245,7 @@ func buildNDCGChart(aggregated []AggregatedEntry, kVals []int) template.HTML {
 	for gi, k := range kVals {
 		groupX := padLeft + int(float64(gi)*groupW)
 		for ei, agg := range aggregated {
-			val := math.Min(agg.NDCG[k], 1.0)
+			val := math.Min(agg.NDCGLinear[k], 1.0)
 			barH := int(val * float64(plotH))
 			x := groupX + int(float64(ei)*barW) + int(barW*0.15)
 			y := padTop + plotH - barH

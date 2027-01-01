@@ -74,7 +74,8 @@ func newJudgeCmdWithReader(openReader articleReaderOpener) *cobra.Command {
 
 llm and jev read an article's title and description in full and its content
 up to the spec's judging.content_runes, then "...", or all of it when the spec
-sets none.
+sets none. They grade against each query's narrative, and refuse a suite in
+which any query has none.
 
 The llm strategy is vendor-neutral: --provider names the endpoint
 (` + strings.Join(judgment.KnownProviders(), ", ") + `), and registering a new
@@ -185,6 +186,10 @@ func (j judgeCommand) judgeTrack(cmd *cobra.Command, tr *trackctx.Track) error {
 	if err != nil {
 		return err
 	}
+	narratives, err := gradingNarratives(tr, kind)
+	if err != nil {
+		return err
+	}
 	reader, err := j.openReader(cmd, f.pg)
 	if err != nil {
 		return err
@@ -218,6 +223,7 @@ func (j judgeCommand) judgeTrack(cmd *cobra.Command, tr *trackctx.Track) error {
 		Reader:      reader,
 		Concurrency: f.concurrency,
 		Existing:    judgment.MergeGrades(carried, existing),
+		Narratives:  narratives,
 	}
 	writer := judgment.NewIncrementalWriter(outPath, runMeta)
 	writer.Seed(cfg.Existing, pf)
@@ -323,6 +329,22 @@ func strategyOptions(cmd *cobra.Command, tr *trackctx.Track, sel judgeSelection)
 	opts.EmbeddingModel = model
 	opts.RelevantDepth = slices.Max(bs.Metrics.KValues)
 	return opts, closeStore, nil
+}
+
+// gradingNarratives returns nil for a judge that reads no narrative.
+func gradingNarratives(tr *trackctx.Track, kind judgment.StrategyKind) (map[string]string, error) {
+	if !kind.ReadsNarrative() {
+		return nil, nil
+	}
+	bs, err := spec.LoadFromFile(tr.Spec)
+	if err != nil {
+		return nil, fmt.Errorf("load spec: %w", err)
+	}
+	suites, err := specSuites(bs)
+	if err != nil {
+		return nil, err
+	}
+	return judgment.Narratives(suites)
 }
 
 func carryOver(out io.Writer, f judgeFlags, current *pool.PoolFile, strat judgment.Strategy) (*judgment.File, *meta.CarriedOver, error) {

@@ -45,6 +45,9 @@ func LoadFromFile(path string) (*BenchSpec, error) {
 		return nil, err
 	}
 	resolveJobSuitePaths(bs, filepath.Dir(abs))
+	if groups := bs.Metrics.DuplicateGroups; groups != "" && !filepath.IsAbs(groups) {
+		bs.Metrics.DuplicateGroups = filepath.Join(filepath.Dir(abs), groups)
+	}
 	expandConnectionEnvVars(bs)
 	return bs, nil
 }
@@ -159,6 +162,37 @@ func validate(s *BenchSpec) error {
 	}
 	if s.Runs.QueryTimeout == 0 {
 		s.Runs.QueryTimeout = DefaultQueryTimeout
+	}
+	return validateComparisons(s)
+}
+
+// validateComparisons checks each side names a declared job and one of that
+// job's engines, and that a comparison holds two different cells.
+func validateComparisons(s *BenchSpec) error {
+	for i, c := range s.Comparisons {
+		if err := checkJobEngine(s, c.A); err != nil {
+			return fmt.Errorf("comparison %d: a: %w", i, err)
+		}
+		if err := checkJobEngine(s, c.B); err != nil {
+			return fmt.Errorf("comparison %d: b: %w", i, err)
+		}
+		if c.A == c.B {
+			return fmt.Errorf("comparison %d compares %s with itself", i, c.A)
+		}
+	}
+	return nil
+}
+
+func checkJobEngine(s *BenchSpec, cell JobEngine) error {
+	if cell == (JobEngine{}) {
+		return errors.New("missing")
+	}
+	job := slices.IndexFunc(s.Jobs, func(j Job) bool { return j.Name == cell.Job })
+	if job < 0 {
+		return fmt.Errorf("job %q is not a declared job", cell.Job)
+	}
+	if !slices.Contains(s.Jobs[job].Engines, cell.Engine) {
+		return fmt.Errorf("%s: job %q does not run engine %q", cell, cell.Job, cell.Engine)
 	}
 	return nil
 }

@@ -180,6 +180,48 @@ func (e *EsExecutor) CorpusCount(ctx context.Context) (int64, error) {
 	return c.Count, nil
 }
 
+// CountMatches counts what the body's query matches through _count, which
+// neither its size nor track_total_hits caps. A stored template is rendered
+// with its params first.
+func (e *EsExecutor) CountMatches(ctx context.Context, search Request) (int64, error) {
+	ctx, cancel := e.withDeadline(ctx)
+	defer cancel()
+	body := search.Query
+	if search.SearchTemplateID != "" {
+		rendered, err := e.renderTemplate(ctx, search)
+		if err != nil {
+			return 0, err
+		}
+		body = rendered
+	}
+	var parts map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(body), &parts); err != nil {
+		return 0, fmt.Errorf("es count matches: parse body: %w", err)
+	}
+	if _, ok := parts["knn"]; ok {
+		return 0, ErrNotCountable
+	}
+	query, ok := parts["query"]
+	if !ok {
+		return 0, fmt.Errorf("es count matches: body has no query")
+	}
+	countBody, err := json.Marshal(map[string]json.RawMessage{"query": query})
+	if err != nil {
+		return 0, fmt.Errorf("es count matches: encode: %w", err)
+	}
+	response, err := e.send(ctx, http.MethodPost, fmt.Sprintf("%s/%s/_count", e.baseURL, e.index), countBody)
+	if err != nil {
+		return 0, fmt.Errorf("es count matches: %w", err)
+	}
+	var counted struct {
+		Count int64 `json:"count"`
+	}
+	if err := json.Unmarshal(response, &counted); err != nil {
+		return 0, fmt.Errorf("es count matches: parse response: %w", err)
+	}
+	return counted.Count, nil
+}
+
 // Validate has ES parse and type-check the query without scanning documents.
 // A stored template is rendered with its params first. _validate/query knows
 // only the Query DSL, so a top-level knn clause is checked structurally and a

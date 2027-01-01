@@ -130,6 +130,7 @@ engines:
 metrics:
   k_values: [3, 5, 10]
   relevance_threshold: 2
+  duplicate_groups: ../../../datasets/cc-news/syndication-groups.tsv
 
 runs:
   warmup: 1

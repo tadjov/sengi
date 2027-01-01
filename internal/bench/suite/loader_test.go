@@ -300,6 +300,21 @@ func TestParse_QueryCategory(t *testing.T) {
 	}
 }
 
+func TestParse_KeepsTheQuerysDeclaredBehaviour(t *testing.T) {
+	loaded, err := Parse([]byte(validHeader + `queries:
+  - id: q1
+    text: climate change
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}}
+    engines:
+      pg: "SELECT 1"
+`))
+
+	require.NoError(t, err)
+	behaviour := loaded.Suite.Queries[0].Behaviour
+	assert.Equal(t, "all", behaviour["match"])
+	assert.Equal(t, map[string]any{"title": 3, "description": 2, "content": 1}, behaviour["fields"])
+}
+
 // The judges gate on the category, so a misspelt one would silently grade a
 // boolean or phrase query as plain keywords.
 func TestParse_RejectsAnUnknownCategoryNamingTheQuery(t *testing.T) {

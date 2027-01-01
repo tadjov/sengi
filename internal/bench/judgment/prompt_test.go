@@ -11,7 +11,7 @@ import (
 
 const goldenSystemPrompt = `You are an information retrieval relevance judge. You score how well each candidate news article matches a user's search query.
 
-Grading scale:
+Each query comes with a narrative that says what an article must be about for each grade. Grade the article against the narrative and this scale:
 - 3 = Highly relevant: article is centrally about the topic
 - 2 = Relevant: article clearly covers the topic
 - 1 = Marginal: topic is mentioned but not the focus
@@ -25,7 +25,10 @@ Rules:
 
 Output ONLY the JSON the request asks for. Never wrap it in markdown, never add prose.`
 
+const goldenNarrative = "Grade 3: the article is mainly about a sudden, steep fall in share prices. Grade 0: car or plane crashes."
+
 const goldenArticle = `Query: stock market crash
+Narrative: ` + goldenNarrative + `
 
 Article (doc_id: 493384af-c5fc-4677-ad11-2081e73f0588):
 Title: Markets slide
@@ -37,7 +40,7 @@ Respond with ONLY this JSON: {"doc_id":"493384af-c5fc-4677-ad11-2081e73f0588","g
 // A grade depends on every byte of the prompt, so changing one means a new
 // PromptVersion and new goldens here.
 func TestGradingPrompt_IsThePromptOfItsVersion(t *testing.T) {
-	require.Equal(t, "v3", PromptVersion)
+	require.Equal(t, "v4", PromptVersion)
 	doc := GradingDoc{
 		ID:          uuid.MustParse("493384af-c5fc-4677-ad11-2081e73f0588"),
 		Title:       "Markets slide",
@@ -62,7 +65,7 @@ func TestGradingPrompt_IsThePromptOfItsVersion(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.category), func(t *testing.T) {
-			got := buildGradingPrompt(GradingQuery{ID: "q1", Text: "stock market crash", Category: tt.category}, doc, testContentRunes)
+			got := buildGradingPrompt(GradingQuery{ID: "q1", Text: "stock market crash", Narrative: goldenNarrative, Category: tt.category}, doc, testContentRunes)
 
 			assert.Equal(t, tt.want, got)
 		})

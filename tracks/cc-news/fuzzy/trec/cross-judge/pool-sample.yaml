@@ -1,0 +1,2530 @@
+schema_version: 1
+meta:
+  run_id: 2026-11-28T07-04-12-pool-95d799-xjudge-sample
+  tool: bench/1.0.0
+  generated_at: '2026-11-28T07:04:12.681559Z'
+  spec_id: cc_news_fuzzy
+  pool_depth: 50
+  engines:
+  - pg-fuzzy
+  - tiger-fuzzy
+  - paradedb-fuzzy
+  - es-fuzzy
+  - pg-trgm
+  - pg-gin-spelled
+  - pg-gin
+  - paradedb
+  - tiger
+  - elasticsearch
+  canonical:
+    name: cc-news-canonical
+    version: v1
+    resource_hash: sha256:671b29fdc8aa0f76fc20f858d1c6e3e321c94dac46ced44f66263c37e3176567
+suite_name: fuzzy-engines,exact-engines
+queries:
+- query_id: typo-hurricane-harvey
+  query_text: hurricane harvy
+  query_desc: Articles about Hurricane Harvey
+  category: typo
+  docs:
+  - doc_id: eccbfd5f-0974-5e5b-bdf7-c6ef84c5457f
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+  - doc_id: 0c5f0289-9c5d-5e98-bd0e-77a87e005edc
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 0c6b1fb6-23a8-537f-abbd-ebc9cd46e52b
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 66c55ea2-e3de-52e0-9035-a20a8572988a
+    sources:
+    - es-fuzzy
+  - doc_id: 0046ed75-5d81-53d6-919a-cc90d5238cce
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 4ba1be72-4368-5db6-9d64-5f7211575fcf
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 91b8590f-beb0-5bbb-b9c3-d1259b168197
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 6c19e88f-c8bc-59fe-80cf-a0597eb1bbbb
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: d4946b58-517d-5fa9-b518-436037a3cc07
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 553e4538-1596-534f-b547-c97fa9408750
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: b6e116f7-30cb-5b40-9aba-90cfefdac82f
+    sources:
+    - pg-trgm
+  - doc_id: 0398dabb-449c-5af7-80e4-e682026d53af
+    sources:
+    - pg-trgm
+  - doc_id: 03f952a7-3f5b-56e0-8bd1-0f19c5e7b254
+    sources:
+    - pg-trgm
+  - doc_id: bb2f5a14-4bde-54fd-aab0-ba0448d1c9c9
+    sources:
+    - tiger-fuzzy
+  - doc_id: eb145026-551c-5491-9176-37491134136d
+    sources:
+    - tiger-fuzzy
+  - doc_id: 899532fe-1fb8-598a-886b-1f54e82490d0
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 4c654bfcfb0fd678a95571b69791b45ec3e4fcdaf1818f6a3dd9bb71a9f1e8bf
+    es-fuzzy: a178f4a64c590b138a10956f92664a5ba46db2bc1038ba3e1500db4440cddd8b
+    paradedb: ecdd48ae71b6266e1076be7bcbf0c0f0ba06b7e2e9c99a4586cc7c0c970929a1
+    paradedb-fuzzy: a61e2fa5b5dd534e76e922a08d5e3a0706b746e5760310fa59474f6bc9776fd8
+    pg-fuzzy: 1bb432b57243bfe09f14cdd21bd1d1b63ccd6772164187cdefd985eadb39922e
+    pg-gin: 85229ea15e8f5156c841595026d0413f3900b901c9a4be71fe32e3ed45eae4c8
+    pg-gin-spelled: 94bddd1a6056ebbebc743571da00fd8754fe6c9411f2c3e551cf14e4db6fc369
+    pg-trgm: 321d89bcd19c38d4b213717c0d90bb5c653e1ff8047aa7880d9a5527918dc24f
+    tiger: 42292833b90ed3a7b86e48831321f97c9c3871aae421d25d90d93eef901ac2ca
+    tiger-fuzzy: 9bfcf385917ee0be3fb72792968629cd8fa6d93a587486f8f5db30df577c2eba
+- query_id: typo-brexit-negotiations
+  query_text: brexit negociations
+  query_desc: Articles about the Brexit negotiations
+  category: typo
+  docs:
+  - doc_id: 55421525-e577-5f13-83c9-eda6c7893d7a
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 6ee9a59f-16fd-5dec-a2f2-95a6321c6270
+    sources:
+    - es-fuzzy
+    - pg-trgm
+  - doc_id: 07be8e3d-d7ca-57b7-a5cb-e4d2922dd391
+    sources:
+    - es-fuzzy
+  - doc_id: 9a8049c1-8b53-5c77-983d-dd11efed18c1
+    sources:
+    - es-fuzzy
+    - pg-trgm
+  - doc_id: 202b43b1-b154-54c9-870a-795c54811ba6
+    sources:
+    - es-fuzzy
+  - doc_id: ee878ada-496e-5729-9cca-4fcf95a12526
+    sources:
+    - es-fuzzy
+  - doc_id: 265f7038-523c-5304-b197-205c2f7dbe72
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin-spelled
+  - doc_id: 2d8263bd-1af5-523a-b074-d262734ac257
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 8b4b81ba-4167-5064-a81a-f75736f65be3
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: daf2947d-367c-53a3-9f3d-b96e11fab3c1
+    sources:
+    - pg-fuzzy
+  - doc_id: 3e1eb51d-6997-5893-ad48-bcca2d3643ac
+    sources:
+    - pg-fuzzy
+    - tiger-fuzzy
+  - doc_id: eb13c88e-b132-5540-aa60-a142d4d4d1d7
+    sources:
+    - tiger-fuzzy
+  - doc_id: fdd854b9-d8f2-5496-a20d-fb1795effc42
+    sources:
+    - tiger-fuzzy
+  - doc_id: b46d9def-57c1-5141-8fa3-d3a2c17b3e1d
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: c801f92586700129eec47cd0f127c00c6d68dc6921be5653f783928b350d26ea
+    es-fuzzy: 2b0d49377d549ed7c4cdf0af2f84019b95aeed7b42457fe8ae6611d5c67bd6a6
+    paradedb: b8d91cc5dfde1979ab7a9715055c42c0cbcae6db7058e383dd55bf4c74efb511
+    paradedb-fuzzy: 53d12f340c0b01716c69aee6badcccf5336239d2cf334142f38e780e499576bc
+    pg-fuzzy: 21923e4b32ff1ab0e430d510f6fbd05b27bec4de943fc12ed000ba3622ea1f1d
+    pg-gin: 446454404889d1524fccff1032f342d62e71a1f3a4e9f5db7a49d05abb375261
+    pg-gin-spelled: ae04c3416a1ebd28526d3f4b1df92412760177950c28abd74fe3cfaf211a8934
+    pg-trgm: e04f8adbe5a34b3e45a32f91c84a67bcc2c40cdfa66c428135c9b8d2cd6ccd3e
+    tiger: be19cebc049f0a4f0b4b73d0f2dc3a138c8aecb245cdea68b7f0a12f1a336015
+    tiger-fuzzy: 06384c1790a7fce2b1534fb6a8e0cfca807e8850c2f220651d9827a95ca542dc
+- query_id: typo-facebook-privacy
+  query_text: facebok privacy
+  query_desc: Articles about Facebook and privacy
+  category: typo
+  docs:
+  - doc_id: 1f0a851e-d80b-5f28-ba63-37b6a7807f21
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 764adb9a-f51f-5baa-bbec-967bc036fd76
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: b8fd9ec2-da47-5b28-a8fb-fd7a643e5a44
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 3ceda9f2-7eb8-5a46-85e6-a3f368784d3b
+    sources:
+    - es-fuzzy
+  - doc_id: 14462f60-7cd6-5474-acc1-dfbf0f682709
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 9a4d14c8-b0c9-5da0-ac33-7e0f467ac5bc
+    sources:
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: cb51c4f5-0623-5240-8922-92e6bf8dfc60
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 87676177-f245-5fd2-ae20-5501a62902dc
+    sources:
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: eb66a4fd-a9d8-5575-a963-81621e381f5f
+    sources:
+    - paradedb-fuzzy
+  - doc_id: ab079ace-8621-57a8-820e-44885012e8cf
+    sources:
+    - paradedb-fuzzy
+    - pg-gin-spelled
+  - doc_id: 5c65b9ef-1422-5fc2-af7b-4c26a85e17a8
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 63fdff01-1512-5a9e-9527-212a89ae225f
+    sources:
+    - pg-fuzzy
+    - pg-trgm
+  - doc_id: bb5f2007-94c0-5161-a0e7-d5a2d6338927
+    sources:
+    - pg-fuzzy
+    - pg-trgm
+  - doc_id: 262ddc5e-8b0b-5a95-949c-45a6a2b843cc
+    sources:
+    - pg-trgm
+  - doc_id: b0304639-2af7-5995-9641-d6dba4d7db7c
+    sources:
+    - pg-trgm
+  - doc_id: 4decd3a2-c5dd-5ec4-9374-35163d057994
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: d26e2e9c0e09181728aefa2595466209f74d30bac9e7f2221fabd0ef37017e64
+    es-fuzzy: c6f61ffa8030c3043764f828e86b7412ad6bdaf7411d7be9080a7012619a35b0
+    paradedb: 3477ed56d8d80d9f33bfdbda9a729bd1a7c3e0d2866483a3390bf57e1ba9705c
+    paradedb-fuzzy: beb0cf4f79edbe7f685aed7b6445578fb8b998d1cf753248b44e65a9388f1771
+    pg-fuzzy: 0728b9f1636da4710264c7c65ad172382a6f80f540c7310738c2d4e7c5bdf322
+    pg-gin: 5f62c6c77622cb4bdceedaa5554f664f6629eb47272017ccfb1a1897d0368e32
+    pg-gin-spelled: 6e2aa860edb3702a34fa135be56797ac33aee90ac643c62049dc085fbf37f4c5
+    pg-trgm: ce29f87b26d421944c753891d56681d3fbc74772c09c04095902c2e84c630dbf
+    tiger: 78090fd61f5fc708bce094e9b2bfd1869fdba5cb5581b3176f49d02dbf450d0c
+    tiger-fuzzy: 94c7f62135bd7361fe4385d85e1208462717af5b48961c979c3ed7152b4e1778
+- query_id: typo-flu-vaccine
+  query_text: flu vacine
+  query_desc: Articles about the flu vaccine
+  category: typo
+  docs:
+  - doc_id: 763ad6e5-9787-5a19-9d58-788765e3fd5c
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 2e32c448-6f75-5258-8381-562136834d46
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: b8ce27a9-b1b8-5c35-a85e-9ef517e74af3
+    sources:
+    - es-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: fcd10fac-1334-5049-86ed-06f81970dc0a
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: 652118a2-f3e9-5b67-9a13-6aee3609b94f
+    sources:
+    - es-fuzzy
+  - doc_id: 8a174d0a-e160-5898-9363-cd524d1ff74c
+    sources:
+    - paradedb-fuzzy
+  - doc_id: fd758ad9-9abe-5b43-b53c-7391b1884de5
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 02201257-e9b9-5354-aec0-fdd5fe9bbb54
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 05d49ddd-083e-5702-8178-3769d7b6d86f
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 0782e067-6895-5f0b-b599-2b45fdfaa2ca
+    sources:
+    - paradedb-fuzzy
+  - doc_id: a5a1ab32-5808-58db-9255-bb7055e854b6
+    sources:
+    - pg-fuzzy
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: d3aac875-ed5d-5bd7-b6dc-b18269488043
+    sources:
+    - pg-gin-spelled
+  - doc_id: ebbb8a9e-49a3-5dec-917a-904072997a56
+    sources:
+    - tiger-fuzzy
+  - doc_id: ef0de7d0-307a-50d0-bb03-412b5d9caf58
+    sources:
+    - tiger-fuzzy
+  - doc_id: c4ca04fe-5b0b-565e-8fcc-96f14fbd5809
+    sources:
+    - tiger-fuzzy
+  - doc_id: b3a5d6ee-0572-5ca6-975e-27d213ce1950
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: a6bae8ad43ed4feadba4ea7d14ebbf32ec96cea3c644d2e3d540c0cea9266dae
+    es-fuzzy: 825b3eb33044e86206bec8c12ba390f9ba9a1506230c57f9bee08b3a5379dec5
+    paradedb: 61528adb9835d00ba158619d0a43e480ab246226adab2bb695894c45ba0232db
+    paradedb-fuzzy: cd184a00c43b04ac09712d28cd41d2c179547390e5c230676a1963f70f971304
+    pg-fuzzy: 763d798e378f2fbb253c015eeb893e595e729773b90c4ba0c9e167cc8fe11a22
+    pg-gin: 523b91a89183eb2733459353d7d13349f189309bfb8c2876e6bde56fd5f19890
+    pg-gin-spelled: 9e75f77d7537fe072153a93505cf4f5a8c76c492fd41df055408bf9c042b31a6
+    pg-trgm: 06b8601e95e0620084d574da23dc657c51976ad337acd03bd5e1e021f4c5e651
+    tiger: cd13a3425c1a7540a08785eb0c57f65ac4c87ab4a58f9b7f40d7d854bcc8658d
+    tiger-fuzzy: 8f7e11d656c938d53220125aa932d1441dd3d61f6a5345b8e9584824dcb983d8
+- query_id: typo-immigration-policy
+  query_text: imigration policy
+  query_desc: Articles about immigration policy
+  category: typo
+  docs:
+  - doc_id: b2d155e7-3750-55e3-b54c-738dd52201eb
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 633120c2-7e40-5ffa-b47b-4882baa1195d
+    sources:
+    - es-fuzzy
+    - pg-trgm
+  - doc_id: 2f683eaf-7035-5547-a77c-a9bca1eab614
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: f1dab565-403f-5a0f-9b47-f12674f4fb64
+    sources:
+    - es-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 9e53f357-480b-5e45-8cd0-36f23eb0cb73
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 0d352940-0fba-5cbd-9b4d-659ada31c00f
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 270ab647-7f2b-5d83-ba17-312905d4e07c
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 64c9e93e-55f6-5e64-b0ce-6463ff9b4de2
+    sources:
+    - pg-fuzzy
+  - doc_id: 7007a0a1-9229-55c2-b03b-2b7eb59d8a8c
+    sources:
+    - pg-gin-spelled
+  - doc_id: 398f494f-66b2-5b12-9255-7391e12766b1
+    sources:
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 3dba2238-38e4-5d5b-a640-a2364c2001c6
+    sources:
+    - pg-trgm
+  - doc_id: a8058070-f887-58fd-99b3-00f8c172bddf
+    sources:
+    - pg-trgm
+  - doc_id: 6c051548-53ad-5111-bf82-e1c822175134
+    sources:
+    - tiger-fuzzy
+  - doc_id: 6e9e0c6f-35fb-58a9-bfef-586608712dd2
+    sources:
+    - tiger-fuzzy
+  - doc_id: 01621638-a24f-5a3c-a3b1-fba97f0b76a5
+    sources:
+    - tiger-fuzzy
+  - doc_id: c2cb50d0-09d1-58dd-8f62-c79ef406964a
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 6e1a692959087fd41d955cb3f4bffbb1e87429636277a447a4f7b202cc0d5de2
+    es-fuzzy: 8597852c3a5bd9005fe380ac892d7154b9d35de2d8e7ba88ed7bf8be8b78c1b3
+    paradedb: 894c359551c1d9dc7c06f3d7eb20c2531190be54c54820539b9b4cc476dc2960
+    paradedb-fuzzy: ba733593e385368c9b8f25811c4abf1ce438df0aed58b9052fe394236b4c06f6
+    pg-fuzzy: 676d570bbe33000be4daf99247449d258ade41f687a24e5f3a8af4e8495d94c6
+    pg-gin: e00c270df33ff947ed302d99780ee1a6c655dbd218c035178d52fbf95e085fb8
+    pg-gin-spelled: 2dfe46618bbc69c944e823ca2114887ddb28ef539457dd561ed1306652ccc97e
+    pg-trgm: d9aa721431186a38e654a91525a8009f8f4b9708056989380332fae75fb651f1
+    tiger: 560b62a4d95caa48696d0043be83543b0e8b0564faabc4899a65b3474d5b9e6c
+    tiger-fuzzy: 009defe31ba14dbea956a049aa17c54bdffdb55e589ba74e53e5c20df5dc1685
+- query_id: typo-iran-nuclear-deal
+  query_text: iran nuclar deal
+  query_desc: Articles about the Iran nuclear deal
+  category: typo
+  docs:
+  - doc_id: cc7e6bc4-162a-5874-8c78-6db9551c1ce7
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 73fedf18-80ee-5155-b8cc-7d96083c524f
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 86ec251a-8ae3-5cdd-9042-b52c4b519a26
+    sources:
+    - paradedb-fuzzy
+  - doc_id: fd333fdf-6bfa-5f24-b033-6667b22a95d3
+    sources:
+    - pg-fuzzy
+  - doc_id: 4c7175e7-5734-505b-88a9-8f32c5636115
+    sources:
+    - pg-trgm
+  - doc_id: 529c48a2-071c-5109-b806-7025b6ffe263
+    sources:
+    - pg-trgm
+  - doc_id: 712570ff-2afc-5719-b6b9-5d4637e11fcc
+    sources:
+    - pg-trgm
+  - doc_id: 83d12172-2ae6-5ab1-a411-34e08971fde3
+    sources:
+    - pg-trgm
+  - doc_id: 91ac62f9-19ef-56a8-93ad-6f340c03d1a3
+    sources:
+    - tiger-fuzzy
+  - doc_id: 92307267-a577-5a49-a2ae-1f2d5b8f382a
+    sources:
+    - tiger-fuzzy
+  - doc_id: 262df39d-9a2c-5f4e-84dc-cd1b109dd427
+    sources:
+    - tiger-fuzzy
+  - doc_id: 71520383-04c0-5d58-a551-9ea7c8512344
+    sources:
+    - tiger-fuzzy
+  - doc_id: ad97837d-e690-512f-bd04-16d9f6b4e35d
+    sources:
+    - tiger-fuzzy
+  - doc_id: 45c5f549-6fd9-5f87-b0e7-b9b31360566e
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 19d553a55a73dc9f7267974ecc54f63281c98c69a320b9135dccbc313f344776
+    es-fuzzy: 39b71aead712378e2113c5cf603cd21d1e3d10a3d9f068aabec3b60f6a4594a6
+    paradedb: 176271c02042970f6cb8636811c3f52efa53013f7f16766e8657e05622439081
+    paradedb-fuzzy: 8ce28030d6f792e836f3630812d1a24a843e285af244a209ae4fe3ae504f8216
+    pg-fuzzy: c9b4b7a45f42cf90313dcfc1bb854a9a9c8f7a3abadff6d68f7e4c919934f56f
+    pg-gin: 949a4cfe9d8d9c87466b33e20600089b9e360a2d3d93b55b0185a044ebed4140
+    pg-gin-spelled: f7cfe061703599fc1d3391c3cfd53d95bd11b9d264470328ae71623f971ce6de
+    pg-trgm: 68b268c994fde17b925dd030679470aa4b23a83f0472e3723213588b760c0682
+    tiger: 2eae2498028337de8d59b3b7637cfe16601f81b921084267f6e3408793c309f8
+    tiger-fuzzy: 6b85e6ef1362f0100c8c03b4b54b2b8756d24e27fc30a2b51df9b40a45b1083b
+- query_id: typo-opioid-crisis
+  query_text: opiod crisis
+  query_desc: Articles about the opioid crisis
+  category: typo
+  docs:
+  - doc_id: 16709e82-9a46-582f-8bd7-4f8a2b3c4f73
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - tiger
+    - tiger-fuzzy
+  - doc_id: b62f32a4-d68a-57a2-8a1e-5f346feb918b
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 6cd7b9f6-798d-5af7-9221-8f62611e2182
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 68f35238-6fc0-5549-bf7d-d07f8b59931e
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: 94159a8a-59d5-5434-bd33-5be08575c8cc
+    sources:
+    - es-fuzzy
+  - doc_id: 0181eb72-1884-5179-bcc5-f6fa752fd38a
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: c8a9dfb7-a116-5317-ba1a-33c20e25082d
+    sources:
+    - pg-fuzzy
+  - doc_id: aa4f2a7e-d11d-5de8-b542-946fc4b47aa7
+    sources:
+    - pg-trgm
+  - doc_id: 05f02f1b-be1f-5962-a62e-dae18660af54
+    sources:
+    - pg-trgm
+  - doc_id: 4310acdd-ff6a-5b4e-aec6-7d3eddcbc1b9
+    sources:
+    - pg-trgm
+  - doc_id: 023f3459-b6c9-5a0e-bbda-6ff08eef474b
+    sources:
+    - tiger-fuzzy
+  - doc_id: df837d92-c98a-58ca-83cf-4a7f87d16015
+    sources:
+    - tiger-fuzzy
+  - doc_id: b3b6cb1c-8811-5904-8c96-4686f4b3cd5b
+    sources:
+    - tiger-fuzzy
+  - doc_id: e1786ca6-9c91-5d5a-9c19-14f1ffbad20c
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 9cae0c432bda9eaa414ac033626488a4edada1b78428b556034c7a91215783ae
+    es-fuzzy: b3b8d168b095edfa15f9afd6676bf0d00ee50884abbd7b8c5794dfc9f65009db
+    paradedb: 9fc8ef2fe9a688e0a47ba314f10551f2ca017584a149a0dd23e8b584113b250c
+    paradedb-fuzzy: 4680651c2b29c572e5f41f0dc927a8074c407793817e620efcd5c64410f13dea
+    pg-fuzzy: 13610ea35e827ff877a6e99235c13bdbcf955263c23ad1428eac1c13fafd0203
+    pg-gin: abf670771582ac5505628bac3bef728701b01ff4d10ef4b1b44b24847519629a
+    pg-gin-spelled: 9165f010078ffbe9bc0cd72bebf9e604414287fb2d468431bde303ceb563d722
+    pg-trgm: c2e34949d76c22d8eb9628ac363332918d816127a4fcfff038e36e3c88c667d2
+    tiger: 43a44024ccfd07ae36ebbb8c77c0487a24331e9f6caecf5c062c34d4d06e7ae8
+    tiger-fuzzy: 2ea71437df47c48cbaaf9c631fac7d383bf507ecf3a1f6d7a0ccba4279ae9178
+- query_id: typo-tesla-autopilot
+  query_text: tesla autopilt
+  query_desc: Articles about Tesla's Autopilot
+  category: typo
+  docs:
+  - doc_id: 49015efa-3d51-580d-a734-dd83e0457a46
+    sources:
+    - es-fuzzy
+    - pg-trgm
+  - doc_id: 9ec47418-bf9b-51af-84b6-5ad6c7c04e9c
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: e6d2e88d-85cf-59f4-8e9c-6e562f1fad85
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: f732d743-7d78-5880-80c2-1243ec4b4e69
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: eea8deca-e072-5c54-9d7f-53d47f097630
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: 3400a46b-2e41-584e-a286-7b4ad6a6cc34
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: da3bd328-6755-5bcf-acd3-8c9d10138311
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: dd369a2f-ba13-5b2d-a608-561bd00cd8bd
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 4c723fbc-ee82-5bf7-a57c-75f14fee1dcf
+    sources:
+    - es-fuzzy
+  - doc_id: 4c48339f-111f-5c1f-a1ef-8abefba7bf04
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 6ead12fe-4d68-5ea5-8b96-6a3b1e5bb99a
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 76b5e6a6-d029-5968-b3ba-aa362c2797bc
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 8a0d88d2-8c3d-5aac-8da5-6d828d41512b
+    sources:
+    - paradedb-fuzzy
+  - doc_id: a925fee5-a4ff-5125-9563-77081c163264
+    sources:
+    - paradedb-fuzzy
+  request_digests:
+    elasticsearch: 8327a217049542c9666750f6e09eac23a76d8a42ed24e56cd1ed0212542073f8
+    es-fuzzy: b1bafe7a95042aa455d16c5c8e692d084d7cca20c95d96e459a7cca1cf725db0
+    paradedb: 314bdbbd2ee8436402fd865a0dee4ddc65061e1fb56704f7bcfd7623ce6a2626
+    paradedb-fuzzy: 516e9d54d705c818615f5ab874fd21d7b5c2e52552e53f2ce6d0052b032e1862
+    pg-fuzzy: 4a7d9e91edf4709cf4cdbff991fab693de319a867f2cd395c1334f33f8a1b127
+    pg-gin: a0095bf0e68525367cffcfbef22f68368943a1e89c402f6e6cc9fee599f883aa
+    pg-gin-spelled: 3aa151bd5e1c07c1f100ef8952b41ab341d5aa37f109830ad65acc985402b416
+    pg-trgm: 1744233fdbaa7e60e12db69d789f573e425e53b8912d6827138fc0133e0711bc
+    tiger: f7ef71a74e463cdc77c0e966e8193e10a96ed7d81006fe758c1ddcc8d514a0e4
+    tiger-fuzzy: 8e678177081139faf0f0af15bcb97e1ccd3f33f59c6c425de5a93f3e57454947
+- query_id: typo-global-warming
+  query_text: global warmng
+  query_desc: Articles about global warming
+  category: typo
+  docs:
+  - doc_id: 613a5f34-a512-50e6-93c3-89f92b775c88
+    sources:
+    - es-fuzzy
+  - doc_id: 30078ae6-ea0c-51a1-800a-cffe782ba002
+    sources:
+    - es-fuzzy
+  - doc_id: a8c0ad05-4a52-57d9-9916-e47aca6d99e5
+    sources:
+    - es-fuzzy
+  - doc_id: be7e66a6-d50e-5fbb-b2cb-ac1c665092d4
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 45b0b36b-fb0d-5117-b395-62b5ed0198a8
+    sources:
+    - paradedb-fuzzy
+  - doc_id: df4e3d5b-8c61-52db-925a-7b10312924ac
+    sources:
+    - paradedb-fuzzy
+    - pg-gin-spelled
+  - doc_id: 6272b6aa-1fc2-5570-9f5f-491bdf376b24
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 5d0102f2-ab9b-5d1d-b295-b725f56d8d57
+    sources:
+    - pg-fuzzy
+  - doc_id: 4c191fac-d570-5e42-96df-4389f4b2bae6
+    sources:
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 10ea7f80-42a8-53d6-b00d-d3396f5df8c2
+    sources:
+    - pg-gin-spelled
+  - doc_id: 22d935cb-f44a-51ad-b93a-496153fad991
+    sources:
+    - pg-trgm
+  - doc_id: 3c18093c-c451-5d47-9505-944641a54cdc
+    sources:
+    - pg-trgm
+  - doc_id: 53a0bfdc-31d3-516a-bceb-ceb9d243dee8
+    sources:
+    - pg-trgm
+  - doc_id: e2abf7bf-f28c-54d0-969c-d09f6552dd43
+    sources:
+    - tiger-fuzzy
+  - doc_id: 9f21b6d9-311a-5fd4-ba4d-0eafadc63e37
+    sources:
+    - tiger-fuzzy
+  - doc_id: c39ef315-0782-596c-9953-b6dd86f3f1c2
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 2842f85efa8fc7e70d8f22a10125a83bfc8ea607d81da828ed8af066e9c2e2b7
+    es-fuzzy: a6545ca13efc7bb0047c4407992913ac575cda33b9027803de5629529b82add3
+    paradedb: dcd57c135240c154d7df38356f124e58cce841102037016079e4f76f5c18bfc8
+    paradedb-fuzzy: 30bdde2d12839868493d36491831a89f6639526d5d25914a62fc02c9bb468708
+    pg-fuzzy: 302ccf0c5409f62a76055e5b9d1f7cfdf7609febce4dc8fe335ca8c177c6f47d
+    pg-gin: 58a16f8452a880b3aabf5208521f45955a79d8d33e4a0a686343e65b06820c1a
+    pg-gin-spelled: f27746d7122358d8f2ef5803bc4fc92e16d5e1d6b1283ff3e601cfcf2e2af756
+    pg-trgm: 87fae45249f379ab96428b7863354590821563bdfe792422112a1abe86a46f8a
+    tiger: 61a1e7e38c85c0ca23ab26b8a0f1ceffe2088910831a3ac485383e919e9c42ad
+    tiger-fuzzy: 67ac9255e7cd706376da7f11aeef0d53ac21f9a7a100455d2ee6dbce8af66741
+- query_id: typo-syrian-refugees
+  query_text: syrian refugess
+  query_desc: Articles about Syrian refugees
+  category: typo
+  docs:
+  - doc_id: 71170d9d-b0a7-506d-811b-689cc70fc23d
+    sources:
+    - es-fuzzy
+  - doc_id: b203875d-0986-5e2e-bdfd-2ac5977cb900
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 1a04ddc7-b40f-5e30-b93e-1eb5f74c3d50
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 1aa5b1b9-51ec-5799-8bea-fe1eec86bec7
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 2c20dbcf-d21d-5dbf-aeba-f83360a330d9
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 4e993932-a3bb-52df-95f3-5e6c71cfc11c
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 78f9a846-4a8e-57c3-a877-f4c5b4f50e7f
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 7ae1a770-4c5b-574d-a0c5-d9d3aa03d065
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 8380827c-2eea-5ace-857d-ba73911af436
+    sources:
+    - paradedb-fuzzy
+    - pg-gin-spelled
+  - doc_id: 94813802-bf31-58b4-89b8-a9ea221fe26d
+    sources:
+    - paradedb-fuzzy
+    - pg-gin-spelled
+  - doc_id: 55a49ce8-6c9c-5c3c-870b-71ff8629790c
+    sources:
+    - pg-fuzzy
+    - tiger-fuzzy
+  - doc_id: 5468817b-685f-5757-8bb8-c1ef005021cc
+    sources:
+    - pg-trgm
+  - doc_id: 56630a93-ec1d-5aae-a528-515948481347
+    sources:
+    - tiger-fuzzy
+  - doc_id: 01d13f16-4809-5810-a768-4bc890a2bb81
+    sources:
+    - tiger-fuzzy
+  - doc_id: c2f371e4-9d03-5ee8-bb0c-418a83e1bfc0
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 5e702b6ef35bd5683c044f9a22e9e9dcfef4a638fed16c96c03dbb9255a85af1
+    es-fuzzy: 4f86f8ce041658722a2158f070f530ee4616866a439fa73911bc121485153057
+    paradedb: 6945038d77c5627b9dc842aee1fb8016ab4897482380aa927545793f24391e20
+    paradedb-fuzzy: 2708ffa5579ebdc136e229178f561c9049ed1cbe27821ca2cd1d3abbdb8b6206
+    pg-fuzzy: 1609eb9efc9cbc0d7c6427eb1daf341187cf09d2e4f1979041fd6d040ab1a1ca
+    pg-gin: fddaf67cd509e5cb283133027cdb8fd2861cad9bb67e4ba0f31b654f501fbdaa
+    pg-gin-spelled: 79e0be52d9c3a2f4a09618ed1e9bdff8079796badaa0192046396afcf6f1df3d
+    pg-trgm: 61790afe8f6f076c0c939c30b4d7816b4f093b142305498ffd4bfa7d4e73a69d
+    tiger: dea62ed0f6c0d871ee978313a1727fe90c5edb55ea8cc0290233796d6535e987
+    tiger-fuzzy: f52c60eaae157cef0eb54decffb4dd12ec654a6ab6983286da88c5adac75635a
+- query_id: hard-government-shutdown
+  query_text: goverment shutdwon
+  query_desc: Articles about a US government shutdown
+  category: hard-typo
+  docs:
+  - doc_id: 0ed773e7-2c19-5fe7-8b35-e25b47ba44a9
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 01f5ef9a-9b8e-5b09-bddd-a8bedbdea8a2
+    sources:
+    - es-fuzzy
+  - doc_id: 0eedf0f1-affd-5406-b837-c7d8c598d1c2
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 0fd423e6-814c-5fc7-9ab1-1f694e2ec674
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 5be62ed6-57ca-5005-9a56-a0a52a6b97e0
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: 6c3e4a8d-e268-535e-bc4b-49e09f1280cd
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 783196e6-5b23-537c-9193-bcbc4675f4bd
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 72c9d1d4-d95a-5258-babf-31fef5d69a10
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 73aa0c50-b451-53e2-8871-20d524c959bd
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 93f4631a-17e1-5aba-8934-10a4c94c11b9
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 5bf18322-265c-5fa2-8756-24c755678dea
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 13008b1c-9d30-5b76-a047-0d0ceb7b0e82
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 1faeedf7-46a1-5bc8-b319-1c28685f5774
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 5069a1e8-47d0-561d-8589-7e22ca2e61bb
+    sources:
+    - tiger-fuzzy
+  - doc_id: 56d7f2e5-03fa-564e-b959-8b3f52404c8c
+    sources:
+    - tiger-fuzzy
+  - doc_id: 3a76a24a-12b8-529a-bb0a-4d5f537361e6
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: f80a4c6ea1db988572bdc0d42c524a83b7e5e424b150ee0b84a5fa45ffaf466f
+    es-fuzzy: b26dd0851b6859f7799d13b00949cd4c2222978b60676dd61060c2dd8accf178
+    paradedb: 0eabb1f7f50d9e7b8b27afaf48ea80da818b2a60af0864096aca6689d38a26d9
+    paradedb-fuzzy: 9e76b03853f8e9820f569bc6947c44ce239a156b6f6543ca1138c7e30e58fd85
+    pg-fuzzy: 7f1f9210611b2cf8f0a6a5849e96c23312bc7211bbb70628e6ef1d380645f2f4
+    pg-gin: 72f45b8c23ed19fcfa0427e780dc87c62d705ee1384fcfc3c5117c8d07daf8c4
+    pg-gin-spelled: 48ecf36b0f126e6d657fc1cc9c350e6977982c8637e4d42cdc4999dc7a20fa0b
+    pg-trgm: e7bc06dfaa3b01dbc50572d72da7ef73d77da41456d8762679f3c1483bcd4ab1
+    tiger: 261e8b8b18e67241dbebebf41aefe70f3b4c31312d688d98d0677beb07e155de
+    tiger-fuzzy: 65586eeeca054450eda371511d3dcce39bebd0a4dd331b4ae55887158f1313fb
+- query_id: hard-bitcoin-price
+  query_text: bitcion pirce
+  query_desc: Articles about the price of bitcoin
+  category: hard-typo
+  docs:
+  - doc_id: 9b37b370-afaa-5779-b475-b25ad6fd6610
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 05a60122-fadc-500c-ad92-b7d0e2abae3a
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 4aaa8616-1304-51e8-895d-f75129af3374
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 4d388178-9a3b-5d06-8371-8919564b0452
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 52617cc2-d5ff-55cd-a6aa-e49b7b85d0a3
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - tiger-fuzzy
+  - doc_id: 4031b0ab-41ac-522e-b2c5-a730c742c86f
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 14f03d70-6102-598f-91dc-d15e5d55043f
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 12b9e4d7-69c7-5230-8f32-11686b22777c
+    sources:
+    - paradedb-fuzzy
+    - tiger-fuzzy
+  - doc_id: 19d59a13-5dc1-5717-b006-5bdd460dc7fc
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 36af8686-f827-58c1-8cbf-6fc407105601
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: fbb33aae-528a-5035-bafc-7033428a0660
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: b26c7497-67cc-5f74-855f-91f6ee6d4aa5
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: a1f930f7-568b-5459-86b5-6ca893ead3ce
+    sources:
+    - pg-gin-spelled
+  - doc_id: 24b0990f-4f4a-545c-9596-94bc9c9a4cfc
+    sources:
+    - pg-gin-spelled
+  - doc_id: d0136a38-a9fb-5392-9f3d-dc0a55a1a884
+    sources:
+    - tiger-fuzzy
+  - doc_id: 2b0d00c9-86e2-5af5-8b1c-005f5de92c3b
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: f88e2abfae4a08f171f199f184f31b49650f8e198feefcf5f5d2b93b59069a2e
+    es-fuzzy: c60397bbfc1440fbb71edbd5f3bbb39622a0b0de64094929a818dbc480732cc6
+    paradedb: a26200f4a02ab5e74f2903e2ab0e3fab447bd9c4f66b824c3a9e4c98691aef78
+    paradedb-fuzzy: b3297c3ec2fa411a660a2ca334d6c60268ac59f2b6784fc77122f566ca0ebd79
+    pg-fuzzy: e57e2d45b72b1c4a17de82d094377fc9fef1021b61c8d2fb53d974db7dd61cb2
+    pg-gin: 7853b172c45af8e3e17ff9dd1006cf0a9c2e3879d912d6d946326503569ffabb
+    pg-gin-spelled: ca331dacda801592a393c92f1363bbacfb1c4092d845058467d5915eee9a7e99
+    pg-trgm: 610de188734f583a111a78783817b449b0c889110c1e647bfaa87360bf75be47
+    tiger: ae719fc78996dce80fae86a3cb6545355caeb9f949055f08332b128c63747e0e
+    tiger-fuzzy: f001392aaca0e9d3c96c40533a8eb3400721fec6b07a855b8c8792ff2ed801ff
+- query_id: hard-presidential-election
+  query_text: presidental eletcion
+  query_desc: Articles about a presidential election
+  category: hard-typo
+  docs:
+  - doc_id: 9acb495a-5f9d-5cb1-944f-061d0ca079ba
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 7f080c20-9b06-5a7f-94f5-876435491c3e
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: ccaac9e8-51dc-5734-9dfa-214f98b259a9
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: d99bedfc-4905-51a8-813c-5fa9b4572cd0
+    sources:
+    - es-fuzzy
+  - doc_id: 9c6860fa-34ad-5d99-b745-e0299835b1e9
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 05de90e5-1ee0-5849-b59b-2ff2bc914d5f
+    sources:
+    - pg-fuzzy
+  - doc_id: 87e36e32-bed4-57cc-b8a9-d01db09ccd67
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 3fe604f8-78d0-5bc1-93dc-4a04c521d89d
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 52d4032b-0f0b-5085-b511-2806e17320e5
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 95b9130c-1895-5ff5-9aae-43399b9d5fc6
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: eadb6562-de87-54e8-a640-9861464858fd
+    sources:
+    - pg-fuzzy
+  - doc_id: 9179731d-d745-589f-b49a-01fdde73d965
+    sources:
+    - pg-gin-spelled
+  - doc_id: bbc0b507-1d70-5558-b59d-7612a6a437d3
+    sources:
+    - tiger-fuzzy
+  - doc_id: ef164260-c09b-51ad-b842-75df8fc5d021
+    sources:
+    - tiger-fuzzy
+  - doc_id: 6b7b95ef-9714-5d1e-b055-2befd0ba0648
+    sources:
+    - tiger-fuzzy
+  - doc_id: 05f4673b-152e-571f-bdce-f08af2ed2096
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: f26f0099ba7dc5feac61af3e0661f68e3e40c9aeea51ede20b44914fe72b4243
+    es-fuzzy: d465aeb9969ec0c3a1d8f8888cc20ba25552542a42ca2ca0af8c733c796f0d82
+    paradedb: e26035a64bb443d0a78f69d50341bbc77bb9d83bcc6af00fbd431e5c5a15a670
+    paradedb-fuzzy: ccbbf7cbaee38f682bfc3ba39e3f699e7e5ae3f63289563b16c19de510843c57
+    pg-fuzzy: fc0c7622f70e6d9c1ea6895eb6d92e24fdcea132db7197f316834985f5ab4821
+    pg-gin: 0fe76ef148827a4fae6eee6054f92dd1b429fbb2679e16e148ff97890d294582
+    pg-gin-spelled: b41e508ceaf024e4a65589820b7c72f3ede319b213d3434f4eee864a93a154fe
+    pg-trgm: 33e0b17bf6962f664d7ad41e708a1689fb68e22da5343fc544bc807fa61ac887
+    tiger: 24f6c16c2d512c8b91147de9919fcea877b68357df4232fb6b0743082d211c00
+    tiger-fuzzy: 70e375121171adc595852241c87e726ab9e5fbcba55bcec39638c19226c3f20e
+- query_id: hard-harassment-allegations
+  query_text: sexual harasment alegations
+  query_desc: Articles about sexual harassment allegations
+  category: hard-typo
+  docs:
+  - doc_id: 2606ef0a-864d-588f-ad59-f5abb874adb6
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: cbb43e9a-d061-59a5-b5cf-b43d53c2a4f9
+    sources:
+    - es-fuzzy
+  - doc_id: 6389d2f4-b00e-5358-97c9-229b66f8993a
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: d73ae377-6993-5b06-8484-5d5162aec788
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 6b40b4e1-a15e-57c6-86bf-c5dffc095208
+    sources:
+    - pg-fuzzy
+  - doc_id: 8088a366-675c-5089-b281-5a1b73554797
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: a4654ff1-4b42-5ce4-93bc-8ab2cce31b4c
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 5bfc0b1d-cc68-5c95-8c95-2f246bec3c0d
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 17fea53c-7cbb-58e4-89ae-eefe30dcaf56
+    sources:
+    - pg-gin-spelled
+  - doc_id: 65a0311e-410e-52ba-8072-b80ad28a957e
+    sources:
+    - pg-gin-spelled
+  - doc_id: 1369ff1f-6ee8-5c48-8aa5-08c9b50cb3fe
+    sources:
+    - pg-trgm
+  - doc_id: 49f2f39d-f80a-50bb-acac-a124e4430ca3
+    sources:
+    - tiger-fuzzy
+  - doc_id: c5c2affd-4997-5ab1-9271-2b01b4de4aa5
+    sources:
+    - tiger-fuzzy
+  - doc_id: ec04f23b-4215-5271-abf7-14a2ce6b08ed
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 7ba8b030d9e403d3bd3b8f27fa0734bf9882ab84bb5cfd143017892f78614982
+    es-fuzzy: bbcd645b3d00df19644fe56aa539f5d7ecb827b7c90bfeeef204d76b6ceb325c
+    paradedb: 0c695fec3a7eccd499b77986051a0330e5ca90a04a8d0a0123d5479079d87bbd
+    paradedb-fuzzy: 976b22b9031db79179014c04d4ff41288a61a3f5b2245eb06f8457653b2c60a4
+    pg-fuzzy: 9355cd61069c98acf378cb9dcbe41db788eaa0c09cff8c4500fd247cb9c9795c
+    pg-gin: f49fa00b21155f53a73659d88205ce34ba3326ccb6ca0b3366893ba02ecd02e0
+    pg-gin-spelled: eb15bf06574469f4d0fdc927af88f27ad0031ea16c0c01e658051168b4e3f7ae
+    pg-trgm: 951f0d51f99c18359c4d3fa56536d38f4c9c5912a71e66904b72b3440014ecb4
+    tiger: 8b20b5ff210d0add1effd99603e393587332cd3aee05176ae9ffaeee1cb402d8
+    tiger-fuzzy: fe3d76012d891fd9cfb97cef5a663ca75e6653e66a30f50b8cbb5076aa053dff
+- query_id: hard-artificial-intelligence
+  query_text: artifical inteligence
+  query_desc: Articles about artificial intelligence
+  category: hard-typo
+  docs:
+  - doc_id: 70cc4a9c-c567-5eb5-8f1e-2656597465cb
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 5bb24f88-d65e-51e4-99b6-ea068730055b
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 9d13fcd3-03e1-521c-8dbb-3ca71e69d129
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 0fe564eb-34b2-5b2e-90d7-8b059b0ce013
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 5fd24aa2-c10f-50e3-88cc-65cb9b3ba701
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 54149dba-377a-5be3-8ecc-41d5eb3552bc
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 7cb0c669-64b1-5a90-8c9f-393febb8ac58
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: bc8a5ead-3d40-5daa-8061-34249e092fd0
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 217abcfa-bd06-568a-842f-4579075ef0f7
+    sources:
+    - pg-trgm
+  - doc_id: 3ff8b786-6df4-57e0-b01f-43c0dea02e8e
+    sources:
+    - pg-trgm
+  - doc_id: 441cc365-4e16-544e-ba63-a6be5f3ead59
+    sources:
+    - pg-trgm
+  - doc_id: 46a22733-c27f-514a-8e8a-e47053d7d068
+    sources:
+    - pg-trgm
+  - doc_id: 956691fb-fd30-573e-bd9d-ce5cfaec8364
+    sources:
+    - tiger-fuzzy
+  - doc_id: c371d663-64c3-5049-8957-afc0e8fb516e
+    sources:
+    - tiger-fuzzy
+  - doc_id: 6fab6b1d-306d-55f1-8a15-27519140737b
+    sources:
+    - tiger-fuzzy
+  - doc_id: 67ecfd5b-bb5c-5cea-afbc-0d5b4c9ebf77
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 8f82ac4799e7c018ddc8bb0e2c25318b4983b256e686379f132adb286cb5b476
+    es-fuzzy: 7e17bbfcf06e6bc80658a652a518c0f44061f7920419e3e447088106ad9ff951
+    paradedb: 992a6ad887aeea79fd26d2fa21dab3607103411b4ce2eecbdf2aaf29585e3a18
+    paradedb-fuzzy: a6a8d8f5acde763d53e983360f1fcd4702232cfb10d64ba650f12dedc95c2523
+    pg-fuzzy: 0c0c2e8598c9fa44130222409a737463e2a0376ad48d5b67ceebafd17f240ace
+    pg-gin: 230bb70e4ef4207f43838d5a0b498fec7cb1f7d017076b73bbf91c0f3e647b6a
+    pg-gin-spelled: 154ca6953be551550f6a0c5a13862f208b424b2645c8e7c2157bbaa72f255d92
+    pg-trgm: d323e816446940b6a3d83183c4aed442e2c8db9a24d5b8186dff08e9339a116c
+    tiger: ffe8d1fdf4f781778deec5d790a7d91fdfcd5bcbf87b58a1d612d5d57ef4bf91
+    tiger-fuzzy: bb860ba8a8263f9d24afa511207d552b0652d323ee5937c1c665343750bc1fd6
+- query_id: hard-california-evacuation
+  query_text: wildfire evacuaton califronia
+  query_desc: Articles about wildfire evacuations in California
+  category: hard-typo
+  docs:
+  - doc_id: 9b3edf2a-268c-57bf-acfb-64951fb97f62
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - tiger-fuzzy
+  - doc_id: 7bf9c912-ca8c-5a96-87c7-f4ffd2be17e9
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: a55bfed6-9f09-5992-bda0-aad44501c5e4
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: dc576fdf-fbb5-5f44-9af7-c22349c2c6c0
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 8573230e-aee2-5d2a-8963-9dbc063cdc36
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: bc67a05e-4fe0-5720-b7c1-dbfe17d7277c
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: ce51e38d-3f98-53ea-bb49-862d5c5c1c65
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 93112be8-b347-5fbd-b306-6d02289dd268
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 5d2bd5ee-f249-5ca8-b793-e3515c659e21
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 913d87fa-3533-5a54-afe4-741780cf3f9b
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: a0eac240-f7a4-5f63-97c5-b10ed23815e6
+    sources:
+    - tiger-fuzzy
+  - doc_id: 1bcea8ed-61c5-5cd2-bc0e-dd138dbb8e8c
+    sources:
+    - tiger-fuzzy
+  - doc_id: 06762d8f-644e-5f58-b3ce-9799fecae3cf
+    sources:
+    - tiger-fuzzy
+  - doc_id: 8e5dd292-013f-5e12-9956-bbf19c1fce91
+    sources:
+    - tiger-fuzzy
+  - doc_id: 338baf53-0f02-5f91-8aa7-52cfb054eae9
+    sources:
+    - tiger-fuzzy
+  - doc_id: b72cc223-5277-580f-9bbb-a384b14c10e6
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: fba723aaf5b2007737b23bacacfcefb2bf8878d7a519fb999e8591d9565dd4e9
+    es-fuzzy: 72b4ed9ee0cb7e573c3f41a8cba9780eb12639affa08a96604703071add6e062
+    paradedb: 2f08867c1fc8f5404c39849e806a9be699110096cdafec03bb3371df2b24a73f
+    paradedb-fuzzy: 51bbb8329e8242d523d5eda76de70dbf7068fc3a5038bae90120889f2d736f61
+    pg-fuzzy: 7621ccb1b959f5635c1c16db65794764a95eed895633e33be6c78fdb8866dd3b
+    pg-gin: 26df74f67bdf1d91680edcad541da3355d5f458960cf961ea9441915331680d3
+    pg-gin-spelled: 0084c6539bf38cb1e7c5ababacfc90f72f5e9cb9ee1b3d321950e78cefd06b14
+    pg-trgm: ea06eb4612dd99bef1aa350170304ca6deb3be38d7c99dd160babea905f79598
+    tiger: 69239de096a59a5a0e1f12a67fddcb1e634f1ab647c44a919e4de4439652b1be
+    tiger-fuzzy: 96f98ee2b69593776c60eeb21472f39e0a92fa3f05960b6e02a0290cb07ff14a
+- query_id: hard-cryptocurrency-exchange
+  query_text: cryptocurency exchnage
+  query_desc: Articles about cryptocurrency exchanges
+  category: hard-typo
+  docs:
+  - doc_id: 6fcff98b-f841-56fd-b043-417d080d0be4
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: e040f292-33aa-538c-85bb-9946f58ea03f
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger-fuzzy
+  - doc_id: 3cd5898b-9ed3-5171-8c3f-4b7222de8e31
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 903c8112-da11-580d-adf3-8dbf85ba9304
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 80277e3f-38c8-540a-9b21-5bdbf772f0b7
+    sources:
+    - es-fuzzy
+  - doc_id: 33cd6354-84e2-5547-b8e7-45dbca205925
+    sources:
+    - es-fuzzy
+  - doc_id: ee509984-cd71-5cf8-a379-028e156c1ce5
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: edacf015-baf1-5ee4-99f6-d6ab258616d9
+    sources:
+    - es-fuzzy
+  - doc_id: 2c3b9648-d929-588f-8778-0d2eea00440f
+    sources:
+    - es-fuzzy
+  - doc_id: 068332c2-eaab-513c-b763-6ff86cfae9d7
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 22eb4ede-48df-568f-a01a-c152e846a5e9
+    sources:
+    - paradedb-fuzzy
+  - doc_id: c5fba589-0c7a-5fe4-b161-804aa7dd1fcb
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: af8189f6-52fe-54a1-9e40-1a7fdc2a852e
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 123c52af-7be5-5163-9b4b-168569ecf756
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 0de481ca-5502-55b7-8655-28eff2fee63f
+    sources:
+    - tiger-fuzzy
+  - doc_id: 9ef10c2d-a4c2-5f89-92cd-53d56172ee38
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 12d0921e73c0bd2e9a3e67ff4b2a0bbcd25fecbc993512eec73f2997c8a6ceaa
+    es-fuzzy: d39d15f5c4a9e47563da8df32339b7758d6c2b996602bed7660123808df0d7cd
+    paradedb: 60b9604d6ae51f601ad0fc2630526580daf5c7d29bc12b3acd8f15e9c9266b79
+    paradedb-fuzzy: 2dd08786f5bce594cb11a3401d726225c41ae7774573f062523e2a83aa009db7
+    pg-fuzzy: c555cb266b67966391b656ebb99687e689578ac58afe74e967280ee90766b63c
+    pg-gin: 4d17652ec4b2005cd494ba9e83b0eb1fbc904e4dc54af6750a60305581920313
+    pg-gin-spelled: 0eb94d08ef4eaa761e96de8bf3657262e87bb321164ef089c1916affcf945681
+    pg-trgm: d9c31eed0678608e487209b931f690f855b6b3b29fd2973f892d32d6b358f7c1
+    tiger: d640a631290fd3d9ab651f58b1808eb521b4eb169b75b82e66cfca5044480673
+    tiger-fuzzy: cbd2ee733ebe7e64209dd54d6c1b2678ab7ebb64522affdaa8eb947e9b66372d
+- query_id: hard-chemical-weapons
+  query_text: chemcial wepons syria
+  query_desc: Articles about chemical weapons in Syria
+  category: hard-typo
+  docs:
+  - doc_id: e0f987a4-7763-59c8-9c24-7bdd1d703f33
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: f6b6f92d-259e-571f-a5fa-a44fe9a44589
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 06c1795f-6b43-50df-a3ed-9d15ba2643c2
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 292b5560-d05c-5f4e-9108-ad0702c76e19
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: f05e3064-2702-57b1-a664-8bde04e39c8a
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 9c8f4ef0-e2de-57e6-927e-d0b7cb9441c9
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: fff59ff5-eb5e-5f0e-a786-4b0b54ec03a9
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: d572ea13-10ad-5bef-acaf-742564b250f9
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: c1eba5b8-ea42-52dd-8ada-84023af3063c
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 305815fc-51ac-5445-abca-e78e307c9bbf
+    sources:
+    - pg-gin-spelled
+  - doc_id: 48060515-c5d5-5c96-8226-829e5d530b7e
+    sources:
+    - pg-gin-spelled
+  - doc_id: 6351831f-d4ba-5907-9f3e-80c116045888
+    sources:
+    - pg-gin-spelled
+  - doc_id: f0f7960a-3e7f-5740-9a1e-95d2833c8a15
+    sources:
+    - tiger-fuzzy
+  - doc_id: 8f6ee44f-980b-503b-9078-6165ccccb7a0
+    sources:
+    - tiger-fuzzy
+  - doc_id: d2a60fcf-5689-58c2-9b70-7923c291719e
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: d657268d31a123044c7c7af2e9bcab06b06a7059328a2e08de455e71b14f355c
+    es-fuzzy: af5d94acaa6ba25f0800ff6b21a4ccf0d96b6908f3a182ed5fc4a8bfcd580cd8
+    paradedb: 1ad82996d664dd5415fac04d5cc8acfba3bca459eec7de6594b9ad229e9226b4
+    paradedb-fuzzy: ca95f1c2bcac1e67c28cc7ed884a635f25d95ace39f4443edd959de91863228d
+    pg-fuzzy: 5b226a5d222aa0027aaa991c8c2702dd6fb6666f1989b9da7da51ce7960ed36a
+    pg-gin: 9bd9d4a47a77b9193edb82452f1c91ffe3a52daa6960b14cbb89598a36a4bff7
+    pg-gin-spelled: 2022500ef99f35c8e85ce74cc956fc8dde1c4f0c34870fb2bb8a0258ca79c18a
+    pg-trgm: e2251260ec0007868d56077827271ac42faa3420b44c380875297132cb8cb8b8
+    tiger: 3cc50e9dc9994e0e106aba756d9163c37f24f7302342b9d308fbd8d21fbf7484
+    tiger-fuzzy: dc78c546a1be1e6cdf5af08965d10fc4aa681a92871d091674db64aa64c66385
+- query_id: hard-renewable-energy
+  query_text: renewble enrgy
+  query_desc: Articles about renewable energy
+  category: hard-typo
+  docs:
+  - doc_id: abe12a23-ff9d-5268-8393-a121c8b4a949
+    sources:
+    - es-fuzzy
+  - doc_id: 48bbdfd9-6646-5986-9a7a-67dc7bc4e7f2
+    sources:
+    - es-fuzzy
+  - doc_id: bada7fe2-658b-5cf9-b0c1-1965ca3e0dc4
+    sources:
+    - es-fuzzy
+  - doc_id: 0a3dd163-84c2-5029-8d71-adf0a0b067b9
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 702c0481-f9f4-52cf-b89b-e42c05cee4eb
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: fe21fa92-d315-5b7d-8ab6-2ae779581790
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 17c0e028-2458-5c40-a7f8-91eb34f4dadc
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 2242a080-b34c-5798-b9c2-bdf23e80cb5a
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 316c8ae1-5eef-50d5-885d-89f355436c95
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 6eef6d39-a920-585e-a26a-6a989df27084
+    sources:
+    - paradedb-fuzzy
+  - doc_id: c118f033-4415-5730-9784-c8368524b8c4
+    sources:
+    - paradedb-fuzzy
+  - doc_id: cf5f6c64-3929-55e2-bd28-6c37ea5ffbeb
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 8a313b8a-2ce2-571c-a489-06aaac951ad5
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 2824d79d-f173-5629-a8ac-d8d02146c27d
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  request_digests:
+    elasticsearch: 22637a3b80bed952af2d55ff969b49287c4311cc9d092c3e6d45ebb33f216cca
+    es-fuzzy: d26843176e89c23840da788b0c3a6ab21065d8ba9ca2982224dcff15515d4e9c
+    paradedb: 89789861e8ae172834f738a8d42393c046c885be8b5f1a8b96db67ca5c8b47d4
+    paradedb-fuzzy: a2e5545c5093d0f3c08b12e336c30ba7e7e4de7647e3fd8e6c4a187bfe94bd39
+    pg-fuzzy: 751305643f621013aa0f219fa54261b147e0c49bcc760d6e3736d7b249591575
+    pg-gin: f52d3e2ead9d52c0d20020d17cebcf601049d8b38a72415e8fde5a959c7eb3e5
+    pg-gin-spelled: 45c84119f75df3f6250a6dbd494cca8b6d52c0314ace14b65bbdbdf7533cf4bb
+    pg-trgm: 3ab123069d312e025649d65a21009dbe307b178faccf92580ecb04a26983bebc
+    tiger: c57aa874061ebdce842cf9d51356e047e940efaf2bc58330bce87e87962c7f33
+    tiger-fuzzy: f38176fec5bcd4f094b91c76981970a0bb38e439b37c9fc31eeb12d2aa5e2930
+- query_id: hard-supreme-court-nominee
+  query_text: suprme cuort nominee
+  query_desc: Articles about a Supreme Court nominee
+  category: hard-typo
+  docs:
+  - doc_id: 756a9b9e-971a-5c1e-a505-dee4a07b5534
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin-spelled
+  - doc_id: 236c1238-f41f-5290-910b-8a0f2b653c4f
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 119d1f17-2aaa-52ea-aa38-6de63aedf839
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: 01d8d585-9a53-5cfc-9405-5e6d9c23ce45
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: ffd88fb2-b23c-5bc7-98c4-7230bd91d6d0
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+  - doc_id: 0313c2f6-aec6-54e3-ad5b-03ca1babf5cb
+    sources:
+    - paradedb-fuzzy
+    - tiger-fuzzy
+  - doc_id: e54f572c-9882-5c55-bc6e-0ac87d619654
+    sources:
+    - paradedb-fuzzy
+  - doc_id: f7c7b727-e421-561e-887a-f4d954e78cb7
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 6f264492-55da-560e-8c9c-b2161f96e158
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: ac5d94e0-b4c9-5548-b90a-d17b989ba247
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: 75117804-5aa1-51c4-9ea4-a20f1ea34c27
+    sources:
+    - pg-fuzzy
+  - doc_id: 764ab7f4-e91d-55dd-bdfa-b827d593afe1
+    sources:
+    - pg-fuzzy
+    - pg-gin-spelled
+  - doc_id: e5bce585-4c19-5d49-a455-3742729790fa
+    sources:
+    - tiger-fuzzy
+  - doc_id: f8805a6b-adf9-5e24-a5bd-ed84e3070c58
+    sources:
+    - tiger-fuzzy
+  - doc_id: 33356d22-f4c7-5126-b57b-93bfa3855d5e
+    sources:
+    - tiger-fuzzy
+  - doc_id: 15f125fa-fd1b-51bb-b4d8-b96e33d16b25
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 1673d929a6fc30defcb1ae2bf1427b988a0b7f00a6d2b4791d19628cef05d996
+    es-fuzzy: e738eb54f68ddcfa7f1f9fe95eaf7bb7038f5079adbb044d467701df436597bd
+    paradedb: f315fe8c793383a225ef7768da70df9a9f29d182d772a294eac8773ec4bd0665
+    paradedb-fuzzy: d6003d2d2fc655ebc0de99159e4d505a01dc3090e123bc08a8e6493e1096eeb7
+    pg-fuzzy: 2fe83a855a8daf9413699d279d60bb8e5c7f8cdc7c94ee747913cb8eea0e2470
+    pg-gin: a76e6d85e61614158d9ff73fc4189bb1173e8ab600f85ceffc9ad9d66c5ebf1f
+    pg-gin-spelled: dc13c5aaba9e496086ca4a9830374aca626ad2cbec1b0cb47f59aa298c989ac5
+    pg-trgm: 2ffd21a97516cd6bfedcdd09c2214ae8a3257bb0285853d8b8e1c4e4a01f6550
+    tiger: 180f44fba5414e6f217e12f20def6c58441294a1408b745fed812fb15e2aab44
+    tiger-fuzzy: c60ac6d6e24fcb9edc402e2aaaf3325c710d425035c5dbb2641d0567274d0d07
+- query_id: kw-solar-eclipse
+  query_text: solar eclipse
+  query_desc: Articles about the solar eclipse
+  category: keyword
+  docs:
+  - doc_id: 694d3107-9d27-5f7b-ac87-ef0d3ef3ec13
+    sources:
+    - elasticsearch
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 19ac0789-66a3-510d-a86d-ae64353bcb5d
+    sources:
+    - elasticsearch
+    - paradedb
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: 18a8380f-eaa2-58a5-abcf-338696cb5269
+    sources:
+    - es-fuzzy
+    - pg-trgm
+  - doc_id: 368c38a1-759f-5e48-9544-33d8da0dc241
+    sources:
+    - es-fuzzy
+  - doc_id: 418c4f79-80a7-5d64-b021-ef6673dbfe73
+    sources:
+    - es-fuzzy
+  - doc_id: 8f0ee1cd-9f43-51b1-a39a-370c0dbc4eca
+    sources:
+    - es-fuzzy
+  - doc_id: a5e542c4-6557-5c27-af6c-99a3d7276c88
+    sources:
+    - es-fuzzy
+  - doc_id: 98987027-f673-5676-b71a-485653e5910b
+    sources:
+    - paradedb
+  - doc_id: 37b2dc5d-c1ef-5949-a726-2bc9a481a9b9
+    sources:
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 2d392c20-1b19-5c21-a394-e5bf8fb74346
+    sources:
+    - paradedb-fuzzy
+    - tiger-fuzzy
+  - doc_id: 0c446bb0-d490-5c65-b87b-f43dd4a391b2
+    sources:
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: 464767b2-3019-523e-bdd2-1b9564e7a417
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 10bd45a9-464f-58f3-84f4-5f0213b5e816
+    sources:
+    - pg-trgm
+  - doc_id: 13cfeea5-241a-5334-9994-4df115d2d5cc
+    sources:
+    - pg-trgm
+  request_digests:
+    elasticsearch: ec249c5eaca40e6c3c56ebbbe04ba324f1da68e19e3e995508a8893c7f4f1c36
+    es-fuzzy: eb766727ca89dc96a0839499070ae35b3a3878cdbfc03cf795982c49271c78c9
+    paradedb: 424ff8aac470ac52d72a085afacccfae4739594e8f8b0eb8d4ffce0739653b3b
+    paradedb-fuzzy: ef178401765f44649f2112ab627cd1f493ff1a42206358a24bcc4cc36c6f7931
+    pg-fuzzy: ad65e5748be95475221d649627aa5fc48ded0eba38d1d548bca37a613c93e2f9
+    pg-gin: 8f5f307f1fe22a9483fe39fafa2fcfedb61a4f1b926c1f112e28681e7a1ac656
+    pg-gin-spelled: 8f5f307f1fe22a9483fe39fafa2fcfedb61a4f1b926c1f112e28681e7a1ac656
+    pg-trgm: 0dffd07d60eb58290e0025df2def404515e594478fbfedf37d7ff435e6a8393a
+    tiger: 5d84a90006517eff16fe11ec2b78013b3c84663e089854d6278a106586edb8d5
+    tiger-fuzzy: 27a58a1f9c16e6ef7708a5570bcde1c0f364ff1fe517399788a526411616855b
+- query_id: kw-pyeongchang-olympics
+  query_text: pyeongchang olympics
+  query_desc: Articles about the Pyeongchang Olympics
+  category: keyword
+  docs:
+  - doc_id: 3a36e8b9-46f5-5a41-9f1e-25fe05cb9a86
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 54068727-5276-5ab7-97ef-efcad3ce6857
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 47cb44a1-b057-59dd-873f-e32c58e07b0d
+    sources:
+    - elasticsearch
+    - paradedb
+    - tiger
+  - doc_id: b9db5a43-ebe5-5c0a-b1cb-1b3075213e78
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: 36aaea8f-970d-5dab-9326-379b9974949a
+    sources:
+    - paradedb
+    - tiger-fuzzy
+  - doc_id: 58155a26-f277-5a0a-85ed-95602c5458b5
+    sources:
+    - paradedb
+  - doc_id: 04b26a76-a67c-51c0-9237-9fd65c271dd5
+    sources:
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: f61eee3e-7633-59bb-8db7-34bf6cbee4e0
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: a20f8cd9-f171-51d5-a9a0-3f8498961d0e
+    sources:
+    - pg-trgm
+  - doc_id: a57610c4-da52-50b1-8640-4fa395a510cc
+    sources:
+    - tiger-fuzzy
+  - doc_id: 5109f820-a361-5e0c-b4bb-787ac09fc2bd
+    sources:
+    - tiger-fuzzy
+  - doc_id: a7772773-2558-5a51-9a9f-5bc7d60ef771
+    sources:
+    - tiger-fuzzy
+  - doc_id: 731c6430-b9b4-55b9-82ac-f6988c99e555
+    sources:
+    - tiger-fuzzy
+  - doc_id: 5dbe52f0-ac89-5442-9ff3-7e3b4bbc5ab7
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 166ee68c5aa09ca250662731bf7180492f6c381a32ff022491efc53ed69dbf0c
+    es-fuzzy: fdb24b366a9ca0d69aeccc92fd98139e6d57c5829290865c47079368b32c2632
+    paradedb: 8fa4ae2bd8b5644ef5b163fcf7acd05220ed3c3ca6d21c21fb896dc22186f57e
+    paradedb-fuzzy: c99f759d4c1b4f6e123f25d2ddad2e0f82faa8299cbe8065f55b7d70946a267e
+    pg-fuzzy: 7c17b8a71becc427284696d7719dc6d6ca78f6d5de7623cf313cd9a7f79fe144
+    pg-gin: 77631139ef4faa544c0d7e70b6ad2ef47a746393dedd0c20e509642fbbacf125
+    pg-gin-spelled: 77631139ef4faa544c0d7e70b6ad2ef47a746393dedd0c20e509642fbbacf125
+    pg-trgm: dd05f1ade6f796ba947fce1ec2a66085aa34052608de5a73df08090984704f8e
+    tiger: f7be2ed5ff8f633db0db4e1b517c472d1adee4f83d203fca7c2a307a991ea663
+    tiger-fuzzy: 63239be78dbfc738c5839ce37d66888930b2282248c72019af1a85757d6761e1
+- query_id: kw-stephen-hawking
+  query_text: stephen hawking
+  query_desc: Articles about Stephen Hawking
+  category: keyword
+  docs:
+  - doc_id: 608b891b-6491-5bf4-b087-c66e98d01a7e
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 5c48869d-36b4-5891-961b-6bc0f78d45f0
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 0118f73e-f3cb-5b19-9697-559daa8f2db7
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: 9d540080-a3e9-5c3d-b7f1-f66e7a0b049f
+    sources:
+    - elasticsearch
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: b1d200f6-f63c-5806-81b4-5da11f1699f6
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: e7afd395-3547-5d18-a5cf-6610124b808c
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - tiger
+  - doc_id: 71760cef-ff4b-565b-86ee-bede14a81978
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: 234804c9-df1f-5065-bb4c-7bce72d042e2
+    sources:
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 69cd1e13-84b9-50db-9342-ac0322175c1c
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: 70d3d70a-24d4-577a-8af1-94864b6949b8
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 6a2ecdfc-b443-58a9-9373-f8ccc456716c
+    sources:
+    - pg-fuzzy
+  - doc_id: 806e5c52-96cc-5e8a-b332-34f80ec4a51b
+    sources:
+    - pg-fuzzy
+  - doc_id: 3e916f78-5d53-5e56-b97a-c96979336da5
+    sources:
+    - pg-fuzzy
+  - doc_id: 7b0f64ae-9ab0-5ebb-b8de-727a0ac2ddf3
+    sources:
+    - tiger
+  - doc_id: 9096234e-c07e-5a50-9f56-85dcc252f9d8
+    sources:
+    - tiger-fuzzy
+  - doc_id: 13756254-9427-551b-9528-c0c16865aca2
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 5b4ae79354edba8c1218192a0afc24b9102a173b7d99ade93c2049f180a01e63
+    es-fuzzy: 71c9626862e062c4830da5301f891859b4a2e9e9eb4e3e8a661e03b93e38a8ab
+    paradedb: beeddfd8b10e65647f6ffc47aeebe7f58d110936ce5c6b83b01ab6d79ff54d2d
+    paradedb-fuzzy: 8240a28e2bffc2ac7a1214767ad46025b140a6f61d31b539bff3d4fb22c8f77d
+    pg-fuzzy: c24028916a7a301346c1bbb2b2be862442f7e1a781a0ab3e2e34cfce820dad13
+    pg-gin: 089b6b57f61d88366745e56c20c12ad82a00e148b16eddade38ebf8cb9b4a88e
+    pg-gin-spelled: 089b6b57f61d88366745e56c20c12ad82a00e148b16eddade38ebf8cb9b4a88e
+    pg-trgm: bd3d64b22d97c2efb71def31f0f803b45f64ee1df7a4830681a4e9707d38270d
+    tiger: dbee7940aee10da760551e48694b3ecb601a9adfacbe9a3c7834ce4f1887eb36
+    tiger-fuzzy: b538c4cfcad1b3909deeceffe81edd195958b8cb912b5d573c55c7ce405d7354
+- query_id: kw-puerto-rico-power
+  query_text: puerto rico power outage
+  query_desc: Articles about Puerto Rico's power outage
+  category: keyword
+  docs:
+  - doc_id: c7dc3b6b-ec16-5f4f-8227-1eca99c2225a
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 0e7182a1-a4af-5145-83f0-00772a68b62d
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 24b1f397-aa48-562f-ab91-4ac29122e0f1
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: fd315d25-11f0-53d3-b044-faf4bb025291
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 76b113ca-5468-5b06-aed9-2b2d0653e945
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: d57c2729-0172-5aa0-b490-d0fb2df9add8
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 4525d4d1-7561-53de-a1b8-e6ecf0afa084
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 9cbb3b05-4e50-5e74-90f0-c17a6354ac4a
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 41f1834c-941f-573e-b247-0a643dc5b727
+    sources:
+    - pg-fuzzy
+  - doc_id: 467dc9c7-6065-563c-99a1-fdf3f8605ef1
+    sources:
+    - pg-trgm
+  - doc_id: dd443720-1140-58e9-a366-8b27514bdbcb
+    sources:
+    - pg-trgm
+  - doc_id: deb5d0b2-5111-5f69-a758-746fbe12ca0e
+    sources:
+    - pg-trgm
+  - doc_id: f02577fe-9391-520c-b19a-ef4c177462ac
+    sources:
+    - pg-trgm
+  - doc_id: ecda5ed6-caab-5e41-b3be-c6e85d9bc4bd
+    sources:
+    - pg-trgm
+  - doc_id: 8ad7b4a4-2868-5f47-b15f-cebae11bbd38
+    sources:
+    - pg-trgm
+  - doc_id: d88f04a2-7d5e-55af-ba25-00255029eb45
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 182d6125100adf54007a98c0c040b7ab37d8b1822317f32687e25e7092c2fcd9
+    es-fuzzy: 519fa73c5c0887a55188bf71590fe4a7f7a95f0b4722690f1efeb9ecb7944445
+    paradedb: cd39d227223acbacdfcbc3032ef490446ca75f15e03edf580504c194d693b8ef
+    paradedb-fuzzy: c10b18eb1f24bf0b41a1c5d1b483935b48934ac66f9b9e3cc03f55ff62666a9c
+    pg-fuzzy: 927e1a9f28f01d6eec74e933a633a9d10b791e97872d6391ecab2a7ca9053fbc
+    pg-gin: 86a9eb9a0de6eacb874d597b45bba44ddbc0b3811bdbe7b9811a2deeeef35c66
+    pg-gin-spelled: 86a9eb9a0de6eacb874d597b45bba44ddbc0b3811bdbe7b9811a2deeeef35c66
+    pg-trgm: 54adde96f8ab56353a47c97b410890a5dbf9ae38c8bc8afed52f66ff26916e7e
+    tiger: 4c07ff413abce2e77664cb016e406d75c4ac540dca9fdd192a474172cf62da9f
+    tiger-fuzzy: 4abb165a436d472ed2b3c4d891af1610f939c09cef507af7ba3632679911b6e2
+- query_id: kw-anthem-protests
+  query_text: nfl anthem protests
+  query_desc: Articles about NFL anthem protests
+  category: keyword
+  docs:
+  - doc_id: 71b9c335-db1f-5da2-b230-2cf3bcd930fa
+    sources:
+    - elasticsearch
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 3dc80efc-5b93-545b-96ba-13932254302c
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 86098f0f-d152-5e80-92f4-5f60abffc351
+    sources:
+    - elasticsearch
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: bf977525-b5b7-5c91-bd8b-75bbdefdeaf5
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: ec725448-42ac-56b2-9fdf-0de021c85367
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: e524fdd6-9562-5b7f-ae01-fc37b4f67fca
+    sources:
+    - es-fuzzy
+    - paradedb
+    - pg-trgm
+  - doc_id: 2488b80c-bed6-5df2-8767-ca374758ac73
+    sources:
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 145558c3-8a09-5f5a-9561-d7f86f7014b5
+    sources:
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-trgm
+  - doc_id: 0d6d270e-8920-5a15-bacd-f35fcd31776d
+    sources:
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 6eb9c7c4-4e77-59ad-af19-219668436493
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 97ae9a45-e1ad-5dd6-8428-ce816838d7f0
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: fdd6263e-135e-5b93-aeb5-defc53a38b2f
+    sources:
+    - pg-fuzzy
+  - doc_id: 406f8128-d0c3-5396-9c3a-f2487b57d0d2
+    sources:
+    - pg-trgm
+  - doc_id: 4a81893a-c4d7-50aa-85ed-6f4dafaa43d6
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 9ba3e976b57d28b31bd671dd9c129af2727530fbbc0c64619d569ec5847e0b26
+    es-fuzzy: 0283840cfce464ecdf4313df3d36f289a9b35628c0151fdc8521537bb7a0866b
+    paradedb: fbc237fb1198dbb71db262a95f6bb83de6e7a9b767be3458177a95b4d77b7a8f
+    paradedb-fuzzy: d466f0d8815a79cf7b04a16ca11a25cc3e123a3e4dd2d4f9a5b41657aacc3a54
+    pg-fuzzy: 8fc6e3c848eacb6b2194d93fcc5f2dcce924e8997cd5a388bd58daba26b15f92
+    pg-gin: 4ba76c0628692a37c3461c9237ecf53ef7b712123e039cc6f98ae021950b3a40
+    pg-gin-spelled: 4ba76c0628692a37c3461c9237ecf53ef7b712123e039cc6f98ae021950b3a40
+    pg-trgm: 716703b1845effe54c8addf066cd60ea77ff25914327af03ef35dee902063171
+    tiger: 55d0c99bfbf8f410e3b395dae4f7779f9c9575f49cc37cbcfa85229fcc686fd9
+    tiger-fuzzy: e8c275bdbad2ae33d55857f8339fd15e5910886690fc5420887b989338eb3cf3
+- query_id: kw-amazon-whole-foods
+  query_text: amazon whole foods
+  query_desc: Articles about Amazon and Whole Foods
+  category: keyword
+  docs:
+  - doc_id: 322a9e6b-a0c2-530b-8480-421bc2e7d62b
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 6615a110-3909-5d72-a5ea-e3196ad10864
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 1cc09bc6-7daf-5a87-b9b6-81199c94cd42
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 090e548d-1675-5cd7-a1bb-5185c8abaec3
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 14376df3-369a-5ec4-9f60-0e026a5b6be5
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: db794515-6469-5097-80db-19ec62510323
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: a271ccd7-00b4-591a-92af-22c9da0f5d76
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 952ba106-6806-510c-b4a9-0d5eb861c6b0
+    sources:
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 32b37380-7683-50eb-bceb-7acf59a1118f
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 2675eef8-b9e1-584b-a6c4-fe7496be13b7
+    sources:
+    - pg-trgm
+  - doc_id: 3bcc0739-6457-5d70-a324-9d3a8553f12e
+    sources:
+    - pg-trgm
+  - doc_id: 52c92a0a-f232-5cff-adf5-35f9fe29844f
+    sources:
+    - pg-trgm
+  - doc_id: 6597ce6f-c238-5093-8601-ceb58c4b4430
+    sources:
+    - pg-trgm
+  - doc_id: 943caaab-0155-5f4e-9bac-8ded1c5bf5bc
+    sources:
+    - tiger-fuzzy
+  - doc_id: 2dcec353-1a91-56b2-86af-b93bf67a81ef
+    sources:
+    - tiger-fuzzy
+  - doc_id: 8ae007ae-d5da-5b0f-bd02-8607c2a07089
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: e44521250f058031c6f55218ef5ed6a9159c79755aa32c0de4c97964184dd392
+    es-fuzzy: 25ee90ac720f40f30a2063161df61018ae82dc3dd6c35eadbf8d28b156a9cf7d
+    paradedb: 7e93bb6eea97a5bcf8b914e48973c774c21e223584deca840a66eb4cdbae8d0f
+    paradedb-fuzzy: 4c8e5bde85e20fc997e2fc165c3b7a66ee5c3485a589adfe2f02d9c73a55e0b3
+    pg-fuzzy: 2751ba3e0ed1a912efe28165b86965dd162d4aac881d299bb6074d20c0fb3521
+    pg-gin: f952c257cbce49c0010b77d92d92dcf287ab043c0a47de1834efcb2f0b6eb0dc
+    pg-gin-spelled: f952c257cbce49c0010b77d92d92dcf287ab043c0a47de1834efcb2f0b6eb0dc
+    pg-trgm: 62df71e8445c054f8102a07becc3dfce106e44fc35f7c51f9c107ce37c175de3
+    tiger: 29309b98ec30731521702892d2bcc2abec89dd34f53c826395e60c267e16bd8c
+    tiger-fuzzy: 2e0d5c2bf59328c86017e68a4f95d3c910e5bea728783b75bd0ef6fb10c057f1
+- query_id: kw-paradise-papers
+  query_text: paradise papers
+  query_desc: Articles about the Paradise Papers
+  category: keyword
+  docs:
+  - doc_id: 800d1029-a8cc-58e5-a93d-70ed9c25fdc2
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 7bfde788-8e44-5e3a-8836-ee875b8886bd
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: d14e4fa9-6b7c-5346-9b2a-7f17b92b744d
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 2500c3a3-006f-5d82-9407-87c43f985327
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 3f3dcc46-2cc3-5766-a220-ac18cb09e1dd
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 1d92600d-4ebc-5b06-a477-cb22030b6885
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 5ffece28-3807-535a-a6fa-376b612486b7
+    sources:
+    - elasticsearch
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 195b5cbd-d41c-5ad0-bee8-23db9f05a428
+    sources:
+    - elasticsearch
+    - tiger
+  - doc_id: 214aeef1-2057-593c-af37-c0fc9021095c
+    sources:
+    - es-fuzzy
+  - doc_id: 0a3224bc-5acf-55c8-86f7-a3527ce58c83
+    sources:
+    - pg-fuzzy
+  - doc_id: 557b6b52-0a8f-5360-8594-7107066d5d28
+    sources:
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 1dcea0b1-9c4d-512d-a73b-081ce977fc06
+    sources:
+    - pg-trgm
+  - doc_id: 469304f4-d41f-59af-a7ba-40eea7cdada4
+    sources:
+    - tiger-fuzzy
+  - doc_id: c5868330-5152-58ae-a2d4-e4bb37fefc7d
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 10d3e2255d60ec63ea4d732aadaf594996cd0618fa8539f0fbddc55df422b4f9
+    es-fuzzy: 25ba8b16cafbd3be4e93fe48fef3ed9cb94f79a07d95a227a77e69d8c91b055d
+    paradedb: 23944cb5998eca3788332d77cc95bc39cc8fc91262534f20133be318fd185c5e
+    paradedb-fuzzy: 6e770767f39414c676adb5440ffcf0d923b48f7173a93b5fd8908c6bc82191bf
+    pg-fuzzy: e9a3741427ac0fa44c81f069fb078896146d17363fb9392cd60990a49c95a8e8
+    pg-gin: 97007c4ee0c1ffa1f3c1aca5d7e75eec355fbb2ec9718394650d60b4d98db888
+    pg-gin-spelled: 97007c4ee0c1ffa1f3c1aca5d7e75eec355fbb2ec9718394650d60b4d98db888
+    pg-trgm: 07cd146cd88b14ef9f5ed31410ce6e9df192d63709a88ee2c810df1bb23a1583
+    tiger: 34e52c093e09e8d8f33c6d1f5afe81a44f49f6971dbb5f6f027124d784920d72
+    tiger-fuzzy: 454b55b7f5dd9188dd2746d3b22344397a435c51192269c529a4074972e62a23
+- query_id: kw-disney-fox
+  query_text: disney fox deal
+  query_desc: Articles about the Disney and Fox deal
+  category: keyword
+  docs:
+  - doc_id: d00844cf-a669-5104-9b99-af706f34e827
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 245c7e87-93e6-5aaf-8b58-4753c610f05c
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 038771cd-393c-5555-b573-541f8dd191d9
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+  - doc_id: 2e28aa1e-ae54-5253-a654-036c497d9618
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - tiger
+  - doc_id: d79af567-263b-5df6-bc48-f58a1e612ebe
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - pg-trgm
+    - tiger
+  - doc_id: 41773c63-ca55-5aff-82bc-40d5c575914b
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 649f7f02-5aa1-5f2f-800d-6b141943c18d
+    sources:
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 49ec6de6-9036-5498-9d0d-25f6d688c540
+    sources:
+    - es-fuzzy
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+  - doc_id: 9a257233-ce6b-58e9-adb5-6ec0ed3603d1
+    sources:
+    - paradedb
+    - tiger
+  - doc_id: 84a3fc65-13f2-5ef9-866f-43f198db6c06
+    sources:
+    - paradedb
+    - paradedb-fuzzy
+    - tiger-fuzzy
+  - doc_id: 1355f57c-8de8-5ab3-ab7f-cda53a1179f2
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 3857b461-28ff-5127-9ddd-812c1f125839
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+  - doc_id: 52470680-604b-5c17-95d5-b28d2c5790ef
+    sources:
+    - tiger
+  - doc_id: f298424e-9d7a-5839-837a-52f9467a4947
+    sources:
+    - tiger-fuzzy
+  - doc_id: e4e26b78-d73f-5cea-8a9f-7cd5818c83ab
+    sources:
+    - tiger-fuzzy
+  - doc_id: aafb6b02-76ea-59f9-9820-50971e067e54
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 9f6b47f7e15db053a697ecb4a698bfa0fedc86dd3c794ad5de19ed5da8af526b
+    es-fuzzy: 3a392448f4f9a2708597df23e6655eb9b79626a65d2c0bc131f7e6de67e06bf5
+    paradedb: 15542d17bd8e70737cc42485a14db34808a3ab3d5df66bdca294062c7e1c9e81
+    paradedb-fuzzy: e3869de8615156968b41fe36d0a35d5e6ae6f3804e289d772f6827fe29d946f8
+    pg-fuzzy: c3bdc8f7c9d7f0ab8b165cbcdf01d0b07f86c2f4ef51182ded40abffcb06cd94
+    pg-gin: 274f1a08b54ebdd01bc24bab702fc3dd21e4c099ecdb5075ac7515f8f91e9a7a
+    pg-gin-spelled: 274f1a08b54ebdd01bc24bab702fc3dd21e4c099ecdb5075ac7515f8f91e9a7a
+    pg-trgm: d1ad3e7936cff42171f80d43bb16dfe203037e539c94baf59dc004c605ed18e2
+    tiger: 6fb2dfb2388c9510c719bd5143d054c01cc1f8b5270d0f63611679c272d5800e
+    tiger-fuzzy: cae5a9df67b02e99426f4ebd2c54ec93679e16df02a23c4423bec7f577f2e4e9
+- query_id: kw-starbucks-arrests
+  query_text: starbucks arrests
+  query_desc: Articles about the arrests at a Starbucks
+  category: keyword
+  docs:
+  - doc_id: 949d28e0-1991-5bf2-b275-5819d031c34b
+    sources:
+    - elasticsearch
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - pg-trgm
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 9e8106f1-daab-5980-84f5-a0036bca9a5d
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+    - tiger
+    - tiger-fuzzy
+  - doc_id: b5b7b801-4827-5215-9932-5c5c921d7c32
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 56cfeafb-b4e8-5f68-906f-199f47e0cec5
+    sources:
+    - elasticsearch
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: c92a421f-f1c8-579c-92a9-ec93058a7203
+    sources:
+    - elasticsearch
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger
+    - tiger-fuzzy
+  - doc_id: 1e9329d4-09e6-5bf1-9472-4959f9fe5f24
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: 076d8667-0fbc-5974-b5f5-d59ce0c9e677
+    sources:
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+  - doc_id: ee4e1016-5f53-547d-9530-581d58f33668
+    sources:
+    - paradedb
+  - doc_id: 6661b044-6925-5566-b373-5a12f3cdf000
+    sources:
+    - paradedb
+    - paradedb-fuzzy
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 1a31449e-724f-59b9-b922-89b0dd63c08a
+    sources:
+    - paradedb-fuzzy
+  - doc_id: 48b2efc3-32b6-5796-bcd3-f389616a0974
+    sources:
+    - paradedb-fuzzy
+  - doc_id: b0b556fe-acbf-5b25-9714-f1bfa0394f78
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: 34844d42-8287-5ec1-91fe-7216785d529c
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: f44e6dc6-3cb4-52f4-b635-ed877ffc8540
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+  - doc_id: b17f0801-adfc-5680-8110-45c33eaf7970
+    sources:
+    - pg-trgm
+  - doc_id: f8c4212a-a42d-5f19-b2cd-af768dacf207
+    sources:
+    - pg-trgm
+  request_digests:
+    elasticsearch: d2c26ec936bd8417aa86833438e1368dc8d9fc87d2e407d45d56b6a79e8bcfb6
+    es-fuzzy: 579566ae087226ef2a0f4f10fc26ab36817ec169bc053d68c23c729d5dee79f9
+    paradedb: 96c7713931b9f16cddaa620db8f797a8c8e16004e2e733be82996208cf79fa6f
+    paradedb-fuzzy: c019ef618a0a201cca2c3cb1c8840abdead3fd9dc02258ad3092cd5405d04b5c
+    pg-fuzzy: 74fcd0d0a5ef4f1fbd9a56e481e043b5ff204f64926baed9b2d9ed075bd59cf2
+    pg-gin: dbdef266053307d12dfc91b3da045676b78a669856fb33911ea2038fc5d75639
+    pg-gin-spelled: dbdef266053307d12dfc91b3da045676b78a669856fb33911ea2038fc5d75639
+    pg-trgm: e2a35322e7653d8b93709eb399dc748c6a32cb751007dc5b760f5e7230e2e055
+    tiger: 57392a8d3ec354089a2b45f160ef3d0470b5cc2fa4a53851f0a6f3c47f45ad0d
+    tiger-fuzzy: eee5c3e9ce5a6ea7c74df0a34c6f5a2542b04bc1d79a9e70b64a3f3f417b920f
+- query_id: kw-uber-self-driving
+  query_text: uber self driving crash
+  query_desc: Articles about the Uber self-driving crash
+  category: keyword
+  docs:
+  - doc_id: 6db5d997-dc95-548f-a599-c3dce237f150
+    sources:
+    - elasticsearch
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+  - doc_id: 8abcc125-ccf5-5047-8174-e07d6f96b5ce
+    sources:
+    - es-fuzzy
+    - pg-trgm
+  - doc_id: f2e3cc0d-9814-544b-bcb5-5a6484763113
+    sources:
+    - es-fuzzy
+    - tiger-fuzzy
+  - doc_id: 562d7a52-16b9-56d9-9d13-68484a25ff4c
+    sources:
+    - es-fuzzy
+    - paradedb
+    - paradedb-fuzzy
+  - doc_id: 67169a6b-a8df-52e1-9a9c-d1861ddfa59d
+    sources:
+    - paradedb-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: db50c80f-8b80-574d-b98f-b9755641a4ad
+    sources:
+    - pg-fuzzy
+    - tiger-fuzzy
+  - doc_id: 86174291-ca23-59e9-87a9-c275ac517a09
+    sources:
+    - pg-fuzzy
+  - doc_id: b68ed7ac-3fda-54a6-9d67-b144d8c4496a
+    sources:
+    - pg-fuzzy
+  - doc_id: 2bf96141-7234-58ee-adae-b98852a82ff7
+    sources:
+    - pg-fuzzy
+    - pg-gin
+    - pg-gin-spelled
+    - tiger-fuzzy
+  - doc_id: cc08e04d-faaf-5b6b-9b2e-b70d5a356b74
+    sources:
+    - tiger
+  - doc_id: 9146b772-019a-57b4-8f9f-d235c2bde86a
+    sources:
+    - tiger-fuzzy
+  - doc_id: 8c7f555d-2a1f-574a-bbcf-65ffff6768b8
+    sources:
+    - tiger-fuzzy
+  - doc_id: 357d439e-3830-5553-9f0a-e1ae6d69f0d1
+    sources:
+    - tiger-fuzzy
+  - doc_id: 48fd6974-bab5-50eb-acd7-af02fceec913
+    sources:
+    - tiger-fuzzy
+  - doc_id: fadb7f4a-e6ca-5d66-872f-795fb4857a94
+    sources:
+    - tiger-fuzzy
+  request_digests:
+    elasticsearch: 0949c29b8aee3ab3f18457ac25bd1a08c331661510e770bb164ef3a415abf1da
+    es-fuzzy: 0b271b537a58b4f4a14bc874e5daf9856ac442b94456678c61a79226d0134a8b
+    paradedb: 48b4d0befc2966377c28df1af886f85efd277f0c643c84e3c789c100fb3f1997
+    paradedb-fuzzy: 21a8fc149be2db1ac2e68e47802ea730270c6b1ba315325ce09fef6dbf2b69ac
+    pg-fuzzy: 2490999feb1d3b1d4aaf46ca8c81d8b1a68a5ffc925acba100fe19d9bb4574d1
+    pg-gin: f1468591fbea88ecb19152241b4e178f1129323aa5e9726f6ccce79804f17f43
+    pg-gin-spelled: f1468591fbea88ecb19152241b4e178f1129323aa5e9726f6ccce79804f17f43
+    pg-trgm: b24cd0d95b5be0746649c68a12b1ae461d30a236045dcc3c5bf0ddb3d2cff087
+    tiger: a548216487798b2af615b9383b0eee03c0bc98636568216c0e5501862a3843e9
+    tiger-fuzzy: bb5d539e0b6aa32e3031ea460b880fe588bac9869c84b3e1b1d1c229da1a371e

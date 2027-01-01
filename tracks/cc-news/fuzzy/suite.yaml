@@ -2,35 +2,72 @@ schema_version: 1
 id: cc_news_fuzzy_v1
 name: "cc-news fuzzy v1"
 description: "Typo-tolerant search over cc-news: 30 queries, 10 with one misspelt word, 10 harder, 10 spelled correctly"
-version: "1.2.0"
+version: "2.0.0"
 
 corpus:
   name: cc-news-canonical@v1
 
 templates:
-  - id: pg_multi_field
+  # fuzzy_tsquery (schema 004) expands each word as typed to at most 50 corpus words
+  # within its budget, a swap counting as one edit, ORs a word's expansions and ANDs the
+  # words.
+  - id: pg_fuzzy_all_words
+    args: [terms, rank_norm, limit]
+    query: |
+      SELECT a.id FROM articles a, fuzzy_tsquery($1) AS q
+      WHERE a.search_vector @@ q
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', a.search_vector, q, $2::int) DESC, a.id
+      LIMIT $3::int
+
+  # The expansions of pg-fuzzy. The bm25 index serves @@ for at most 64 terms, which two
+  # expanded words can pass, so the words' AND is a post-filter on the ordered BM25 scan,
+  # which grows its batch until the LIMIT is filled (README, Pre-filtering and Post-
+  # filtering), and BM25 ranks every expansion as one query.
+  - id: tiger_fuzzy_all_words
+    args: [terms, limit]
+    query: |
+      SELECT id FROM articles
+      WHERE to_tsvector('english', search_text) @@ (
+        SELECT to_tsquery('english', string_agg('(' || alternatives || ')', ' & ' ORDER BY query_position))
+        FROM (
+          SELECT query_position, string_agg(word, ' | ' ORDER BY word) AS alternatives
+          FROM fuzzy_expansions($1)
+          GROUP BY query_position
+        ) per_word
+      )
+      ORDER BY search_text <@> to_bm25query(fuzzy_words($1), 'idx_articles_bm25'), id
+      LIMIT $2::int
+
+  # Trigram similarity of the query to the title, at pg_trgm's default threshold: the
+  # approach most people reach for first. A baseline with no declared behaviour of its
+  # own.
+  - id: pg_trgm_title
+    args: [terms, limit]
+    query: |
+      SELECT id FROM articles
+      WHERE $1 <% title
+      ORDER BY word_similarity($1, title) DESC, id
+      LIMIT $2::int
+
+  # All words, each in any field: plainto_tsquery ANDs the query's lexemes (PostgreSQL
+  # docs 12.3.2), ranked by ts_rank with the title, description and content weights at the
+  # declared 3:2:1. `, id` breaks ts_rank ties: exact-content copies score the same, and
+  # without it the index and seq scans return tied rows in different orders.
+  - id: pg_all_words
     args: [terms, rank_norm, limit]
     query: |
       SELECT id FROM articles
       WHERE search_vector @@ plainto_tsquery('english', $1)
-      ORDER BY ts_rank(search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
+      ORDER BY ts_rank('{0.1, 0.2, 0.4, 0.6}', search_vector, plainto_tsquery('english', $1), $2::int) DESC, id
       LIMIT $3::int
 
-  - id: pdb_multi_field_boosted
-    args: [terms, limit]
-    query: |
-      SELECT id FROM articles
-      WHERE id @@@ paradedb.boolean(
-        should => ARRAY[
-          paradedb.boost(3.0, paradedb.match('title', $1)),
-          paradedb.boost(2.0, paradedb.match('description', $1)),
-          paradedb.match('content', $1)
-        ]
-      )
-      ORDER BY pdb.score(id) DESC, id
-      LIMIT $2::int
-
-  - id: tiger_multi_field
+  # All words: the same tsquery as pg-gin, so the two match the same set and differ only
+  # in the ranker. pg_textsearch 1.5.1 (README, Boolean Filtering) filters with @@ through
+  # the bm25 index, then scores the matches standalone and sorts; it serves @@ from the
+  # index only when nothing orders by <@> in the same scan, so the CTE filters and BM25
+  # then ranks. One column holds every field, so tiger has no field boosts. A bound
+  # parameter needs the index named explicitly.
+  - id: tiger_all_words
     args: [terms, limit]
     query: |
       WITH matched AS MATERIALIZED (
@@ -40,1424 +77,1712 @@ templates:
       ORDER BY search_text <@> to_bm25query($1, 'idx_articles_bm25'), id
       LIMIT $2::int
 
-  - id: es_multi_match_boosted
+  # All words, each in any field: combined_fields with operator and, BM25F over the fields
+  # as one, the boosts weighting each field's term frequencies (Query DSL, Combined
+  # fields). It needs one similarity on every field, the index default.
+  - id: es_all_words
     args: [terms]
     query: |
-      {"query": {"multi_match": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
-
-  - id: es_fuzzy
-    args: [terms]
-    query: |
-      {"query": {"multi_match": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO"}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
-
-  # Trigram similarity of the query to the title, at pg_trgm's default threshold:
-  # the approach most people reach for first.
-  - id: pg_trgm_title
-    args: [terms, limit]
-    query: |
-      SELECT id FROM articles
-      WHERE $1 <% title
-      ORDER BY word_similarity($1, title) DESC, id
-      LIMIT $2::int
-
-  - id: pg_fuzzy
-    args: [terms, rank_norm, limit]
-    query: |
-      SELECT a.id FROM articles a, fuzzy_tsquery($1) AS q
-      WHERE a.search_vector @@ q
-      ORDER BY ts_rank(a.search_vector, q, $2::int) DESC, a.id
-      LIMIT $3::int
-
-  - id: tiger_fuzzy
-    args: [terms, limit]
-    query: |
-      SELECT id FROM articles
-      ORDER BY search_text <@> to_bm25query(fuzzy_words($1), 'idx_articles_bm25'), id
-      LIMIT $2::int
+      {"query": {"combined_fields": {"query": "{{terms}}", "fields": ["title^3", "description^2", "content"], "operator": "and"}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
 
 queries:
   - id: typo-hurricane-harvey
     text: "hurricane harvy"
     description: "Articles about Hurricane Harvey"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Hurricane Harvey, the 2017 storm that struck Texas and
+      flooded Houston: the storm itself, the flooding and damage, rescues and deaths, and the
+      recovery and relief effort. Grade 2: Harvey is a substantial part of a broader article, for
+      example on the 2017 hurricane season, insurance losses, oil refining or disaster funding.
+      Grade 1: Harvey is only mentioned in passing. Grade 0: the article is about something else,
+      such as other hurricanes, or people named Harvey.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "hurricane harvy", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "hurricane harvy", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'hurricane', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'harvy', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'hurricane', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'harvy', distance => 1)),
-            paradedb.match('content', 'hurricane', distance => 2),
-            paradedb.match('content', 'harvy', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "hurricane harvy" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "hurricane", word_2: "harvy", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "hurricane", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "harvy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "hurricane harvy", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "hurricane harvy", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "hurricane harvy", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "hurricane", word_2: "harvy", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "hurricane harvy", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "hurricane harvy" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "hurricane harvey", limit: 100 }
 
   - id: typo-brexit-negotiations
     text: "brexit negociations"
     description: "Articles about the Brexit negotiations"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the Brexit negotiations between the UK and the EU: the
+      talks on the withdrawal agreement and the future relationship, sticking points such as the
+      Irish border, the financial settlement and citizens' rights, and the negotiators. Grade 2:
+      the talks are a substantial part of a broader article on Brexit, British politics or the EU.
+      Grade 1: the talks are only mentioned in passing. Grade 0: the article is about other
+      negotiations, or about Brexit without anything on the talks, such as the 2016 referendum
+      campaign.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "brexit negociations", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "brexit negociations", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'brexit', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'negociations', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'brexit', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'negociations', distance => 2)),
-            paradedb.match('content', 'brexit', distance => 2),
-            paradedb.match('content', 'negociations', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "brexit negociations" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "brexit", word_2: "negociations", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "brexit", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "negociations", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "brexit negociations", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "brexit negociations", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "brexit negociations", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "brexit", word_2: "negociations", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "brexit negociations", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "brexit negociations" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "brexit negotiations", limit: 100 }
 
   - id: typo-facebook-privacy
     text: "facebok privacy"
     description: "Articles about Facebook and privacy"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Facebook and the privacy of its users: how it collects,
+      uses and shares personal data, data scandals such as Cambridge Analytica, privacy settings,
+      and the actions of regulators and lawmakers over it. Grade 2: Facebook's handling of privacy
+      is a substantial part of a broader article on Facebook, social media, data protection rules
+      or tech regulation. Grade 1: Facebook's privacy problems are only mentioned in passing.
+      Grade 0: the article is about Facebook without anything on privacy, such as its advertising
+      business or a viral post, or about the privacy practices of other companies.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "facebok privacy", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "facebok privacy", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'facebok', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'privacy', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'facebok', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'privacy', distance => 2)),
-            paradedb.match('content', 'facebok', distance => 2),
-            paradedb.match('content', 'privacy', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "facebok privacy" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "facebok", word_2: "privacy", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "facebok", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "privacy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "facebok privacy", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "facebok privacy", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "facebok privacy", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "facebok", word_2: "privacy", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "facebok privacy", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "facebok privacy" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "facebook privacy", limit: 100 }
 
   - id: typo-flu-vaccine
     text: "flu vacine"
     description: "Articles about the flu vaccine"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the flu vaccine: how well a season's vaccine works, who
+      should get it and when, supply and vaccination campaigns, side effects, and research on
+      better or universal flu vaccines. Grade 2: the flu vaccine is a substantial part of a
+      broader article on the flu season, public health or vaccines in general. Grade 1: the flu
+      vaccine is only mentioned in passing. Grade 0: the article is about something else, such as
+      vaccines against other diseases, or the flu without anything on vaccination.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "flu vacine", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "flu vacine", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'flu', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'vacine', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'flu', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'vacine', distance => 1)),
-            paradedb.match('content', 'flu', distance => 1),
-            paradedb.match('content', 'vacine', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "flu vacine" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "flu", word_2: "vacine", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "flu", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "vacine", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "flu vacine", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "flu vacine", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "flu vacine", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "flu", word_2: "vacine", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "flu vacine", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "flu vacine" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "flu vaccine", limit: 100 }
 
   - id: typo-immigration-policy
     text: "imigration policy"
     description: "Articles about immigration policy"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about immigration policy: a government's rules and decisions
+      on who may enter, stay or become a citizen, such as visas, asylum, deportation, border
+      enforcement, refugee quotas and reform bills, and the debate over them. Grade 2: immigration
+      policy is a substantial part of a broader article on politics, an election, the economy or a
+      court case. Grade 1: immigration policy is only mentioned in passing. Grade 0: the article
+      is about something else, such as the migration of animals or the migration of computer
+      systems.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "imigration policy", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "imigration policy", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'imigration', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'policy', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'imigration', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'policy', distance => 2)),
-            paradedb.match('content', 'imigration', distance => 1),
-            paradedb.match('content', 'policy', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "imigration policy" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "imigration", word_2: "policy", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "imigration", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "policy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "imigration policy", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "imigration policy", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "imigration policy", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "imigration", word_2: "policy", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "imigration policy", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "imigration policy" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "immigration policy", limit: 100 }
 
   - id: typo-iran-nuclear-deal
     text: "iran nuclar deal"
     description: "Articles about the Iran nuclear deal"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the Iran nuclear deal, the 2015 agreement that limits
+      Iran's nuclear programme in exchange for lifting sanctions: compliance with it, the US
+      decision to leave it in 2018, the renewed sanctions, and the other signatories' efforts to
+      save it. Grade 2: the deal is a substantial part of a broader article on Iran, US foreign
+      policy, the Middle East or oil markets. Grade 1: the deal is only mentioned in passing.
+      Grade 0: the article is about other nuclear deals or programmes, such as North Korea's, or
+      about Iran without anything on the deal.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "iran nuclar deal", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "iran nuclar deal", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'iran', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'nuclar', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'deal', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'iran', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'nuclar', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'deal', distance => 1)),
-            paradedb.match('content', 'iran', distance => 1),
-            paradedb.match('content', 'nuclar', distance => 2),
-            paradedb.match('content', 'deal', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "iran nuclar deal" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "iran", word_2: "nuclar", word_3: "deal", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "iran", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "nuclar", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "deal", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "iran nuclar deal", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "iran nuclar deal", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "iran nuclar deal", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "iran", word_2: "nuclar", word_3: "deal", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "iran nuclar deal", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "iran nuclar deal" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "iran nuclear deal", limit: 100 }
 
   - id: typo-opioid-crisis
     text: "opiod crisis"
     description: "Articles about the opioid crisis"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about the opioid crisis: the wave of addiction and overdose
+      deaths from prescription painkillers, heroin and fentanyl, its causes and toll, lawsuits
+      against drug makers and distributors, and the public-health and policy response. Grade 2:
+      the crisis is a substantial part of a broader article on drug policy, health care, a
+      community or a court case. Grade 1: the crisis is only mentioned in passing. Grade 0: the
+      article is about something else, such as other health crises, or opioid medicines used for
+      pain with no link to the crisis.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "opiod crisis", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "opiod crisis", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'opiod', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'crisis', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'opiod', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'crisis', distance => 1)),
-            paradedb.match('content', 'opiod', distance => 1),
-            paradedb.match('content', 'crisis', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "opiod crisis" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "opiod", word_2: "crisis", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "opiod", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "crisis", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "opiod crisis", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "opiod crisis", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "opiod crisis", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "opiod", word_2: "crisis", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "opiod crisis", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "opiod crisis" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "opioid crisis", limit: 100 }
 
   - id: typo-tesla-autopilot
     text: "tesla autopilt"
     description: "Articles about Tesla's Autopilot"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Autopilot, Tesla's driver-assistance system: what it
+      does and cannot do, crashes in which it was engaged and the investigations into them,
+      software updates, and the debate over its name and safety. Grade 2: Autopilot is a
+      substantial part of a broader article on Tesla, self-driving technology or car safety. Grade
+      1: Autopilot is only mentioned in passing. Grade 0: the article is about something else,
+      such as other carmakers' driver-assistance systems, aircraft autopilots, or Tesla without
+      anything on Autopilot.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "tesla autopilt", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "tesla autopilt", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'tesla', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'autopilt', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'tesla', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'autopilt', distance => 2)),
-            paradedb.match('content', 'tesla', distance => 1),
-            paradedb.match('content', 'autopilt', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "tesla autopilt" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "tesla", word_2: "autopilt", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "tesla", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "autopilt", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "tesla autopilt", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "tesla autopilt", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "tesla autopilt", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "tesla", word_2: "autopilt", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "tesla autopilt", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "tesla autopilt" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "tesla autopilot", limit: 100 }
 
   - id: typo-global-warming
     text: "global warmng"
     description: "Articles about global warming"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about global warming: the rise in the Earth's temperature and
+      its causes, its effects such as rising seas and extreme weather attributed to it, climate
+      science, or policies and agreements to cut emissions or adapt. Grade 2: global warming is a
+      substantial part of a broader article, for example on energy, the environment, a disaster or
+      a political campaign. Grade 1: global warming is only mentioned in passing. Grade 0: the
+      article is about something else, such as a warming of relations between countries, or a
+      day's weather with no link to global warming.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "global warmng", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "global warmng", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'global', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'warmng', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'global', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'warmng', distance => 2)),
-            paradedb.match('content', 'global', distance => 2),
-            paradedb.match('content', 'warmng', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "global warmng" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "global", word_2: "warmng", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "global", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "warmng", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "global warmng", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "global warmng", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "global warmng", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "global", word_2: "warmng", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "global warmng", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "global warmng" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "global warming", limit: 100 }
 
   - id: typo-syrian-refugees
     text: "syrian refugess"
     description: "Articles about Syrian refugees"
     category: typo
+    narrative: >-
+      Grade 3: the article is mainly about Syrian refugees: people who fled the war in Syria,
+      their numbers, their lives in camps and in host countries such as Turkey, Lebanon, Jordan
+      and Germany, their journeys, resettlement and return, and the politics of taking them in.
+      Grade 2: Syrian refugees are a substantial part of a broader article on the Syrian war,
+      Europe's migrant crisis or asylum policy. Grade 1: Syrian refugees are only mentioned in
+      passing. Grade 0: the article is about refugees from other countries, or about Syria without
+      anything on refugees, such as reports from the battlefield.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "syrian refugess", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "syrian refugess", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'syrian', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'refugess', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'syrian', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'refugess', distance => 2)),
-            paradedb.match('content', 'syrian', distance => 2),
-            paradedb.match('content', 'refugess', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "syrian refugess" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "syrian", word_2: "refugess", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "syrian", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "refugess", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "syrian refugess", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "syrian refugess", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "syrian refugess", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "syrian", word_2: "refugess", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "syrian refugess", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "syrian refugess" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "syrian refugees", limit: 100 }
 
   - id: hard-government-shutdown
     text: "goverment shutdwon"
     description: "Articles about a US government shutdown"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about a shutdown of the US federal government after Congress
+      fails to fund it: the budget fight behind it, what closes, its effect on federal workers and
+      services, and how it ends. Grade 2: the shutdown is a substantial part of a broader article
+      on the budget, Congress, immigration talks or the economy. Grade 1: the shutdown is only
+      mentioned in passing. Grade 0: the article is about other shutdowns, such as a factory
+      closing or a website going offline.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "goverment shutdwon", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "goverment shutdwon", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'goverment', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'shutdwon', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'goverment', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'shutdwon', distance => 2)),
-            paradedb.match('content', 'goverment', distance => 1),
-            paradedb.match('content', 'shutdwon', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "goverment shutdwon" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "goverment", word_2: "shutdwon", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "goverment", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "shutdwon", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "goverment shutdwon", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "goverment shutdwon", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "goverment shutdwon", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "goverment", word_2: "shutdwon", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "goverment shutdwon", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "goverment shutdwon" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "government shutdown", limit: 100 }
 
   - id: hard-bitcoin-price
     text: "bitcion pirce"
     description: "Articles about the price of bitcoin"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about the price of bitcoin: its rises, falls and swings,
+      record highs, what moves it, or forecasts of it. Grade 2: bitcoin's price is a substantial
+      part of a broader article on bitcoin, other cryptocurrencies or crypto markets, such as
+      exchanges, regulation or mining. Grade 1: bitcoin's price is only mentioned in passing, for
+      example one line in a markets round-up. Grade 0: the article is about other prices or other
+      subjects, or about bitcoin without anything on its price.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "bitcion pirce", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "bitcion pirce", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'bitcion', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'pirce', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'bitcion', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'pirce', distance => 1)),
-            paradedb.match('content', 'bitcion', distance => 2),
-            paradedb.match('content', 'pirce', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "bitcion pirce" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "bitcion", word_2: "pirce", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "bitcion", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "pirce", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "bitcion pirce", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "bitcion pirce", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "bitcion pirce", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "bitcion", word_2: "pirce", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "bitcion pirce", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "bitcion pirce" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "bitcoin price", limit: 100 }
 
   - id: hard-presidential-election
     text: "presidental eletcion"
     description: "Articles about a presidential election"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about a presidential election in any country: the candidates
+      and their campaigns, polls, the vote and its result, disputes over it, and what the winner
+      means for the country. Grade 2: the election is a substantial part of a broader article on a
+      country's politics, a candidate, or the election's aftermath, such as inquiries into
+      interference in it. Grade 1: the election is only mentioned in passing. Grade 0: the article
+      is about other kinds of election, such as parliamentary, congressional or local ones, or
+      about a president's time in office with no election in view.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "presidental eletcion", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "presidental eletcion", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'presidental', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'eletcion', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'presidental', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'eletcion', distance => 2)),
-            paradedb.match('content', 'presidental', distance => 2),
-            paradedb.match('content', 'eletcion', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "presidental eletcion" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "presidental", word_2: "eletcion", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "presidental", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "eletcion", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "presidental eletcion", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "presidental eletcion", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "presidental eletcion", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "presidental", word_2: "eletcion", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "presidental eletcion", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "presidental eletcion" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "presidential election", limit: 100 }
 
   - id: hard-harassment-allegations
     text: "sexual harasment alegations"
     description: "Articles about sexual harassment allegations"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about allegations of sexual harassment against someone: the
+      accusations and the accusers, the response of the accused, investigations, firings and
+      resignations, and lawsuits, including the wave of allegations in the MeToo movement. Grade
+      2: the allegations are a substantial part of a broader article on workplace culture, the
+      MeToo movement, an industry's reckoning or a public figure's career. Grade 1: the
+      allegations are only mentioned in passing. Grade 0: the article is about other allegations,
+      such as fraud or corruption, or about harassment without a sexual element, such as online
+      bullying.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "sexual harasment alegations", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "sexual harasment alegations", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'sexual', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'harasment', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'alegations', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'sexual', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'harasment', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'alegations', distance => 1)),
-            paradedb.match('content', 'sexual', distance => 2),
-            paradedb.match('content', 'harasment', distance => 1),
-            paradedb.match('content', 'alegations', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "sexual harasment alegations" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "sexual", word_2: "harasment", word_3: "alegations", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "sexual", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "harasment", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "alegations", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "sexual harasment alegations", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "sexual harasment alegations", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "sexual harasment alegations", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "sexual", word_2: "harasment", word_3: "alegations", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "sexual harasment alegations", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "sexual harasment alegations" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "sexual harassment allegations", limit: 100 }
 
   - id: hard-artificial-intelligence
     text: "artifical inteligence"
     description: "Articles about artificial intelligence"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about artificial intelligence: machine learning and related
+      techniques, AI research and products, the companies building AI, its use in fields such as
+      medicine or cars, and the debate over its risks and regulation. Grade 2: AI is a substantial
+      part of a broader article on technology, a company's strategy, automation or a product that
+      relies on it. Grade 1: AI is only mentioned in passing. Grade 0: the article is about
+      something else, such as artificial sweeteners or limbs, human intelligence, or intelligence
+      agencies.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "artifical inteligence", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "artifical inteligence", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'artifical', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'inteligence', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'artifical', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'inteligence', distance => 2)),
-            paradedb.match('content', 'artifical', distance => 1),
-            paradedb.match('content', 'inteligence', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "artifical inteligence" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "artifical", word_2: "inteligence", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "artifical", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "inteligence", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "artifical inteligence", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "artifical inteligence", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "artifical inteligence", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "artifical", word_2: "inteligence", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "artifical inteligence", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "artifical inteligence" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "artificial intelligence", limit: 100 }
 
   - id: hard-california-evacuation
     text: "wildfire evacuaton califronia"
     description: "Articles about wildfire evacuations in California"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about people evacuated from wildfires in California:
+      evacuation orders and warnings, residents fleeing, shelters, and returning home after the
+      fire. Grade 2: the article is about a California wildfire and covers its evacuations as one
+      part, or is a broader article on fire seasons or disaster response that deals with
+      evacuations at some length. Grade 1: the evacuations are only mentioned in passing, for
+      example one line in a report on a fire. Grade 0: the article is about evacuations for other
+      reasons or elsewhere, such as hurricanes, or wildfires outside California.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "wildfire evacuaton califronia", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "wildfire evacuaton califronia", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'wildfire', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'evacuaton', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'califronia', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'wildfire', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'evacuaton', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'califronia', distance => 2)),
-            paradedb.match('content', 'wildfire', distance => 2),
-            paradedb.match('content', 'evacuaton', distance => 2),
-            paradedb.match('content', 'califronia', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "wildfire evacuaton califronia" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "wildfire", word_2: "evacuaton", word_3: "califronia", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "wildfire", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "evacuaton", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "califronia", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "wildfire evacuaton califronia", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "wildfire evacuaton califronia", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "wildfire evacuaton califronia", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "wildfire", word_2: "evacuaton", word_3: "califronia", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "wildfire evacuaton califronia", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "wildfire evacuaton califronia" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "wildfire evacuation california", limit: 100 }
 
   - id: hard-cryptocurrency-exchange
     text: "cryptocurency exchnage"
     description: "Articles about cryptocurrency exchanges"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about cryptocurrency exchanges, the platforms where people
+      buy and trade bitcoin and other digital currencies: their launches and listings, hacks and
+      thefts, outages, regulation and licensing, and failures or closures. Grade 2: an exchange is
+      a substantial part of a broader article on cryptocurrencies, crypto prices or financial
+      regulation. Grade 1: an exchange is only mentioned in passing. Grade 0: the article is about
+      other exchanges, such as stock or foreign-currency exchanges or a prisoner exchange, or
+      about cryptocurrencies without anything on exchanges.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "cryptocurency exchnage", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "cryptocurency exchnage", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'cryptocurency', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'exchnage', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'cryptocurency', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'exchnage', distance => 2)),
-            paradedb.match('content', 'cryptocurency', distance => 2),
-            paradedb.match('content', 'exchnage', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "cryptocurency exchnage" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "cryptocurency", word_2: "exchnage", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "cryptocurency", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "exchnage", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "cryptocurency exchnage", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "cryptocurency exchnage", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "cryptocurency exchnage", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "cryptocurency", word_2: "exchnage", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "cryptocurency exchnage", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "cryptocurency exchnage" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "cryptocurrency exchange", limit: 100 }
 
   - id: hard-chemical-weapons
     text: "chemcial wepons syria"
     description: "Articles about chemical weapons in Syria"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about chemical weapons in Syria: attacks with sarin or
+      chlorine, such as those in Khan Sheikhoun in 2017 and Douma in 2018, the investigations into
+      who used them, the strikes and sanctions that followed, and the destruction of Syria's
+      stockpile. Grade 2: Syria's chemical weapons are a substantial part of a broader article on
+      the Syrian war, US or Russian policy in Syria, or chemical weapons in general. Grade 1:
+      Syria's chemical weapons are only mentioned in passing. Grade 0: the article is about
+      chemical weapons elsewhere, such as the nerve agent attack in Salisbury, or about Syria
+      without anything on chemical weapons.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "chemcial wepons syria", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "chemcial wepons syria", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'chemcial', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'wepons', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'syria', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'chemcial', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'wepons', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'syria', distance => 1)),
-            paradedb.match('content', 'chemcial', distance => 2),
-            paradedb.match('content', 'wepons', distance => 1),
-            paradedb.match('content', 'syria', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "chemcial wepons syria" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "chemcial", word_2: "wepons", word_3: "syria", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "chemcial", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "wepons", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "syria", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "chemcial wepons syria", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "chemcial wepons syria", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "chemcial wepons syria", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "chemcial", word_2: "wepons", word_3: "syria", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "chemcial wepons syria", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "chemcial wepons syria" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "chemical weapons syria", limit: 100 }
 
   - id: hard-renewable-energy
     text: "renewble enrgy"
     description: "Articles about renewable energy"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about renewable energy: power from sources such as wind,
+      solar, hydro and geothermal, its growth, cost and investment, new projects, and the policies
+      and targets that promote it. Grade 2: renewable energy is a substantial part of a broader
+      article on energy, climate policy, utilities or an energy company. Grade 1: renewable energy
+      is only mentioned in passing. Grade 0: the article is about fossil-fuel or nuclear power
+      alone, or about energy in another sense, such as a person's energy.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "renewble enrgy", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "renewble enrgy", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'renewble', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'enrgy', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'renewble', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'enrgy', distance => 1)),
-            paradedb.match('content', 'renewble', distance => 2),
-            paradedb.match('content', 'enrgy', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "renewble enrgy" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "renewble", word_2: "enrgy", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "renewble", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "enrgy", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "renewble enrgy", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "renewble enrgy", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "renewble enrgy", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "renewble", word_2: "enrgy", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "renewble enrgy", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "renewble enrgy" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "renewable energy", limit: 100 }
 
   - id: hard-supreme-court-nominee
     text: "suprme cuort nominee"
     description: "Articles about a Supreme Court nominee"
     category: hard-typo
+    narrative: >-
+      Grade 3: the article is mainly about a nominee to a supreme court, such as Neil Gorsuch or
+      Brett Kavanaugh in the United States: the nomination, the nominee's record and views, the
+      confirmation hearings and vote, and the fight over confirmation. Grade 2: the nominee is a
+      substantial part of a broader article on the court, the Senate or judicial politics. Grade
+      1: the nominee is only mentioned in passing. Grade 0: the article is about nominees to other
+      offices or courts, or about the court's rulings without anything on a nominee.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "suprme cuort nominee", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "suprme cuort nominee", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'suprme', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'cuort', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'nominee', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'suprme', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'cuort', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'nominee', distance => 2)),
-            paradedb.match('content', 'suprme', distance => 1),
-            paradedb.match('content', 'cuort', distance => 1),
-            paradedb.match('content', 'nominee', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "suprme cuort nominee" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "suprme", word_2: "cuort", word_3: "nominee", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "suprme", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "cuort", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "nominee", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "suprme cuort nominee", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "suprme cuort nominee", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "suprme cuort nominee", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "suprme", word_2: "cuort", word_3: "nominee", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "suprme cuort nominee", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "suprme cuort nominee" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "supreme court nominee", limit: 100 }
 
   - id: kw-solar-eclipse
     text: "solar eclipse"
     description: "Articles about the solar eclipse"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about a solar eclipse, such as the total eclipse that crossed
+      the United States in August 2017: where and when to see it, safe viewing and eclipse
+      glasses, crowds and travel, the science, and what people saw. Grade 2: the eclipse is a
+      substantial part of a broader article on astronomy, tourism or events, such as a town
+      preparing for visitors. Grade 1: the eclipse is only mentioned in passing. Grade 0: the
+      article is about something else, such as a lunar eclipse, solar power, or one company
+      eclipsing another.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "solar eclipse", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "solar eclipse", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'solar', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'eclipse', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'solar', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'eclipse', distance => 2)),
-            paradedb.match('content', 'solar', distance => 1),
-            paradedb.match('content', 'eclipse', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "solar eclipse" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "solar", word_2: "eclipse", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "solar", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "eclipse", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "solar eclipse", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "solar eclipse", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "solar eclipse", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "solar", word_2: "eclipse", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "solar eclipse", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "solar eclipse" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "solar eclipse", limit: 100 }
 
   - id: kw-pyeongchang-olympics
     text: "pyeongchang olympics"
     description: "Articles about the Pyeongchang Olympics"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the 2018 Winter Olympics in Pyeongchang, South Korea:
+      the events and athletes, the medals, the opening and closing ceremonies, North Korea's part
+      in the Games and the joint Korean team, Russia's doping ban, and the running of the Games.
+      Grade 2: the Games are a substantial part of a broader article on an athlete's career, a
+      sport, Korean diplomacy or the Olympic movement. Grade 1: the Games are only mentioned in
+      passing. Grade 0: the article is about other Olympic Games, or about other events in South
+      Korea.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "pyeongchang olympics", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "pyeongchang olympics", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'pyeongchang', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'olympics', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'pyeongchang', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'olympics', distance => 1)),
-            paradedb.match('content', 'pyeongchang', distance => 2),
-            paradedb.match('content', 'olympics', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "pyeongchang olympics" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "pyeongchang", word_2: "olympics", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "pyeongchang", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "olympics", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "pyeongchang olympics", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "pyeongchang olympics", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "pyeongchang olympics", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "pyeongchang", word_2: "olympics", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "pyeongchang olympics", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "pyeongchang olympics" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "pyeongchang olympics", limit: 100 }
 
   - id: kw-stephen-hawking
     text: "stephen hawking"
     description: "Articles about Stephen Hawking"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Stephen Hawking, the physicist: his work on black holes
+      and the universe, his life with motor neurone disease, his books and public views, and his
+      death in 2018 and the tributes that followed. Grade 2: Hawking is a substantial part of a
+      broader article on physics, space, disability, or the risks of AI he warned about. Grade 1:
+      Hawking is only mentioned in passing, for example a single quote. Grade 0: the article is
+      about other scientists, or other people named Stephen or Hawking.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "stephen hawking", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "stephen hawking", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'stephen', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'hawking', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'stephen', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'hawking', distance => 1)),
-            paradedb.match('content', 'stephen', distance => 2),
-            paradedb.match('content', 'hawking', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "stephen hawking" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "stephen", word_2: "hawking", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "stephen", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "hawking", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "stephen hawking", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "stephen hawking", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "stephen hawking", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "stephen", word_2: "hawking", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "stephen hawking", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "stephen hawking" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "stephen hawking", limit: 100 }
 
   - id: kw-puerto-rico-power
     text: "puerto rico power outage"
     description: "Articles about Puerto Rico's power outage"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Puerto Rico's power outage after Hurricane Maria in
+      2017: the collapse of the island's grid, how long people went without electricity, the
+      effort to restore it, the utility PREPA and disputed contracts such as Whitefish Energy's.
+      Grade 2: the outage is a substantial part of a broader article on the hurricane's aftermath,
+      the island's debt or the federal disaster response. Grade 1: the outage is only mentioned in
+      passing. Grade 0: the article is about power outages elsewhere, or about Puerto Rico without
+      anything on electricity, such as political power or the island's status.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "puerto rico power outage", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "puerto rico power outage", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'puerto', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'rico', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'power', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'outage', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'puerto', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'rico', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'power', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'outage', distance => 1)),
-            paradedb.match('content', 'puerto', distance => 2),
-            paradedb.match('content', 'rico', distance => 1),
-            paradedb.match('content', 'power', distance => 1),
-            paradedb.match('content', 'outage', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "puerto rico power outage" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $4::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $4::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $4::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "puerto", word_2: "rico", word_3: "power", word_4: "outage", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "puerto", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "rico", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "power", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "outage", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "puerto rico power outage", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "puerto rico power outage", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "puerto rico power outage", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "puerto", word_2: "rico", word_3: "power", word_4: "outage", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "puerto rico power outage", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "puerto rico power outage" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "puerto rico power outage", limit: 100 }
 
   - id: kw-anthem-protests
     text: "nfl anthem protests"
     description: "Articles about NFL anthem protests"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about NFL players protesting during the national anthem: the
+      kneeling Colin Kaepernick began over police brutality and racial injustice, the players and
+      teams who joined, President Trump's attacks on them, and the league's rules in response.
+      Grade 2: the protests are a substantial part of a broader article on race and sport,
+      Kaepernick's career, the NFL's business or Trump and athletes. Grade 1: the NFL protests are
+      only mentioned in passing, for example in an article about protests in another sport. Grade
+      0: the article is about other protests or anthems, or about the NFL without anything on the
+      protests.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "nfl anthem protests", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "nfl anthem protests", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'nfl', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'anthem', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'protests', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'nfl', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'anthem', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'protests', distance => 2)),
-            paradedb.match('content', 'nfl', distance => 1),
-            paradedb.match('content', 'anthem', distance => 2),
-            paradedb.match('content', 'protests', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "nfl anthem protests" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "nfl", word_2: "anthem", word_3: "protests", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "nfl", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "anthem", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "protests", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "nfl anthem protests", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "nfl anthem protests", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "nfl anthem protests", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "nfl", word_2: "anthem", word_3: "protests", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "nfl anthem protests", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "nfl anthem protests" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "nfl anthem protests", limit: 100 }
 
   - id: kw-amazon-whole-foods
     text: "amazon whole foods"
     description: "Articles about Amazon and Whole Foods"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Amazon and Whole Foods: Amazon's purchase of the
+      grocery chain in 2017, the price cuts and changes in its stores afterwards, Prime benefits
+      there, and what the deal means for grocers and shoppers. Grade 2: Amazon's ownership of
+      Whole Foods is a substantial part of a broader article on grocery retail, Amazon's strategy,
+      or rivals such as Walmart or Kroger. Grade 1: Whole Foods under Amazon is only mentioned in
+      passing. Grade 0: the article is about Amazon without anything on Whole Foods, the Amazon
+      rainforest, or food with no link to the deal.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "amazon whole foods", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "amazon whole foods", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'amazon', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'whole', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'foods', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'amazon', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'whole', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'foods', distance => 1)),
-            paradedb.match('content', 'amazon', distance => 2),
-            paradedb.match('content', 'whole', distance => 1),
-            paradedb.match('content', 'foods', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "amazon whole foods" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "amazon", word_2: "whole", word_3: "foods", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "amazon", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "whole", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "foods", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "amazon whole foods", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "amazon whole foods", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "amazon whole foods", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "amazon", word_2: "whole", word_3: "foods", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "amazon whole foods", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "amazon whole foods" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "amazon whole foods", limit: 100 }
 
   - id: kw-paradise-papers
     text: "paradise papers"
     description: "Articles about the Paradise Papers"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the Paradise Papers, the leak of offshore financial
+      records published in November 2017: what they revealed about how companies, politicians,
+      royals and celebrities used tax havens, the people named, and the reactions and
+      investigations that followed. Grade 2: the leak is a substantial part of a broader article
+      on tax avoidance, offshore finance or a named figure's affairs. Grade 1: the leak is only
+      mentioned in passing, for example beside the Panama Papers. Grade 0: the article is about
+      other leaks, such as the Panama Papers alone, or about paradise in another sense, such as a
+      holiday island.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "paradise papers", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "paradise papers", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'paradise', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'papers', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'paradise', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'papers', distance => 1)),
-            paradedb.match('content', 'paradise', distance => 2),
-            paradedb.match('content', 'papers', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "paradise papers" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "paradise", word_2: "papers", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "paradise", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "papers", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "paradise papers", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "paradise papers", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "paradise papers", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "paradise", word_2: "papers", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "paradise papers", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "paradise papers" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "paradise papers", limit: 100 }
 
   - id: kw-disney-fox
     text: "disney fox deal"
     description: "Articles about the Disney and Fox deal"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about Disney's deal to buy most of 21st Century Fox: the
+      offer, the bidding contest with Comcast, the regulators' approval, and what it means for
+      film studios, TV networks, streaming and the businesses Fox kept. Grade 2: the deal is a
+      substantial part of a broader article on media mergers, streaming or one of the companies.
+      Grade 1: the deal is only mentioned in passing. Grade 0: the article is about Disney or Fox
+      without anything on the deal, such as a film's box office or Fox News programmes, or about
+      foxes the animal.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "disney fox deal", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "disney fox deal", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'disney', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'fox', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'deal', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'disney', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'fox', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'deal', distance => 1)),
-            paradedb.match('content', 'disney', distance => 2),
-            paradedb.match('content', 'fox', distance => 1),
-            paradedb.match('content', 'deal', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "disney fox deal" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "disney", word_2: "fox", word_3: "deal", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "disney", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "fox", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "deal", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "disney fox deal", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "disney fox deal", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "disney fox deal", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $4::int
+        args: [word_1, word_2, word_3, limit]
+        params: { word_1: "disney", word_2: "fox", word_3: "deal", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "disney fox deal", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "disney fox deal" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "disney fox deal", limit: 100 }
 
   - id: kw-starbucks-arrests
     text: "starbucks arrests"
     description: "Articles about the arrests at a Starbucks"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the arrest of two black men at a Starbucks in
+      Philadelphia in April 2018: the incident and the video of it, the protests, Starbucks'
+      apology and settlement, and the closing of its stores for racial-bias training. Grade 2: the
+      arrests are a substantial part of a broader article on racial bias, policing or Starbucks'
+      business. Grade 1: the arrests are only mentioned in passing. Grade 0: the article is about
+      other arrests, or about Starbucks without anything on the incident, such as its earnings or
+      new drinks.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "starbucks arrests", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "starbucks arrests", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'starbucks', distance => 2)),
-            paradedb.boost(3.0, paradedb.match('title', 'arrests', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'starbucks', distance => 2)),
-            paradedb.boost(2.0, paradedb.match('description', 'arrests', distance => 2)),
-            paradedb.match('content', 'starbucks', distance => 2),
-            paradedb.match('content', 'arrests', distance => 2)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "starbucks arrests" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(2, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(2, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(2, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "starbucks", word_2: "arrests", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "starbucks", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "arrests", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "starbucks arrests", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "starbucks arrests", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "starbucks arrests", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $3::int
+        args: [word_1, word_2, limit]
+        params: { word_1: "starbucks", word_2: "arrests", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "starbucks arrests", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "starbucks arrests" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "starbucks arrests", limit: 100 }
 
   - id: kw-uber-self-driving
     text: "uber self driving crash"
     description: "Articles about the Uber self-driving crash"
     category: keyword
+    narrative: >-
+      Grade 3: the article is mainly about the March 2018 crash in which a self-driving Uber test
+      car struck and killed a pedestrian in Tempe, Arizona: what happened, the safety driver, the
+      investigations, and Uber's halt to its testing. Grade 2: the crash is a substantial part of
+      a broader article on the safety of self-driving cars, the rules for testing them, or Uber's
+      business. Grade 1: the crash is only mentioned in passing. Grade 0: the article is about
+      other crashes, such as those involving Tesla's Autopilot, or about Uber without anything on
+      the crash.
+    behaviour: {match: all, scope: any-field, fields: {title: 3, description: 2, content: 1}, fuzziness: {budget: auto, swap_cost: 1, max_expansions: 50}}
     engines:
       pg-fuzzy:
-        template: pg_fuzzy
+        template: pg_fuzzy_all_words
         params: { terms: "uber self driving crash", limit: 100 }
       tiger-fuzzy:
-        template: tiger_fuzzy
+        template: tiger_fuzzy_all_words
         params: { terms: "uber self driving crash", limit: 100 }
-      paradedb-fuzzy: |
-        SELECT id FROM articles
-        WHERE id @@@ paradedb.boolean(should => ARRAY[
-            paradedb.boost(3.0, paradedb.match('title', 'uber', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'self', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'driving', distance => 1)),
-            paradedb.boost(3.0, paradedb.match('title', 'crash', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'uber', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'self', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'driving', distance => 1)),
-            paradedb.boost(2.0, paradedb.match('description', 'crash', distance => 1)),
-            paradedb.match('content', 'uber', distance => 1),
-            paradedb.match('content', 'self', distance => 1),
-            paradedb.match('content', 'driving', distance => 1),
-            paradedb.match('content', 'crash', distance => 1)
-        ])
-        ORDER BY pdb.score(id) DESC, id
-        LIMIT 100
-      es-fuzzy:
-        template: es_fuzzy
-        params: { terms: "uber self driving crash" }
+      paradedb-fuzzy:
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $1::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $1::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $2::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $2::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $3::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $3::text::pdb.fuzzy(1, f, t))
+            AND (title &&& $4::text::pdb.fuzzy(1, f, t)::pdb.boost(3) OR description &&& $4::text::pdb.fuzzy(1, f, t)::pdb.boost(2) OR content &&& $4::text::pdb.fuzzy(1, f, t))
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "uber", word_2: "self", word_3: "driving", word_4: "crash", limit: 100 }
+      es-fuzzy: |
+        {"query": {"bool": {"must": [{"multi_match": {"query": "uber", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "self", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "driving", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}, {"multi_match": {"query": "crash", "fields": ["title^3", "description^2", "content"], "fuzziness": "AUTO", "max_expansions": 50, "fuzzy_transpositions": true, "zero_terms_query": "all"}}]}}, "size": 100, "sort": ["_score", {"id": "asc"}], "_source": false, "track_total_hits": false}
       pg-trgm:
         template: pg_trgm_title
         params: { terms: "uber self driving crash", limit: 100 }
       pg-gin:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "uber self driving crash", limit: 100 }
       paradedb:
-        template: pdb_multi_field_boosted
-        params: { terms: "uber self driving crash", limit: 100 }
+        query: |
+          SELECT id FROM articles
+          WHERE (title &&& $1::text::pdb.boost(3) OR description &&& $1::text::pdb.boost(2) OR content &&& $1::text)
+            AND (title &&& $2::text::pdb.boost(3) OR description &&& $2::text::pdb.boost(2) OR content &&& $2::text)
+            AND (title &&& $3::text::pdb.boost(3) OR description &&& $3::text::pdb.boost(2) OR content &&& $3::text)
+            AND (title &&& $4::text::pdb.boost(3) OR description &&& $4::text::pdb.boost(2) OR content &&& $4::text)
+          ORDER BY pdb.score(id) DESC, id
+          LIMIT $5::int
+        args: [word_1, word_2, word_3, word_4, limit]
+        params: { word_1: "uber", word_2: "self", word_3: "driving", word_4: "crash", limit: 100 }
       tiger:
-        template: tiger_multi_field
+        template: tiger_all_words
         params: { terms: "uber self driving crash", limit: 100 }
       elasticsearch:
-        template: es_multi_match_boosted
+        template: es_all_words
         params: { terms: "uber self driving crash" }
       pg-gin-spelled:
-        template: pg_multi_field
+        template: pg_all_words
         params: { terms: "uber self driving crash", limit: 100 }

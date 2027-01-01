@@ -1,0 +1,720 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "run_id": "2026-12-06T05-17-45-agreement-a63909",
+    "tool": "bench/1.0.0",
+    "generated_at": "2026-12-06T05:17:45.436216Z",
+    "sources": {
+      "judgments": [
+        {
+          "label": "cli-1128",
+          "path": "tracks/cc-news/semantic-hybrid/trec/annotations.claude-cli.yaml",
+          "run_id": "2026-11-28T07-23-58-judge-91dcf8"
+        },
+        {
+          "label": "cli-1206",
+          "path": "tracks/cc-news/semantic-hybrid/trec/cross-judge/annotations.sonnet-cli-repeat.yaml",
+          "run_id": "2026-12-06T04-25-32-judge-25792d"
+        },
+        {
+          "label": "api-1206",
+          "path": "tracks/cc-news/semantic-hybrid/trec/cross-judge/annotations.sonnet-api.yaml",
+          "run_id": "2026-12-06T04-22-37-judge-86b6a9"
+        }
+      ]
+    }
+  },
+  "relevance_threshold": 2,
+  "seed": 1,
+  "all_pairs": {
+    "pairs": 451,
+    "distributions": [
+      {
+        "label": "cli-1128",
+        "grades": [
+          93,
+          109,
+          110,
+          139
+        ]
+      },
+      {
+        "label": "cli-1206",
+        "grades": [
+          92,
+          96,
+          131,
+          132
+        ]
+      },
+      {
+        "label": "api-1206",
+        "grades": [
+          89,
+          103,
+          125,
+          134
+        ]
+      }
+    ],
+    "comparisons": [
+      {
+        "first": "cli-1128",
+        "second": "cli-1206",
+        "pairs": 451,
+        "exact": 0.8292682926829268,
+        "within_one": 0.9933481152993349,
+        "relevant": 0.9246119733924612,
+        "quadratic_kappa": {
+          "value": 0.9227739726027397,
+          "low": 0.9009802104777611,
+          "high": 0.9420017747520552
+        },
+        "binary_kappa": {
+          "value": 0.846564870219536,
+          "low": 0.7728399463434651,
+          "high": 0.9066290279345697
+        }
+      },
+      {
+        "first": "cli-1128",
+        "second": "api-1206",
+        "pairs": 451,
+        "exact": 0.8181818181818182,
+        "within_one": 0.9977827050997783,
+        "relevant": 0.9246119733924612,
+        "quadratic_kappa": {
+          "value": 0.9235134148312347,
+          "low": 0.9008040440833012,
+          "high": 0.9420535962200067
+        },
+        "binary_kappa": {
+          "value": 0.8468529652637675,
+          "low": 0.784328918971113,
+          "high": 0.8973718538407426
+        }
+      },
+      {
+        "first": "cli-1206",
+        "second": "api-1206",
+        "pairs": 451,
+        "exact": 0.917960088691796,
+        "within_one": 1,
+        "relevant": 0.9733924611973392,
+        "quadratic_kappa": {
+          "value": 0.9661333760885845,
+          "low": 0.9534703761991447,
+          "high": 0.9772206520977397
+        },
+        "binary_kappa": {
+          "value": 0.9454369480179053,
+          "low": 0.9098291904490129,
+          "high": 0.9766858391462404
+        }
+      }
+    ],
+    "reference": {
+      "label": "api-1206",
+      "against": [
+        {
+          "label": "cli-1128",
+          "table": [
+            [
+              84,
+              5,
+              0,
+              0
+            ],
+            [
+              8,
+              83,
+              12,
+              0
+            ],
+            [
+              1,
+              21,
+              83,
+              20
+            ],
+            [
+              0,
+              0,
+              15,
+              119
+            ]
+          ],
+          "reference_irrelevant": 192,
+          "graded_relevant": 12,
+          "reference_relevant": 259,
+          "graded_irrelevant": 22
+        },
+        {
+          "label": "cli-1206",
+          "table": [
+            [
+              86,
+              3,
+              0,
+              0
+            ],
+            [
+              6,
+              89,
+              8,
+              0
+            ],
+            [
+              0,
+              4,
+              114,
+              7
+            ],
+            [
+              0,
+              0,
+              9,
+              125
+            ]
+          ],
+          "reference_irrelevant": 192,
+          "graded_relevant": 8,
+          "reference_relevant": 259,
+          "graded_irrelevant": 4
+        }
+      ],
+      "by_category": [
+        {
+          "category": "descriptive",
+          "queries": 10,
+          "pairs": 156,
+          "comparisons": [
+            {
+              "first": "cli-1128",
+              "second": "cli-1206",
+              "pairs": 156,
+              "exact": 0.8269230769230769,
+              "within_one": 1,
+              "relevant": 0.9294871794871795,
+              "quadratic_kappa": {
+                "value": 0.933489135927236,
+                "low": 0.9158721558799159,
+                "high": 0.9512106911143949
+              },
+              "binary_kappa": {
+                "value": 0.8588351431391906,
+                "low": 0.7760754167175489,
+                "high": 0.9487432232626909
+              }
+            },
+            {
+              "first": "cli-1128",
+              "second": "api-1206",
+              "pairs": 156,
+              "exact": 0.8076923076923077,
+              "within_one": 1,
+              "relevant": 0.9358974358974359,
+              "quadratic_kappa": {
+                "value": 0.9253921693661523,
+                "low": 0.9093786445764995,
+                "high": 0.9428592081264761
+              },
+              "binary_kappa": {
+                "value": 0.8717316230883079,
+                "low": 0.8008459477325649,
+                "high": 0.9493352249602249
+              }
+            },
+            {
+              "first": "cli-1206",
+              "second": "api-1206",
+              "pairs": 156,
+              "exact": 0.9294871794871795,
+              "within_one": 1,
+              "relevant": 0.9935897435897436,
+              "quadratic_kappa": {
+                "value": 0.97290811493527,
+                "low": 0.9586469441281706,
+                "high": 0.9857814989580317
+              },
+              "binary_kappa": {
+                "value": 0.9871752712923381,
+                "low": 0.9610907881609577,
+                "high": 1
+              }
+            }
+          ]
+        },
+        {
+          "category": "keyword",
+          "queries": 10,
+          "pairs": 146,
+          "comparisons": [
+            {
+              "first": "cli-1128",
+              "second": "cli-1206",
+              "pairs": 146,
+              "exact": 0.8287671232876712,
+              "within_one": 0.9863013698630136,
+              "relevant": 0.9178082191780822,
+              "quadratic_kappa": {
+                "value": 0.9002160589091229,
+                "low": 0.8487124092955787,
+                "high": 0.9346149376488957
+              },
+              "binary_kappa": {
+                "value": 0.7998629198080878,
+                "low": 0.6193169365286099,
+                "high": 0.926067337729955
+              }
+            },
+            {
+              "first": "cli-1128",
+              "second": "api-1206",
+              "pairs": 146,
+              "exact": 0.8287671232876712,
+              "within_one": 1,
+              "relevant": 0.9246575342465754,
+              "quadratic_kappa": {
+                "value": 0.9190076776283673,
+                "low": 0.8662868524055128,
+                "high": 0.9491824168875778
+              },
+              "binary_kappa": {
+                "value": 0.8177071509648128,
+                "low": 0.6743013745587352,
+                "high": 0.9208113267213226
+              }
+            },
+            {
+              "first": "cli-1206",
+              "second": "api-1206",
+              "pairs": 146,
+              "exact": 0.8904109589041096,
+              "within_one": 1,
+              "relevant": 0.9657534246575342,
+              "quadratic_kappa": {
+                "value": 0.9475621801203197,
+                "low": 0.9107145094414054,
+                "high": 0.9711387443007892
+              },
+              "binary_kappa": {
+                "value": 0.9132398383646303,
+                "low": 0.8471074380165288,
+                "high": 0.9787696279919723
+              }
+            }
+          ]
+        },
+        {
+          "category": "question",
+          "queries": 10,
+          "pairs": 149,
+          "comparisons": [
+            {
+              "first": "cli-1128",
+              "second": "cli-1206",
+              "pairs": 149,
+              "exact": 0.8322147651006712,
+              "within_one": 0.9932885906040269,
+              "relevant": 0.9261744966442953,
+              "quadratic_kappa": {
+                "value": 0.9167697402545585,
+                "low": 0.8676626979159447,
+                "high": 0.957887012946326
+              },
+              "binary_kappa": {
+                "value": 0.8525681388863903,
+                "low": 0.7199911154985192,
+                "high": 0.9477433965424393
+              }
+            },
+            {
+              "first": "cli-1128",
+              "second": "api-1206",
+              "pairs": 149,
+              "exact": 0.8187919463087249,
+              "within_one": 0.9932885906040269,
+              "relevant": 0.912751677852349,
+              "quadratic_kappa": {
+                "value": 0.9118551822053952,
+                "low": 0.8577382882434221,
+                "high": 0.9590788911000615
+              },
+              "binary_kappa": {
+                "value": 0.825574065736155,
+                "low": 0.7030490771499456,
+                "high": 0.9166730328495033
+              }
+            },
+            {
+              "first": "cli-1206",
+              "second": "api-1206",
+              "pairs": 149,
+              "exact": 0.9328859060402684,
+              "within_one": 1,
+              "relevant": 0.959731543624161,
+              "quadratic_kappa": {
+                "value": 0.9685879327064975,
+                "low": 0.9519563694770885,
+                "high": 0.9822902583595639
+              },
+              "binary_kappa": {
+                "value": 0.9193431974016599,
+                "low": 0.8449206660230675,
+                "high": 0.973310093969515
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "gate": {
+    "refused": 0,
+    "admitted": {
+      "pairs": 451,
+      "distributions": [
+        {
+          "label": "cli-1128",
+          "grades": [
+            93,
+            109,
+            110,
+            139
+          ]
+        },
+        {
+          "label": "cli-1206",
+          "grades": [
+            92,
+            96,
+            131,
+            132
+          ]
+        },
+        {
+          "label": "api-1206",
+          "grades": [
+            89,
+            103,
+            125,
+            134
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "first": "cli-1128",
+          "second": "cli-1206",
+          "pairs": 451,
+          "exact": 0.8292682926829268,
+          "within_one": 0.9933481152993349,
+          "relevant": 0.9246119733924612,
+          "quadratic_kappa": {
+            "value": 0.9227739726027397,
+            "low": 0.9009802104777611,
+            "high": 0.9420017747520552
+          },
+          "binary_kappa": {
+            "value": 0.846564870219536,
+            "low": 0.7728399463434651,
+            "high": 0.9066290279345697
+          }
+        },
+        {
+          "first": "cli-1128",
+          "second": "api-1206",
+          "pairs": 451,
+          "exact": 0.8181818181818182,
+          "within_one": 0.9977827050997783,
+          "relevant": 0.9246119733924612,
+          "quadratic_kappa": {
+            "value": 0.9235134148312347,
+            "low": 0.9008040440833012,
+            "high": 0.9420535962200067
+          },
+          "binary_kappa": {
+            "value": 0.8468529652637675,
+            "low": 0.784328918971113,
+            "high": 0.8973718538407426
+          }
+        },
+        {
+          "first": "cli-1206",
+          "second": "api-1206",
+          "pairs": 451,
+          "exact": 0.917960088691796,
+          "within_one": 1,
+          "relevant": 0.9733924611973392,
+          "quadratic_kappa": {
+            "value": 0.9661333760885845,
+            "low": 0.9534703761991447,
+            "high": 0.9772206520977397
+          },
+          "binary_kappa": {
+            "value": 0.9454369480179053,
+            "low": 0.9098291904490129,
+            "high": 0.9766858391462404
+          }
+        }
+      ],
+      "reference": {
+        "label": "api-1206",
+        "against": [
+          {
+            "label": "cli-1128",
+            "table": [
+              [
+                84,
+                5,
+                0,
+                0
+              ],
+              [
+                8,
+                83,
+                12,
+                0
+              ],
+              [
+                1,
+                21,
+                83,
+                20
+              ],
+              [
+                0,
+                0,
+                15,
+                119
+              ]
+            ],
+            "reference_irrelevant": 192,
+            "graded_relevant": 12,
+            "reference_relevant": 259,
+            "graded_irrelevant": 22
+          },
+          {
+            "label": "cli-1206",
+            "table": [
+              [
+                86,
+                3,
+                0,
+                0
+              ],
+              [
+                6,
+                89,
+                8,
+                0
+              ],
+              [
+                0,
+                4,
+                114,
+                7
+              ],
+              [
+                0,
+                0,
+                9,
+                125
+              ]
+            ],
+            "reference_irrelevant": 192,
+            "graded_relevant": 8,
+            "reference_relevant": 259,
+            "graded_irrelevant": 4
+          }
+        ],
+        "by_category": [
+          {
+            "category": "descriptive",
+            "queries": 10,
+            "pairs": 156,
+            "comparisons": [
+              {
+                "first": "cli-1128",
+                "second": "cli-1206",
+                "pairs": 156,
+                "exact": 0.8269230769230769,
+                "within_one": 1,
+                "relevant": 0.9294871794871795,
+                "quadratic_kappa": {
+                  "value": 0.933489135927236,
+                  "low": 0.9158721558799159,
+                  "high": 0.9512106911143949
+                },
+                "binary_kappa": {
+                  "value": 0.8588351431391906,
+                  "low": 0.7760754167175489,
+                  "high": 0.9487432232626909
+                }
+              },
+              {
+                "first": "cli-1128",
+                "second": "api-1206",
+                "pairs": 156,
+                "exact": 0.8076923076923077,
+                "within_one": 1,
+                "relevant": 0.9358974358974359,
+                "quadratic_kappa": {
+                  "value": 0.9253921693661523,
+                  "low": 0.9093786445764995,
+                  "high": 0.9428592081264761
+                },
+                "binary_kappa": {
+                  "value": 0.8717316230883079,
+                  "low": 0.8008459477325649,
+                  "high": 0.9493352249602249
+                }
+              },
+              {
+                "first": "cli-1206",
+                "second": "api-1206",
+                "pairs": 156,
+                "exact": 0.9294871794871795,
+                "within_one": 1,
+                "relevant": 0.9935897435897436,
+                "quadratic_kappa": {
+                  "value": 0.97290811493527,
+                  "low": 0.9586469441281706,
+                  "high": 0.9857814989580317
+                },
+                "binary_kappa": {
+                  "value": 0.9871752712923381,
+                  "low": 0.9610907881609577,
+                  "high": 1
+                }
+              }
+            ]
+          },
+          {
+            "category": "keyword",
+            "queries": 10,
+            "pairs": 146,
+            "comparisons": [
+              {
+                "first": "cli-1128",
+                "second": "cli-1206",
+                "pairs": 146,
+                "exact": 0.8287671232876712,
+                "within_one": 0.9863013698630136,
+                "relevant": 0.9178082191780822,
+                "quadratic_kappa": {
+                  "value": 0.9002160589091229,
+                  "low": 0.8487124092955787,
+                  "high": 0.9346149376488957
+                },
+                "binary_kappa": {
+                  "value": 0.7998629198080878,
+                  "low": 0.6193169365286099,
+                  "high": 0.926067337729955
+                }
+              },
+              {
+                "first": "cli-1128",
+                "second": "api-1206",
+                "pairs": 146,
+                "exact": 0.8287671232876712,
+                "within_one": 1,
+                "relevant": 0.9246575342465754,
+                "quadratic_kappa": {
+                  "value": 0.9190076776283673,
+                  "low": 0.8662868524055128,
+                  "high": 0.9491824168875778
+                },
+                "binary_kappa": {
+                  "value": 0.8177071509648128,
+                  "low": 0.6743013745587352,
+                  "high": 0.9208113267213226
+                }
+              },
+              {
+                "first": "cli-1206",
+                "second": "api-1206",
+                "pairs": 146,
+                "exact": 0.8904109589041096,
+                "within_one": 1,
+                "relevant": 0.9657534246575342,
+                "quadratic_kappa": {
+                  "value": 0.9475621801203197,
+                  "low": 0.9107145094414054,
+                  "high": 0.9711387443007892
+                },
+                "binary_kappa": {
+                  "value": 0.9132398383646303,
+                  "low": 0.8471074380165288,
+                  "high": 0.9787696279919723
+                }
+              }
+            ]
+          },
+          {
+            "category": "question",
+            "queries": 10,
+            "pairs": 149,
+            "comparisons": [
+              {
+                "first": "cli-1128",
+                "second": "cli-1206",
+                "pairs": 149,
+                "exact": 0.8322147651006712,
+                "within_one": 0.9932885906040269,
+                "relevant": 0.9261744966442953,
+                "quadratic_kappa": {
+                  "value": 0.9167697402545585,
+                  "low": 0.8676626979159447,
+                  "high": 0.957887012946326
+                },
+                "binary_kappa": {
+                  "value": 0.8525681388863903,
+                  "low": 0.7199911154985192,
+                  "high": 0.9477433965424393
+                }
+              },
+              {
+                "first": "cli-1128",
+                "second": "api-1206",
+                "pairs": 149,
+                "exact": 0.8187919463087249,
+                "within_one": 0.9932885906040269,
+                "relevant": 0.912751677852349,
+                "quadratic_kappa": {
+                  "value": 0.9118551822053952,
+                  "low": 0.8577382882434221,
+                  "high": 0.9590788911000615
+                },
+                "binary_kappa": {
+                  "value": 0.825574065736155,
+                  "low": 0.7030490771499456,
+                  "high": 0.9166730328495033
+                }
+              },
+              {
+                "first": "cli-1206",
+                "second": "api-1206",
+                "pairs": 149,
+                "exact": 0.9328859060402684,
+                "within_one": 1,
+                "relevant": 0.959731543624161,
+                "quadratic_kappa": {
+                  "value": 0.9685879327064975,
+                  "low": 0.9519563694770885,
+                  "high": 0.9822902583595639
+                },
+                "binary_kappa": {
+                  "value": 0.9193431974016599,
+                  "low": 0.8449206660230675,
+                  "high": 0.973310093969515
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -44,16 +44,17 @@ func newGradeFixture(t *testing.T, queries, docsPerQuery int) *gradeFixture {
 	track := t.TempDir()
 	require.NoError(t, os.MkdirAll(filepath.Join(track, "trec"), 0o755))
 	writeJudgingSpec(t, track, fixtureContentRunes)
-	require.NoError(t, os.WriteFile(filepath.Join(track, "suite.yaml"), []byte("schema_version: 1\nid: grade\n"), 0o644))
 
 	fx := &gradeFixture{track: track, articles: articleStore{}, byTitle: map[string]pairKey{}}
 	fx.pool = &pool.PoolFile{Meta: meta.New("pool")}
+	suiteQueries := make([]suiteQuery, 0, queries)
 	for q := range queries {
 		entry := pool.PoolEntry{
 			QueryID:   fmt.Sprintf("q%02d", q),
 			QueryText: fmt.Sprintf("query text %02d", q),
 			QueryDesc: fmt.Sprintf("query intent %02d", q),
 		}
+		suiteQueries = append(suiteQueries, suiteQuery{id: entry.QueryID, narrative: fmt.Sprintf("query narrative %02d", q)})
 		for d := range docsPerQuery {
 			id := uuid.New()
 			title := fmt.Sprintf("Story %s-%03d.", entry.QueryID, d)
@@ -63,6 +64,7 @@ func newGradeFixture(t *testing.T, queries, docsPerQuery int) *gradeFixture {
 		}
 		fx.pool.Queries = append(fx.pool.Queries, entry)
 	}
+	writeSuite(t, track, suiteQueries...)
 	require.NoError(t, pool.WritePoolFile(fx.pool, filepath.Join(track, "trec", "pool.yaml")))
 	fx.writeJudge(t, func(int) int { return judgment.GradeRelevant })
 	return fx
@@ -275,6 +277,16 @@ func TestGrade_ScreenShowsTheQueryAndTheArticle(t *testing.T) {
 	assert.NotContains(t, out, "TAIL")
 	assert.Less(t, strings.Index(out, "query text 00"), strings.Index(out, "query intent 00"),
 		"the hand grader reads the query the judge grades before its description")
+}
+
+func TestGrade_ScreenShowsTheNarrativeTheJudgesGradeAgainstAfterTheQuery(t *testing.T) {
+	fx := newGradeFixture(t, 1, 1)
+
+	out, err := fx.grade(t, "q\n")
+
+	require.NoError(t, err)
+	assert.Regexp(t, `narrative:\s+query narrative 00\n`, out)
+	assert.Less(t, strings.Index(out, "query text 00"), strings.Index(out, "query narrative 00"))
 }
 
 // The cut counts the same runes the LLM and jev judges read, whitespace

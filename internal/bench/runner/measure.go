@@ -165,6 +165,12 @@ func (r *Runner) queryResult(q *suite.Query, c *cell) QueryResult {
 	var scores irmetrics.ScoreSet
 	if judgments := r.judgmentsFor(q); measured.err == nil && len(judgments) > 0 {
 		scores = irmetrics.ComputeAll(measured.rankedIDs, judgments, r.config.KValues, r.config.RelevanceThreshold)
+		if groups := r.config.DuplicateGroups; groups != nil {
+			scores.NoveltyNDCG = make(map[int]float64, len(r.config.KValues))
+			for _, k := range r.config.KValues {
+				scores.NoveltyNDCG[k] = groups.NoveltyNDCGAtK(measured.rankedIDs, judgments, k)
+			}
+		}
 	}
 	return QueryResult{
 		QueryID:            q.ID,

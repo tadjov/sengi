@@ -3,7 +3,10 @@ package spec
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
+
+	"gopkg.in/yaml.v3"
 )
 
 type BenchSpec struct {
@@ -17,6 +20,9 @@ type BenchSpec struct {
 	Metrics       MetricsConfig     `yaml:"metrics"`
 	Runs          RunsConfig        `yaml:"runs"`
 	Jobs          []Job             `yaml:"jobs"`
+	// Comparisons are cells of different jobs tested against each other the
+	// way a job tests its engine pairs.
+	Comparisons []Comparison `yaml:"comparisons,omitempty"`
 
 	// Warnings are the loader's advisories, for the CLI to print.
 	Warnings []string `yaml:"-"`
@@ -191,6 +197,36 @@ func (s *BenchSpec) EnginesRead(job Job) []string {
 type MetricsConfig struct {
 	KValues            []int `yaml:"k_values"`
 	RelevanceThreshold int   `yaml:"relevance_threshold"`
+	// DuplicateGroups is the id<TAB>group file novelty nDCG counts copies by;
+	// absolute once loaded. Empty scores no novelty nDCG.
+	DuplicateGroups string `yaml:"duplicate_groups,omitempty"`
+}
+
+// Comparison pairs two cells of different jobs, such as one engine under two
+// query constructions.
+type Comparison struct {
+	A JobEngine `yaml:"a"`
+	B JobEngine `yaml:"b"`
+}
+
+// JobEngine is one engine within one job, written "<job>/<engine>".
+type JobEngine struct {
+	Job, Engine string
+}
+
+func (c JobEngine) String() string { return c.Job + "/" + c.Engine }
+
+func (c *JobEngine) UnmarshalYAML(node *yaml.Node) error {
+	var s string
+	if err := node.Decode(&s); err != nil {
+		return err
+	}
+	job, engine, ok := strings.Cut(s, "/")
+	if !ok || job == "" || engine == "" {
+		return fmt.Errorf("line %d: %q is not <job>/<engine>", node.Line, s)
+	}
+	*c = JobEngine{Job: job, Engine: engine}
+	return nil
 }
 
 // DefaultQueryTimeout bounds one execution of one query when the spec sets no

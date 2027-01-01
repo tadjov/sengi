@@ -1,0 +1,28 @@
+{
+  "bench_commit": "18fcf8579eba2deac47632f20f0b98d042d687ae",
+  "sample_seed": 20261128,
+  "kappa_bootstrap_seed": 1,
+  "inputs": {
+    "tracks/cc-news/fts/trec/pool.yaml": "sha256:a7043d386e2fba337c7adb2f52ef886da08ead3dcbdc680a53843b46997fadae",
+    "tracks/cc-news/fts/trec/annotations.claude-cli.yaml": "sha256:21e201107033cc7e392b784f09cd2d5a1fea364aa647d0f23f824fd1188fdd90",
+    "tracks/cc-news/fts/trec/cross-judge/pool-sample.yaml": "sha256:8781465c6df15065e46c99e06cc71a53c8dfd216bbad5140e14f92560712e8b0",
+    "tracks/cc-news/fts/trec/cross-judge/annotations.opus.yaml": "sha256:f5aaf0ae219b3e81a2dca96bf1ca889c683fb3e1134c9268fe1480502da0733d",
+    "tracks/cc-news/semantic-hybrid/trec/pool.yaml": "sha256:d180583b1430f2be0b67abbf02bd7b67010e9c9a9dec40e7e709e5adc4ae668e",
+    "tracks/cc-news/semantic-hybrid/trec/annotations.claude-cli.yaml": "sha256:c0d6d2e372390616ccfe224b14f7001246ebbc9d820b2b27ee9dc7ec7a00b2f7",
+    "tracks/cc-news/semantic-hybrid/trec/cross-judge/pool-sample.yaml": "sha256:3924e4095ae7d2bf97c37241a97db501172a3d9d0d2058d860229db54f819e02",
+    "tracks/cc-news/semantic-hybrid/trec/cross-judge/annotations.opus.yaml": "sha256:ea5640efc08dd0b3c1f5acb70373e698813d4ceb49e4409f4355f7c74783c5ca",
+    "tracks/cc-news/fuzzy/trec/pool.yaml": "sha256:ed60a15b4a785304be63b13c800513a0eb785b794144cc1032db3a4b47d87276",
+    "tracks/cc-news/fuzzy/trec/annotations.claude-cli.yaml": "sha256:6d1438d99668360455e8511f5e33ff9cb4572015b89ef5ca6b059ebabc0985e6",
+    "tracks/cc-news/fuzzy/trec/cross-judge/pool-sample.yaml": "sha256:c0f31458df4fc19416686a05ab2bbc62c595d3d6a539a5387b3b28b79bf8ea7c",
+    "tracks/cc-news/fuzzy/trec/cross-judge/annotations.opus.yaml": "sha256:c774889bd531c22d03d3937e49131b8e7121a801d9ca9fb5da48e42b83a44667",
+    "scripts/cross_judge_sample.py": "sha256:2230acfe1263e8e23d54205069eb52a9bb57ad98525773f1e66c895e662c84e2"
+  },
+  "outputs": {
+    "experiments/cross-judge-v2/out/fts.json": "sha256:7ece09e33e77e73ea6961e55c9a257992336cc984c5f9b3b3aae5f624a8dfc90",
+    "experiments/cross-judge-v2/out/fts.txt": "sha256:b2d72bdde7b27a3e1e808118abceb2b02c574f4587fce64c405b194014dbb566",
+    "experiments/cross-judge-v2/out/fuzzy.json": "sha256:48da5e78b9935fddb852355f5d731911e1d2ce0a654d9c6871a72e471c8bbb5f",
+    "experiments/cross-judge-v2/out/fuzzy.txt": "sha256:b152561ad233179f1eedf17d9d54b15acbbfe9f2faf97dd9b42f3ca410c6adc6",
+    "experiments/cross-judge-v2/out/semantic-hybrid.json": "sha256:b54a354a1007f4d69f06d6248146ab517312f39ab9a4ce423927c6a09df6af4e",
+    "experiments/cross-judge-v2/out/semantic-hybrid.txt": "sha256:69586bbc97492fce1bc1c57f293525cd9ff21a538770d9e09af167ebddc0718e"
+  }
+}

@@ -19,7 +19,7 @@ const (
 // systemPrompt is the rubric of every grading request.
 const systemPrompt = `You are an information retrieval relevance judge. You score how well each candidate news article matches a user's search query.
 
-Grading scale:
+Each query comes with a narrative that says what an article must be about for each grade. Grade the article against the narrative and this scale:
 - 3 = Highly relevant: article is centrally about the topic
 - 2 = Relevant: article clearly covers the topic
 - 1 = Marginal: topic is mentioned but not the focus
@@ -47,7 +47,11 @@ func writeQuery(sb *strings.Builder, q GradingQuery) {
 		sb.WriteString(note)
 		sb.WriteString("\n\n")
 	}
-	fmt.Fprintf(sb, "Query: %s\n\n", q.Text)
+	fmt.Fprintf(sb, "Query: %s\n", q.Text)
+	if q.Narrative != "" {
+		fmt.Fprintf(sb, "Narrative: %s\n", q.Narrative)
+	}
+	sb.WriteString("\n")
 }
 
 func writeArticle(sb *strings.Builder, doc GradingDoc, contentRunes int) {
@@ -111,4 +115,4 @@ func isolateJSON(s string) string {
 
 // PromptVersion names the rubric in the judge block: bump it whenever the
 // system prompt, the prompt builder or the grading scale could shift a grade.
-const PromptVersion = "v3"
+const PromptVersion = "v4"
