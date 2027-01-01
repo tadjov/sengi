@@ -54,7 +54,7 @@ func decodeJSONLine(line []byte) (map[string]string, error) {
 			record[k] = s
 		case nil:
 		case map[string]any, []any:
-			// Nested values stay JSON so canonical metadata survives a flat record.
+			// Nested values stay JSON text.
 			nested, err := json.Marshal(s)
 			if err != nil {
 				return nil, fmt.Errorf("failed to re-encode %q: %w", k, err)

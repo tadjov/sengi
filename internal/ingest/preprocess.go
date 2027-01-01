@@ -22,7 +22,8 @@ import (
 
 // PreprocessOptions with an empty Version publishes datapackage.DefaultVersion.
 type PreprocessOptions struct {
-	Raw        *datapackage.Opened
+	Raw *datapackage.Opened
+	// Spec and Mapping come from preprocess.Load, which validated them.
 	Spec       preprocess.Spec
 	Mapping    mapping.Spec
 	OutputRoot string
@@ -38,16 +39,6 @@ type PreprocessOptions struct {
 // articles, rejects and changes to OutputRoot/<version>, keeping a version already there.
 // A check over its error budget publishes nothing and returns a *ChecksFailedError.
 func Preprocess(ctx context.Context, opts PreprocessOptions) (datapackage.Published, error) {
-	if err := opts.Spec.Validate(); err != nil {
-		return datapackage.Published{}, err
-	}
-	if err := opts.Spec.ValidateWith(opts.Mapping); err != nil {
-		return datapackage.Published{}, err
-	}
-	mapper, err := reader.NewArticleMapper(opts.Mapping)
-	if err != nil {
-		return datapackage.Published{}, fmt.Errorf("build article mapper: %w", err)
-	}
 	format, err := preprocess.ParseOutputFormat(string(opts.Spec.Output.Format))
 	if err != nil {
 		return datapackage.Published{}, err
@@ -56,6 +47,7 @@ func Preprocess(ctx context.Context, opts PreprocessOptions) (datapackage.Publis
 	if err != nil {
 		return datapackage.Published{}, err
 	}
+	mapper := reader.NewArticleMapper(opts.Mapping, lang)
 	lock, err := newLock(opts)
 	if err != nil {
 		return datapackage.Published{}, err
@@ -620,10 +612,10 @@ func openSources(ctx context.Context, raw *datapackage.Opened) (rawSources, erro
 		if err != nil {
 			return sources, fmt.Errorf("open raw resource %s: %w", resource.Name, err)
 		}
-		records, err := recordReaderFor(resource, file)
+		records, err := reader.Open(resource.Format, file)
 		if err != nil {
 			file.Close()
-			return sources, err
+			return sources, fmt.Errorf("raw resource %s: %w", resource.Name, err)
 		}
 		sources = append(sources, rawSource{index: i, resource: resource, file: file, records: records})
 	}
@@ -634,7 +626,7 @@ func openSources(ctx context.Context, raw *datapackage.Opened) (rawSources, erro
 func (s rawSources) records() int64 {
 	var total int64
 	for _, source := range s {
-		counted, ok := source.records.(interface{ NumRows() int64 })
+		counted, ok := source.records.(reader.RowCounter)
 		if !ok {
 			return 0
 		}
@@ -646,22 +638,5 @@ func (s rawSources) records() int64 {
 func (s rawSources) close() {
 	for _, source := range s {
 		source.file.Close()
-	}
-}
-
-func recordReaderFor(resource datapackage.Resource, file *datapackage.ResourceFile) (reader.RecordReader, error) {
-	switch resource.Format {
-	case "csv":
-		return reader.NewCSVReader(file), nil
-	case "jsonl":
-		return reader.NewJSONLReader(file), nil
-	case "parquet":
-		parquet, err := reader.NewParquetReader(file, file.Size())
-		if err != nil {
-			return nil, fmt.Errorf("open raw resource %s as parquet: %w", resource.Name, err)
-		}
-		return parquet, nil
-	default:
-		return nil, fmt.Errorf("raw resource %s has format %q, want csv, jsonl or parquet", resource.Name, resource.Format)
 	}
 }
